@@ -1,34 +1,23 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Alert, AppState, type AppStateStatus } from 'react-native';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { Alert } from 'react-native';
 
 import * as recurringDb from '@/db/recurring';
 import { strings } from '@/i18n';
 import { formatDate } from '@/lib/dates';
+
+import { openTab, pickNext, press, row, setClock, type, watchAppState } from './helpers';
 
 const text = strings.recurring;
 const form = strings.expenses;
 const { reminders } = strings;
 const [bills, fun] = strings.categories.defaults;
 
-const press = async (label: string) => fireEvent.press(await screen.findByText(label));
 const choose = async (label: string) => fireEvent.press(await screen.findByLabelText(label));
-const type = (label: string, value: string) =>
-  fireEvent.changeText(screen.getByLabelText(label), value);
-const openTab = (name: string) => fireEvent.press(screen.getByRole('tab', { name }));
 const plan = () => screen.getByTestId('plan');
-
-/** The row of an expense, a reminder or a recurring expense starts with its title and value. */
-const row = (title: string, value: string) =>
-  screen.findByLabelText(new RegExp(`^${title}, ${value.replace('.', '\\.')}, `));
 
 /** Picks a day in the calendar of the open form. */
 async function pickDate(date: Date) {
-  jest
-    .spyOn(DateTimePickerAndroid, 'open')
-    .mockImplementationOnce(({ onValueChange }) =>
-      onValueChange?.({ nativeEvent: { timestamp: 0, utcOffset: 0 } }, date)
-    );
+  pickNext(date);
   await fireEvent.press(screen.getByLabelText(new RegExp(`^${text.nextDate}: `)));
 }
 
@@ -49,21 +38,11 @@ async function addRecurring(name: string, amount: string | null, date?: Date) {
   await waitFor(() => expect(screen.queryByText(text.addTitle)).toBeNull());
 }
 
-let listen: jest.SpyInstance;
-
-/** Goes to another day and opens the app from the background. */
-async function openAgainOn(date: Date) {
-  jest.setSystemTime(date);
-  await act(async () => {
-    listen.mock.calls
-      .filter(([event]) => event === 'change')
-      .forEach(([, listener]) => (listener as (state: AppStateStatus) => void)('active'));
-  });
-}
+let openAgainOn: (date: Date) => Promise<void>;
 
 beforeEach(async () => {
-  jest.useFakeTimers({ now: new Date(2026, 11, 27, 20), doNotFake: ['setImmediate', 'nextTick'] });
-  listen = jest.spyOn(AppState, 'addEventListener');
+  setClock(new Date(2026, 11, 27, 20));
+  openAgainOn = watchAppState();
   await renderRouter('./src/app');
   await screen.findByText(strings.home.empty('December 2026'));
   await openTab(strings.settings.title);
@@ -225,5 +204,30 @@ test('when saving fails, the form keeps what was typed', async () => {
   expect(screen.getByLabelText(text.name).props.value).toBe('Rent');
 
   await press(strings.save);
+  expect(await row('Rent', '€400.00')).toBeVisible();
+});
+
+test('a new day that starts in Settings adds the payment there too', async () => {
+  await addRecurring('Rent', '400', new Date(2026, 11, 28));
+  await openAgainOn(new Date(2026, 11, 28, 9));
+  expect(await screen.findByText('Every month · next 28 Jan 2027')).toBeVisible();
+
+  // The category knows about the new expense, so a delete asks where to move it.
+  await fireEvent.press(screen.getByLabelText(strings.categories.edit(bills)));
+  await press(strings.delete);
+  expect(await screen.findByText(strings.categories.moveExpenses(1, 1))).toBeVisible();
+});
+
+test('if due payments cannot be added, the app still works and tries again', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await addRecurring('Rent', '400', new Date(2026, 11, 28));
+  await openTab(strings.home.title);
+
+  jest.spyOn(recurringDb, 'addDueExpenses').mockRejectedValueOnce(new Error('disk full'));
+  await openAgainOn(new Date(2026, 11, 28, 9));
+  expect(alert).toHaveBeenCalledWith(text.addDueFailed);
+  expect(screen.getByText(strings.home.empty('December 2026'))).toBeVisible();
+
+  await openAgainOn(new Date(2026, 11, 29, 9));
   expect(await row('Rent', '€400.00')).toBeVisible();
 });

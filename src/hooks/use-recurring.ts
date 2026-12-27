@@ -23,9 +23,13 @@ export function useRecurring(categories: Category[], onChange: () => Promise<voi
   const [recurring, setRecurring] = useState<Recurring[]>([]);
 
   useEffect(() => {
+    let isLatest = true;
     getRecurring(db)
-      .then(setRecurring)
+      .then((loaded) => isLatest && setRecurring(loaded))
       .catch(() => Alert.alert(strings.loadFailed));
+    return () => {
+      isLatest = false;
+    };
   }, [db, categories]);
 
   /** Fails only if the change was not saved, never because the list did not refresh. */

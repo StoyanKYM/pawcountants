@@ -49,15 +49,5 @@
     "test": "jest",
     "check": "npm run typecheck && npm run lint && npm test"
   },
-  "private": true,
-  "jest": {
-    "preset": "jest-expo/android",
-    "moduleNameMapper": {
-      "^@/assets/(.*)$": "<rootDir>/assets/$1",
-      "^@/(.*)$": "<rootDir>/src/$1"
-    },
-    "modulePathIgnorePatterns": [
-      "<rootDir>/dist/"
-    ]
-  }
+  "private": true
 }

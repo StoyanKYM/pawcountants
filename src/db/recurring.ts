@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { addExpense, type NewExpense } from '@/db/expenses';
+import { insertExpense, type NewExpense } from '@/db/expenses';
 import { inTransaction } from '@/db/transaction';
 import { getDue, getFollowingDate, type Schedule } from '@/lib/recurring';
 
@@ -63,13 +63,13 @@ async function addDue(db: SQLiteDatabase, today: string) {
     const { due, nextDate } = getDue(recurring, today);
 
     for (const date of due) {
-      await addExpense(db, { amount, currency, date, categoryId, description });
+      await insertExpense(db, { amount, currency, date, categoryId, description });
     }
     await db.runAsync('UPDATE recurring SET next_date = ? WHERE id = ?', nextDate, id);
   }
 }
 
-/** Runs before the expenses are shown. A second run on the same day adds nothing. */
+/** Runs when the app is opened. A second run on the same day adds nothing. */
 export function addDueExpenses(db: SQLiteDatabase, today: string) {
   return inTransaction(db, () => addDue(db, today));
 }
@@ -119,12 +119,13 @@ export function updateRecurring(
 }
 
 /** Stops the payments. Expenses that were already added stay. */
-export async function deleteRecurring(db: SQLiteDatabase, id: number) {
-  await db.runAsync('DELETE FROM recurring WHERE id = ?', id);
+export function deleteRecurring(db: SQLiteDatabase, id: number) {
+  return inTransaction(db, async () => {
+    await db.runAsync('DELETE FROM recurring WHERE id = ?', id);
+  });
 }
 
-/** Leaves out the payment the reminder is for, and waits for the next one. */
-export async function skipReminder(db: SQLiteDatabase, reminder: Recurring) {
+async function moveToFollowingDate(db: SQLiteDatabase, reminder: Recurring) {
   await db.runAsync(
     'UPDATE recurring SET next_date = ? WHERE id = ?',
     getFollowingDate(reminder),
@@ -132,10 +133,15 @@ export async function skipReminder(db: SQLiteDatabase, reminder: Recurring) {
   );
 }
 
+/** Leaves out the payment the reminder is for, and waits for the next one. */
+export function skipReminder(db: SQLiteDatabase, reminder: Recurring) {
+  return inTransaction(db, () => moveToFollowingDate(db, reminder));
+}
+
 /** Adds the expense that the reminder asked for. */
 export function answerReminder(db: SQLiteDatabase, reminder: Recurring, expense: NewExpense) {
   return inTransaction(db, async () => {
-    await addExpense(db, expense);
-    await skipReminder(db, reminder);
+    await insertExpense(db, expense);
+    await moveToFollowingDate(db, reminder);
   });
 }

@@ -12,7 +12,6 @@ import {
   type NewExpense,
 } from '@/db/expenses';
 import {
-  addDueExpenses,
   answerReminder,
   getReminders,
   skipReminder,
@@ -37,20 +36,21 @@ export function useExpenses() {
   const [chosenMonth, setChosenMonth] = useState<string | null>(null);
   const month = chosenMonth ?? currentMonth;
   const [loaded, setLoaded] = useState<Loaded>();
-  const latestMonth = useRef(month);
+  const latestLoad = useRef(0);
 
   const load = useCallback(async () => {
-    latestMonth.current = month;
+    const id = ++latestLoad.current;
     try {
-      await addDueExpenses(db, today);
       const expenses = await getMonthExpenses(db, month);
       const reminders = await getReminders(db, today);
       // After quick taps on the arrows, an older answer can come last. Ignore it.
-      if (latestMonth.current === month) {
+      if (id === latestLoad.current) {
         setLoaded({ month, expenses, reminders });
       }
     } catch {
-      Alert.alert(strings.loadFailed);
+      if (id === latestLoad.current) {
+        Alert.alert(strings.loadFailed);
+      }
     }
   }, [db, month, today]);
 
@@ -61,6 +61,9 @@ export function useExpenses() {
     }, [load])
   );
 
+  /** The current month is remembered as null, so that it moves on with the calendar. */
+  const toChoice = (next: string) => (next === currentMonth ? null : next);
+
   /**
    * Shows the month of the changed expense, so the user always sees the result.
    * Fails only if the change was not saved, never because the list did not refresh.
@@ -70,7 +73,7 @@ export function useExpenses() {
     if (toMonthText(date) === month) {
       await load();
     } else {
-      setChosenMonth(toMonthText(date));
+      setChosenMonth(toChoice(toMonthText(date)));
     }
   }
 
@@ -87,10 +90,7 @@ export function useExpenses() {
     ),
     /** Goes to the previous (-1) or the next (1) month. */
     moveMonth: (step: -1 | 1) =>
-      setChosenMonth((chosen) => {
-        const next = addMonths(chosen ?? currentMonth, step);
-        return next === currentMonth ? null : next;
-      }),
+      setChosenMonth((chosen) => toChoice(addMonths(chosen ?? currentMonth, step))),
     add: (expense: NewExpense) => save(addExpense(db, expense), expense.date),
     update: (id: number, expense: NewExpense) =>
       save(updateExpense(db, id, expense), expense.date),

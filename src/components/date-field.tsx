@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconButton } from '@/components/icon-button';
 import { Radius, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 import { strings } from '@/i18n';
 import { addDays, formatDate, fromDateText, toDateText } from '@/lib/dates';
 
@@ -18,7 +19,8 @@ type DateFieldProps = {
 /** The arrows go one day back or forward. On Android, tapping the date opens the calendar. */
 export function DateField({ label, value, onChange }: DateFieldProps) {
   const theme = useTheme();
-  const shownDate = value === toDateText(new Date()) ? strings.expenses.today : formatDate(value);
+  const today = useToday();
+  const shownDate = value === today ? strings.expenses.today : formatDate(value);
 
   function openCalendar() {
     DateTimePickerAndroid.open({

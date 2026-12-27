@@ -4,6 +4,8 @@ import { Alert } from 'react-native';
 import * as categoriesDb from '@/db/categories';
 import { strings } from '@/i18n';
 
+import { doubleTap } from './helpers';
+
 const text = strings.categories;
 const [first, second, third] = text.defaults;
 
@@ -93,19 +95,6 @@ test('after an error, the next changes are still saved', async () => {
   await waitFor(() => expect(shownNames().at(-1)).toBe('Travel'));
   expect(shownNames()[0]).toBe(second);
 });
-
-/** Two taps so quick that the screen has no time to change in between. */
-async function doubleTap(label: string) {
-  let button = screen.getByText(label).parent;
-  while (button && !button.props.onClick) {
-    button = button.parent;
-  }
-  const { onClick } = button!.props;
-  await act(async () => {
-    onClick();
-    onClick();
-  });
-}
 
 test('a double tap on Save adds the category once', async () => {
   await fireEvent.press(screen.getByText(text.add));

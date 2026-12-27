@@ -5,17 +5,13 @@ import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
 import { formatDate, formatMonth, toDateText, toMonthText } from '@/lib/dates';
 
+import { press, row, type } from './helpers';
+
 const text = strings.expenses;
 const [bills, fun] = strings.categories.defaults;
 
-const press = async (label: string) => fireEvent.press(await screen.findByText(label));
-const type = (label: string, value: string) =>
-  fireEvent.changeText(screen.getByLabelText(label), value);
 const valueOf = (label: string) => screen.getByLabelText(label).props.value;
 
-/** The row of an expense starts with its title and amount. */
-const row = (title: string, amount: string) =>
-  screen.findByLabelText(new RegExp(`^${title}, ${amount.replace('.', '\\.')}, `));
 const emptyMonth = strings.home.empty(formatMonth(toMonthText(toDateText(new Date()))));
 
 /** Starts with one saved expense, opened for a change. */

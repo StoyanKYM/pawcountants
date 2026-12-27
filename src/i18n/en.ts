@@ -8,6 +8,13 @@ export const en = {
   delete: 'Delete',
   loadFailed: 'Your data could not be loaded. Please restart the app.',
   saveFailed: 'The change could not be saved. Please try again.',
+  error: {
+    title: 'Something went wrong',
+    description:
+      'Your saved expenses are still on this phone. Try again. If that does not help, close the app and open it again.',
+    retry: 'Try again',
+    details: (message: string) => `Details: ${message}`,
+  },
   home: {
     title: 'Home',
     previousMonth: 'Previous month',
@@ -86,6 +93,7 @@ export const en = {
     fixed: 'Yes',
     notFixed: 'No, it changes',
     varies: 'Varies',
+    askedFor: 'Home asks you for it every time.',
     repeats: 'Repeats',
     every: (months: number) => (months === 12 ? 'Every year' : 'Every month'),
     nextDate: 'Next payment',
@@ -107,6 +115,8 @@ export const en = {
       return `Home asks you for ${amounts} when you save, and again on ${next}.`;
     },
     shortMonths: 'In shorter months it is on the last day.',
+    addDueFailed:
+      'Your recurring expenses could not be added. The app tries again the next time you open it.',
     deleteThis: 'Delete recurring expense',
     deleteTitle: (name: string) => `Delete ${name}?`,
     deleteWarning: 'It stops coming back. The expenses it already added stay.',

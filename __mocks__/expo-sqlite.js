@@ -37,12 +37,17 @@ const DatabaseContext = createContext(null);
 
 function SQLiteProvider({ children, onInit }) {
   const [db, setDb] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const opened = openTestDatabase();
-    onInit(opened).then(() => setDb(opened));
+    onInit(opened).then(() => setDb(opened), setError);
   }, [onInit]);
 
+  // The real one also throws while drawing, so that an error screen can take over.
+  if (error) {
+    throw error;
+  }
   return db && createElement(DatabaseContext.Provider, { value: db }, children);
 }
 

@@ -19,7 +19,15 @@ export function toAmountText(cents: number) {
   return (cents / 100).toFixed(2);
 }
 
+/** One for each currency. Making a new one for every row would be slow on a phone. */
+const formatters = new Map<string, Intl.NumberFormat>();
+
 /** 123450 and "EUR" give "€1,234.50". */
 export function formatAmount(cents: number, currency: string) {
-  return new Intl.NumberFormat('en-IE', { style: 'currency', currency }).format(cents / 100);
+  let formatter = formatters.get(currency);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('en-IE', { style: 'currency', currency });
+    formatters.set(currency, formatter);
+  }
+  return formatter.format(cents / 100);
 }

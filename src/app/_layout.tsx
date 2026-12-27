@@ -12,10 +12,14 @@ import { StyleSheet, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppearanceProvider, useAppearance } from '@/components/appearance-provider';
+import { TodayProvider } from '@/components/today-provider';
 import { Radius, Typography } from '@/constants/theme';
 import { DATABASE_NAME, prepareDatabase } from '@/db/database';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
+
+/** Expo Router shows this when any screen, or the start of the app, fails. */
+export { ErrorScreen as ErrorBoundary } from '@/components/error-screen';
 
 // Keep the logo on the screen until the fonts and the database are ready.
 SplashScreen.preventAutoHideAsync();
@@ -50,7 +54,7 @@ function AppTabs() {
   const { scheme } = useAppearance();
   const insets = useSafeAreaInsets();
 
-  // This part appears only when the database and the chosen look are ready.
+  // This part appears only when the database, the chosen look and today's expenses are ready.
   useEffect(() => {
     SplashScreen.hideAsync();
   }, []);
@@ -116,7 +120,7 @@ function AppTabs() {
   );
 }
 
-/** The app frame: the fonts, the database, the chosen look and the tabs. */
+/** The app frame: the fonts, the database, the chosen look, today and the tabs. */
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Nunito_500Medium,
@@ -131,7 +135,9 @@ export default function RootLayout() {
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} onInit={prepareDatabase}>
       <AppearanceProvider>
-        <AppTabs />
+        <TodayProvider>
+          <AppTabs />
+        </TodayProvider>
       </AppearanceProvider>
     </SQLiteProvider>
   );

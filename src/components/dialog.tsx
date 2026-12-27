@@ -66,10 +66,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // Near the top, so the keyboard never covers the dialog.
     paddingTop: '20%',
+    paddingBottom: Spacing.large,
     paddingHorizontal: Spacing.large,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   card: {
+    // On a small screen a long list inside gets shorter, so the buttons stay visible.
+    flexShrink: 1,
     width: '100%',
     maxWidth: 420,
     padding: Spacing.large,

@@ -1,5 +1,13 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -21,13 +29,21 @@ export function FormScreen({ title, isBusy, onSave, onClose, children }: FormScr
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
+  /** Not while saving, because then nobody would see whether it worked. */
+  function close() {
+    if (!isBusy) {
+      onClose();
+    }
+  }
+
   return (
-    <Modal animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
-      <View
+    <Modal animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+      <KeyboardAvoidingView
+        behavior="padding"
         style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
         {/* Save is at the top, where the keyboard cannot cover it. */}
         <View style={[styles.header, { borderBottomColor: theme.border }]}>
-          <Pressable accessibilityRole="button" onPress={onClose} style={styles.cancel}>
+          <Pressable accessibilityRole="button" onPress={close} style={styles.cancel}>
             <Text style={[Typography.label, { color: theme.textSecondary }]}>{strings.cancel}</Text>
           </Pressable>
           <Button label={strings.save} disabled={isBusy} onPress={onSave} />
@@ -47,7 +63,7 @@ export function FormScreen({ title, isBusy, onSave, onClose, children }: FormScr
           </Text>
           {children}
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

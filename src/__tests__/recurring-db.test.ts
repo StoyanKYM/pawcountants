@@ -115,10 +115,10 @@ test('checks that overlap neither fail nor add anything twice', async () => {
 
 test('if one expense cannot be added, none is, and the next try adds them all', async () => {
   await addRecurring(db, rent, '2026-12-27');
-  const { addExpense } = expensesDb;
+  const { insertExpense } = expensesDb;
   jest
-    .spyOn(expensesDb, 'addExpense')
-    .mockImplementationOnce(addExpense)
+    .spyOn(expensesDb, 'insertExpense')
+    .mockImplementationOnce(insertExpense)
     .mockRejectedValueOnce(new Error('disk full'));
   await expect(addDueExpenses(db, '2027-02-05')).rejects.toThrow('disk full');
   expect(await saved()).toEqual([]);

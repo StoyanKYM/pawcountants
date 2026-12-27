@@ -1,4 +1,3 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 
@@ -14,16 +13,11 @@ import {
   toMonthText,
 } from '@/lib/dates';
 
+import { doubleTap, openTab, pickNext, press, row, type } from './helpers';
+
 const text = strings.expenses;
 const [bills, fun] = strings.categories.defaults;
 
-const press = async (label: string) => fireEvent.press(await screen.findByText(label));
-const type = (label: string, value: string) =>
-  fireEvent.changeText(screen.getByLabelText(label), value);
-
-/** The row of an expense starts with its title and amount. */
-const row = (title: string, amount: string) =>
-  screen.findByLabelText(new RegExp(`^${title}, ${amount.replace('.', '\\.')}, `));
 const emptyMonth = strings.home.empty(formatMonth(toMonthText(toDateText(new Date()))));
 
 afterEach(() => jest.restoreAllMocks());
@@ -68,11 +62,7 @@ test('the date can be changed with the arrows and the calendar', async () => {
   await fireEvent.press(screen.getByLabelText(text.previousDay));
   expect(screen.getByText(formatDate(addDays(today, -1)))).toBeVisible();
 
-  jest
-    .spyOn(DateTimePickerAndroid, 'open')
-    .mockImplementation(({ onValueChange }) =>
-      onValueChange?.({ nativeEvent: { timestamp: 0, utcOffset: 0 } }, new Date(2026, 0, 5))
-    );
+  pickNext(new Date(2026, 0, 5));
   await fireEvent.press(screen.getByText(formatDate(addDays(today, -1))));
   expect(screen.getByText('Mon, 5 Jan 2026')).toBeVisible();
 });
@@ -83,7 +73,7 @@ test('deleting a used category in Settings moves its expenses', async () => {
   await press(strings.save);
   await row(bills, '€400.00');
 
-  await fireEvent.press(screen.getByRole('tab', { name: strings.settings.title }));
+  await openTab(strings.settings.title);
   await fireEvent.press(await screen.findByLabelText(strings.categories.edit(bills)));
   await press(strings.delete);
   expect(await screen.findByText(strings.categories.moveExpenses(1, 0))).toBeVisible();
@@ -99,22 +89,9 @@ test('deleting a used category in Settings moves its expenses', async () => {
     expect(screen.queryByLabelText(strings.categories.edit(bills))).toBeNull()
   );
 
-  await fireEvent.press(screen.getByRole('tab', { name: strings.home.title }));
+  await openTab(strings.home.title);
   expect(await row(fun, '€400.00')).toBeVisible();
 });
-
-/** Two taps so quick that the screen has no time to change in between. */
-async function doubleTap(label: string) {
-  let button = screen.getByText(label).parent;
-  while (button && !button.props.onClick) {
-    button = button.parent;
-  }
-  const { onClick } = button!.props;
-  await act(async () => {
-    onClick();
-    onClick();
-  });
-}
 
 async function fillIn() {
   await type(text.amount, '9.99');
@@ -178,4 +155,21 @@ test('when the new category cannot be saved, the form stays as it was', async ()
   await waitFor(() => expect(alert).toHaveBeenCalledWith(strings.saveFailed));
   expect(screen.queryByLabelText('Travel')).toBeNull();
   expect(screen.getByLabelText(fun)).toBeChecked();
+});
+
+test('the form cannot be left while it is saving', async () => {
+  let finish: (value: void) => void;
+  jest.spyOn(expensesDb, 'addExpense').mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      })
+  );
+  await fillIn();
+  await press(strings.save);
+  await press(strings.cancel);
+  expect(screen.getByText(text.addTitle)).toBeVisible();
+
+  await act(async () => finish());
+  expect(screen.queryByText(text.addTitle)).toBeNull();
 });

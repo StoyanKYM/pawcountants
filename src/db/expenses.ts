@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { inTransaction } from '@/db/transaction';
+
 export type NewExpense = {
   /** Whole cents: 1250 is 12.50. */
   amount: number;
@@ -21,7 +23,8 @@ export type Expense = NewExpense & {
   isSaving: boolean;
 };
 
-export async function addExpense(db: SQLiteDatabase, expense: NewExpense) {
+/** Only for use inside a transaction. Everywhere else use addExpense. */
+export async function insertExpense(db: SQLiteDatabase, expense: NewExpense) {
   await db.runAsync(
     `INSERT INTO expenses (amount, currency, date, category_id, description)
      VALUES (?, ?, ?, ?, ?)`,
@@ -33,23 +36,31 @@ export async function addExpense(db: SQLiteDatabase, expense: NewExpense) {
   );
 }
 
-/** Replaces everything in the expense except its id. */
-export async function updateExpense(db: SQLiteDatabase, id: number, expense: NewExpense) {
-  await db.runAsync(
-    `UPDATE expenses
-     SET amount = ?, currency = ?, date = ?, category_id = ?, description = ?
-     WHERE id = ?`,
-    expense.amount,
-    expense.currency,
-    expense.date,
-    expense.categoryId,
-    expense.description,
-    id
-  );
+export function addExpense(db: SQLiteDatabase, expense: NewExpense) {
+  return inTransaction(db, () => insertExpense(db, expense));
 }
 
-export async function deleteExpense(db: SQLiteDatabase, id: number) {
-  await db.runAsync('DELETE FROM expenses WHERE id = ?', id);
+/** Replaces everything in the expense except its id. */
+export function updateExpense(db: SQLiteDatabase, id: number, expense: NewExpense) {
+  return inTransaction(db, async () => {
+    await db.runAsync(
+      `UPDATE expenses
+       SET amount = ?, currency = ?, date = ?, category_id = ?, description = ?
+       WHERE id = ?`,
+      expense.amount,
+      expense.currency,
+      expense.date,
+      expense.categoryId,
+      expense.description,
+      id
+    );
+  });
+}
+
+export function deleteExpense(db: SQLiteDatabase, id: number) {
+  return inTransaction(db, async () => {
+    await db.runAsync('DELETE FROM expenses WHERE id = ?', id);
+  });
 }
 
 /** Every expense in a month like "2026-12", newest day first. */

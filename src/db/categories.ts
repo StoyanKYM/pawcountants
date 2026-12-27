@@ -32,32 +32,36 @@ export async function getCategories(db: SQLiteDatabase): Promise<Category[]> {
 }
 
 /** Adds the category at the end, with the least used color, and gives its id. */
-export async function addCategory(db: SQLiteDatabase, { name, isSaving }: NewCategory) {
-  const used = await db.getAllAsync<{ color: number }>('SELECT color FROM categories');
-  const uses = CategoryColors.map((_, color) => used.filter((row) => row.color === color).length);
-  const color = uses.indexOf(Math.min(...uses));
+export function addCategory(db: SQLiteDatabase, { name, isSaving }: NewCategory) {
+  return inTransaction(db, async () => {
+    const used = await db.getAllAsync<{ color: number }>('SELECT color FROM categories');
+    const uses = CategoryColors.map((_, color) => used.filter((row) => row.color === color).length);
+    const color = uses.indexOf(Math.min(...uses));
 
-  const result = await db.runAsync(
-    `INSERT INTO categories (name, is_saving, color, position)
-     VALUES (?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM categories))`,
-    name,
-    Number(isSaving),
-    color
-  );
-  return result.lastInsertRowId;
+    const result = await db.runAsync(
+      `INSERT INTO categories (name, is_saving, color, position)
+       VALUES (?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM categories))`,
+      name,
+      Number(isSaving),
+      color
+    );
+    return result.lastInsertRowId;
+  });
 }
 
-export async function updateCategory(
+export function updateCategory(
   db: SQLiteDatabase,
   id: number,
   { name, isSaving }: NewCategory
 ) {
-  await db.runAsync(
-    'UPDATE categories SET name = ?, is_saving = ? WHERE id = ?',
-    name,
-    Number(isSaving),
-    id
-  );
+  return inTransaction(db, async () => {
+    await db.runAsync(
+      'UPDATE categories SET name = ?, is_saving = ? WHERE id = ?',
+      name,
+      Number(isSaving),
+      id
+    );
+  });
 }
 
 /**
@@ -65,8 +69,8 @@ export async function updateCategory(
  * While it has any and no `moveToId` is given, the database refuses the delete.
  * The last category always stays, because every expense needs one.
  */
-export async function deleteCategory(db: SQLiteDatabase, id: number, moveToId?: number) {
-  await inTransaction(db, async () => {
+export function deleteCategory(db: SQLiteDatabase, id: number, moveToId?: number) {
+  return inTransaction(db, async () => {
     if (moveToId !== undefined) {
       await db.runAsync('UPDATE expenses SET category_id = ? WHERE category_id = ?', moveToId, id);
       await db.runAsync('UPDATE recurring SET category_id = ? WHERE category_id = ?', moveToId, id);
@@ -79,10 +83,13 @@ export async function deleteCategory(db: SQLiteDatabase, id: number, moveToId?: 
 }
 
 /** Saves the order. `ids` holds the category ids, first to last. */
-export async function saveCategoryOrder(db: SQLiteDatabase, ids: number[]) {
-  await db.runAsync(
-    `UPDATE categories
-     SET position = COALESCE((SELECT key FROM json_each(?) WHERE value = categories.id), position)`,
-    JSON.stringify(ids)
-  );
+export function saveCategoryOrder(db: SQLiteDatabase, ids: number[]) {
+  return inTransaction(db, async () => {
+    await db.runAsync(
+      `UPDATE categories
+       SET position =
+         COALESCE((SELECT key FROM json_each(?) WHERE value = categories.id), position)`,
+      JSON.stringify(ids)
+    );
+  });
 }

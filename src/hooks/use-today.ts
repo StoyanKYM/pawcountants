@@ -1,20 +1,8 @@
-import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { useContext } from 'react';
 
-import { toDateText } from '@/lib/dates';
+import { TodayContext } from '@/components/today-provider';
 
-/** Today as text. Stays right when the app is opened again after days in the background. */
+/** Today as text, for example "2026-12-26". Changes when the app is opened on a new day. */
 export function useToday() {
-  const [today, setToday] = useState(() => toDateText(new Date()));
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        setToday(toDateText(new Date()));
-      }
-    });
-    return () => subscription.remove();
-  }, []);
-
-  return today;
+  return useContext(TodayContext);
 }

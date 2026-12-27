@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { CategoryField } from '@/components/category-field';
 import { DateField } from '@/components/date-field';
@@ -106,17 +106,8 @@ export function RecurringForm({
         onChangeText={setName}
         maxLength={80}
       />
-      <Field label={text.isFixed}>
-        <OptionGroup
-          options={[
-            { label: text.fixed, value: true },
-            { label: text.notFixed, value: false },
-          ]}
-          selected={isFixed}
-          onSelect={setIsFixed}
-        />
-      </Field>
-      {isFixed && (
+      {/* High up in the form, where the keyboard cannot cover it. */}
+      {isFixed ? (
         <TextField
           label={strings.expenses.amount}
           error={showErrors && isAmountMissing ? strings.expenses.amountError : undefined}
@@ -127,7 +118,23 @@ export function RecurringForm({
           onChangeText={setAmountText}
           maxLength={10}
         />
+      ) : (
+        <Field label={strings.expenses.amount}>
+          <View style={styles.askedFor}>
+            <Text style={[Typography.body, { color: theme.textSecondary }]}>{text.askedFor}</Text>
+          </View>
+        </Field>
       )}
+      <Field label={text.isFixed}>
+        <OptionGroup
+          options={[
+            { label: text.fixed, value: true },
+            { label: text.notFixed, value: false },
+          ]}
+          selected={isFixed}
+          onSelect={setIsFixed}
+        />
+      </Field>
       <Field label={text.repeats}>
         <OptionGroup
           options={[1, 12].map((months) => ({ label: text.every(months), value: months }))}
@@ -163,3 +170,11 @@ export function RecurringForm({
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  // As high as the amount field it replaces, so that nothing below it moves.
+  askedFor: {
+    minHeight: 64,
+    justifyContent: 'center',
+  },
+});

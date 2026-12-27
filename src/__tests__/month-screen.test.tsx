@@ -1,37 +1,37 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { AppState, type AppStateStatus } from 'react-native';
+import { Alert } from 'react-native';
 
+import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
+
+import { openTab, pickNext, press, setClock, type, watchAppState } from './helpers';
 
 const text = strings.home;
 const form = strings.expenses;
 const investments = 'Investments';
 const [bills, fun] = strings.categories.defaults;
 
-const press = async (label: string) => fireEvent.press(await screen.findByText(label));
 const goBack = () => fireEvent.press(screen.getByLabelText(text.previousMonth));
 const goForward = () => fireEvent.press(screen.getByLabelText(text.nextMonth));
 
 /** Adds an expense. `date` is the day picked in the calendar, today if left out. */
 async function add(amount: string, category: string, date?: Date) {
   await press(form.add);
-  await fireEvent.changeText(screen.getByLabelText(form.amount), amount);
+  await type(form.amount, amount);
   await fireEvent.press(await screen.findByLabelText(category));
   if (date) {
-    jest
-      .spyOn(DateTimePickerAndroid, 'open')
-      .mockImplementation(({ onValueChange }) =>
-        onValueChange?.({ nativeEvent: { timestamp: 0, utcOffset: 0 } }, date)
-      );
+    pickNext(date);
     await press(form.today);
   }
   await press(strings.save);
   await waitFor(() => expect(screen.queryByText(form.addTitle)).toBeNull());
 }
 
+let openAgainOn: (date: Date) => Promise<void>;
+
 beforeEach(async () => {
-  jest.useFakeTimers({ now: new Date(2026, 11, 31, 20), doNotFake: ['setImmediate', 'nextTick'] });
+  setClock(new Date(2026, 11, 31, 20));
+  openAgainOn = watchAppState();
   await renderRouter('./src/app');
   await screen.findByText(text.empty('December 2026'));
 });
@@ -63,7 +63,7 @@ test('without savings there is no savings total', async () => {
 
 test('a category marked as savings in Settings leaves the spending', async () => {
   await add('100', fun);
-  await fireEvent.press(screen.getByRole('tab', { name: strings.settings.title }));
+  await openTab(strings.settings.title);
   await fireEvent.press(await screen.findByLabelText(strings.categories.edit(fun)));
   await fireEvent.press(screen.getByRole('switch'));
   await press(strings.save);
@@ -71,7 +71,7 @@ test('a category marked as savings in Settings leaves the spending', async () =>
     expect(screen.getAllByText(strings.categories.savings).length).toBeGreaterThan(1)
   );
 
-  await fireEvent.press(screen.getByRole('tab', { name: text.title }));
+  await openTab(text.title);
   expect(await screen.findByText(text.saved('€100.00'))).toBeVisible();
   expect(screen.getByTestId('spent')).toHaveTextContent('€0.00');
 });
@@ -101,32 +101,70 @@ test('after saving, the month of the expense is shown', async () => {
   expect(screen.getByTestId('spent')).toHaveTextContent('€7.00');
 });
 
-/** Calls what the app does when it comes back from the background. */
-async function openAgain(listen: jest.SpyInstance) {
-  await act(async () => {
-    listen.mock.calls
-      .filter(([event]) => event === 'change')
-      .forEach(([, listener]) => (listener as (state: AppStateStatus) => void)('active'));
-  });
-}
-
 test('in the new year the app opens on January, unless another month was chosen', async () => {
-  await screen.unmount();
-  const listen = jest.spyOn(AppState, 'addEventListener');
-  await renderRouter('./src/app');
-  await screen.findByText('December 2026');
-
-  jest.setSystemTime(new Date(2027, 0, 1, 9));
-  await openAgain(listen);
+  await openAgainOn(new Date(2027, 0, 1, 9));
   expect(await screen.findByText('January 2027')).toBeVisible();
 
   await goBack();
   await goBack();
   await screen.findByText('November 2026');
-  jest.setSystemTime(new Date(2027, 1, 1, 9));
-  await openAgain(listen);
+  await openAgainOn(new Date(2027, 1, 1, 9));
   expect(screen.getByText('November 2026')).toBeVisible();
 
   await goForward();
   expect(await screen.findByText('December 2026')).toBeVisible();
+});
+
+test('the new year also opens on January after an expense was added from another month', async () => {
+  await goBack();
+  await screen.findByText('November 2026');
+  await add('5', fun);
+  await openAgainOn(new Date(2027, 0, 1, 9));
+  expect(await screen.findByText('January 2027')).toBeVisible();
+});
+
+test('a form that stays open overnight no longer calls its date Today', async () => {
+  await press(form.add);
+  expect(screen.getByText(form.today)).toBeVisible();
+
+  await openAgainOn(new Date(2027, 0, 1, 9));
+  expect(await screen.findByText('Thu, 31 Dec 2026')).toBeVisible();
+  expect(screen.queryByText(form.today)).toBeNull();
+});
+
+describe('when an answer of the database is late', () => {
+  let answer: (expenses: expensesDb.Expense[]) => void;
+  let fail: (error: Error) => void;
+
+  /** The next list of expenses arrives only when the test calls `answer` or `fail`. */
+  const holdNextAnswer = () =>
+    jest.spyOn(expensesDb, 'getMonthExpenses').mockImplementationOnce(
+      () =>
+        new Promise((resolve, reject) => {
+          answer = resolve;
+          fail = reject;
+        })
+    );
+
+  test('it does not replace a newer one', async () => {
+    holdNextAnswer();
+    await openTab(strings.settings.title);
+    await openTab(text.title);
+    await add('5', fun);
+    await waitFor(() => expect(screen.getByTestId('spent')).toHaveTextContent('€5.00'));
+
+    await act(async () => answer([]));
+    expect(screen.getByTestId('spent')).toHaveTextContent('€5.00');
+  });
+
+  test('its error is not shown once the user is somewhere else', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    holdNextAnswer();
+    await goBack();
+    await goBack();
+    await screen.findByText('October 2026');
+
+    await act(async () => fail(new Error('busy')));
+    expect(alert).not.toHaveBeenCalled();
+  });
 });

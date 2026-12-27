@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { inTransaction } from '@/db/transaction';
+
 /** Every setting the app remembers. Add new names here. */
 type SettingKey = 'appearance';
 
@@ -12,11 +14,13 @@ export async function getSetting(db: SQLiteDatabase, key: SettingKey) {
   return row?.value ?? null;
 }
 
-export async function saveSetting(db: SQLiteDatabase, key: SettingKey, value: string) {
-  await db.runAsync(
-    `INSERT INTO settings (key, value) VALUES (?, ?)
-     ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
-    key,
-    value
-  );
+export function saveSetting(db: SQLiteDatabase, key: SettingKey, value: string) {
+  return inTransaction(db, async () => {
+    await db.runAsync(
+      `INSERT INTO settings (key, value) VALUES (?, ?)
+       ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+      key,
+      value
+    );
+  });
 }

@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { inTransaction } from '@/db/transaction';
 import { strings } from '@/i18n';
 
 export const DATABASE_NAME = 'smart-reports.db';
@@ -84,8 +85,7 @@ export async function prepareDatabase(db: SQLiteDatabase, target = migrations.le
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
 
   for (let version = row?.user_version ?? 0; version < target; version++) {
-    // In a transaction a step either finishes completely or changes nothing.
-    await db.withTransactionAsync(async () => {
+    await inTransaction(db, async () => {
       await migrations[version](db);
       await db.execAsync(`PRAGMA user_version = ${version + 1}`);
     });
