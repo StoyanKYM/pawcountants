@@ -6,7 +6,7 @@ import {
   addExpense,
   deleteExpense,
   getLastFromRegister,
-  getMonthExpenses,
+  getExpenses,
   getReceiptExpense,
   updateExpense,
 } from '@/db/expenses';
@@ -30,7 +30,7 @@ beforeEach(async () => {
 test('a saved expense comes back with its category', async () => {
   await save('2026-12-26', "Barber's");
 
-  expect(await getMonthExpenses(db, '2026-12')).toEqual([
+  expect(await getExpenses(db, '2026-12')).toEqual([
     {
       id: 1,
       amount: 1250,
@@ -53,10 +53,12 @@ test('a month has exactly its own days, newest first', async () => {
   await save('2026-02-01', 'added later');
 
   const inMonth = async (month: string) =>
-    (await getMonthExpenses(db, month)).map((expense) => expense.description);
+    (await getExpenses(db, month)).map((expense) => expense.description);
   expect(await inMonth('2026-02')).toEqual(['2026-02-28', 'added later', '2026-02-01']);
   expect(await inMonth('2026-01')).toEqual(['2026-01-31']);
   expect(await inMonth('2026-04')).toEqual([]);
+  expect(await inMonth('2025')).toEqual(['2025-02-10']);
+  expect(await inMonth('2026')).toHaveLength(5);
 });
 
 test('an expense cannot have a category that does not exist', async () => {
@@ -71,7 +73,7 @@ test('a category with expenses is deleted only when they move to another one', a
   expect(await getCategories(db)).toHaveLength(categories.length);
 
   await deleteCategory(db, from.id, to.id);
-  expect((await getMonthExpenses(db, '2026-12'))[0].categoryId).toBe(to.id);
+  expect((await getExpenses(db, '2026-12'))[0].categoryId).toBe(to.id);
   expect((await getCategories(db))[0]).toEqual({ ...to, expenseCount: 1 });
 });
 
@@ -97,7 +99,7 @@ describe.each([1, 2, 3, 4, 5, 6])('a phone with version %i of the database', (ve
     expect(first).toMatchObject({ id: 1, name: 'Сметки', isSaving: false });
     expect(others).toEqual(categories.slice(1));
 
-    const expenses = await getMonthExpenses(db, '2026-12');
+    const expenses = await getExpenses(db, '2026-12');
     expect(expenses).toHaveLength(version >= 2 ? 1 : 0);
     if (version >= 2) {
       expect(expenses[0]).toMatchObject({ amount: 5500, description: 'Barber', parts: [] });
@@ -109,19 +111,19 @@ describe.each([1, 2, 3, 4, 5, 6])('a phone with version %i of the database', (ve
     const investments = (await getCategories(db)).find((category) => category.isSaving)!;
     await save('2026-12-27', 'Silver', investments.id);
 
-    expect((await getMonthExpenses(db, '2026-12'))[0]).toMatchObject({
+    expect((await getExpenses(db, '2026-12'))[0]).toMatchObject({
       description: 'Silver',
       isSaving: true,
     });
 
     const rent = { name: 'Rent', amount: 40000, currency: 'EUR', categoryId: 1 };
     await addRecurring(db, { ...rent, everyMonths: 1, day: 1, nextDate: '2027-01-01' }, '2027-01-01');
-    expect(await getMonthExpenses(db, '2027-01')).toHaveLength(1);
+    expect(await getExpenses(db, '2027-01')).toHaveLength(1);
 
     const bread = { ...rent, date: '2027-01-02', description: 'Bread' };
     const parts = [{ amount: 100, categoryId: 2 }];
     await addExpense(db, { ...bread, parts }, '50123456*1*2027-01-02*10:00:00*400.00');
-    expect((await getMonthExpenses(db, '2027-01'))[0].parts).toMatchObject(parts);
+    expect((await getExpenses(db, '2027-01'))[0].parts).toMatchObject(parts);
   });
 });
 
@@ -136,7 +138,7 @@ test('a change or a delete touches only that expense', async () => {
   await save('2026-12-01', 'first');
   await save('2026-12-02', 'second');
   await save('2026-12-03', 'third');
-  const [third, second, first] = await getMonthExpenses(db, '2026-12');
+  const [third, second, first] = await getExpenses(db, '2026-12');
 
   await updateExpense(db, second.id, {
     amount: 999,
@@ -147,7 +149,7 @@ test('a change or a delete touches only that expense', async () => {
   });
   await deleteExpense(db, first.id);
 
-  expect(await getMonthExpenses(db, '2026-12')).toEqual([
+  expect(await getExpenses(db, '2026-12')).toEqual([
     {
       id: second.id,
       amount: 999,
@@ -177,7 +179,7 @@ describe('an expense from a receipt', () => {
   test('is found by its receipt, also after a change, but not after a delete', async () => {
     await scan(first);
     const saved = (await getReceiptExpense(db, first))!;
-    expect(saved).toEqual((await getMonthExpenses(db, '2026-12'))[0]);
+    expect(saved).toEqual((await getExpenses(db, '2026-12'))[0]);
     expect(await getReceiptExpense(db, second)).toBeNull();
 
     await updateExpense(db, saved.id, { ...saved, amount: 999, categoryId: categories[1].id });
@@ -190,7 +192,7 @@ describe('an expense from a receipt', () => {
   test('cannot be saved twice, even if the check before it was skipped', async () => {
     await scan(first);
     await expect(scan(first)).rejects.toThrow('UNIQUE');
-    expect(await getMonthExpenses(db, '2026-12')).toHaveLength(1);
+    expect(await getExpenses(db, '2026-12')).toHaveLength(1);
   });
 
   test('gives its cash register a category and a description, and the last ones count', async () => {
@@ -226,7 +228,7 @@ describe('a split expense', () => {
     description: "Billa 'и' \"други\"",
     parts,
   });
-  const load = async () => (await getMonthExpenses(db, '2026-12'))[0];
+  const load = async () => (await getExpenses(db, '2026-12'))[0];
 
   test('comes back with its parts in their order, each with its category', async () => {
     const savings = categories.find((category) => category.isSaving)!;
@@ -258,7 +260,7 @@ describe('a split expense', () => {
 
     await updateExpense(db, id, split([]));
     expect((await load()).parts).toEqual([]);
-    await deleteExpense(db, (await getMonthExpenses(db, '2026-11'))[0].id);
+    await deleteExpense(db, (await getExpenses(db, '2026-11'))[0].id);
     expect(await countParts()).toBe(0);
   });
 
@@ -267,7 +269,7 @@ describe('a split expense', () => {
       addExpense(db, split([{ amount: 5, categoryId: categories[1].id }, { amount: 5, categoryId: 999 }]))
     ).rejects.toThrow('FOREIGN KEY');
 
-    expect(await getMonthExpenses(db, '2026-12')).toEqual([]);
+    expect(await getExpenses(db, '2026-12')).toEqual([]);
     expect(await countParts()).toBe(0);
   });
 

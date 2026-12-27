@@ -44,8 +44,10 @@ export type Theme = (typeof Colors)[keyof typeof Colors];
 
 /** On Android every weight is its own font, so use these and never fontWeight. */
 export const Typography = {
-  /** The one size for screen titles. */
+  /** Screen titles and the biggest number on a screen. */
   display: { fontFamily: 'Nunito_800ExtraBold', fontSize: 32, lineHeight: 38 },
+  /** A long title next to a mascot. "September" must fit on the narrowest phone. */
+  title: { fontFamily: 'Nunito_800ExtraBold', fontSize: 28, lineHeight: 34 },
   heading: { fontFamily: 'Nunito_800ExtraBold', fontSize: 20, lineHeight: 28 },
   body: { fontFamily: 'Nunito_500Medium', fontSize: 16, lineHeight: 24 },
   label: { fontFamily: 'Nunito_700Bold', fontSize: 16, lineHeight: 24 },

@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 type CardProps = {
   title: string;
-  hint: string;
+  hint?: string;
   children: ReactNode;
 };
 
@@ -19,7 +19,9 @@ export function Card({ title, hint, children }: CardProps) {
       <Text accessibilityRole="header" style={[Typography.heading, { color: theme.text }]}>
         {title}
       </Text>
-      <Text style={[Typography.small, styles.hint, { color: theme.textSecondary }]}>{hint}</Text>
+      {hint && (
+        <Text style={[Typography.small, styles.hint, { color: theme.textSecondary }]}>{hint}</Text>
+      )}
       {children}
     </View>
   );

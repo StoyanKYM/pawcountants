@@ -139,15 +139,15 @@ const toExpense = (row: ExpenseRow): Expense => ({
   })),
 });
 
-/** Every expense in a month like "2026-12", newest day first. */
-export async function getMonthExpenses(db: SQLiteDatabase, month: string) {
+/** Every expense in a month like "2026-12" or in a year like "2026", newest day first. */
+export async function getExpenses(db: SQLiteDatabase, period: string) {
   const rows = await db.getAllAsync<ExpenseRow>(
     `${select}
-     WHERE expenses.date BETWEEN ? AND ?
+     WHERE expenses.date BETWEEN ? AND ? || '-99'
      ORDER BY expenses.date DESC, expenses.id DESC`,
-    // Dates are compared as text, so this is right for shorter months too.
-    `${month}-01`,
-    `${month}-31`
+    // Dates are compared as text: "2026-12" < "2026-12-01" < "2026-12-99".
+    period,
+    period
   );
   return rows.map(toExpense);
 }

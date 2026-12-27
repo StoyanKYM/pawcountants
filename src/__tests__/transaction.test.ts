@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { addCategory, getCategories } from '@/db/categories';
 import { prepareDatabase } from '@/db/database';
-import { addExpense, getMonthExpenses } from '@/db/expenses';
+import { addExpense, getExpenses } from '@/db/expenses';
 import { saveSetting } from '@/db/settings';
 import { inTransaction } from '@/db/transaction';
 
@@ -35,7 +35,7 @@ test('a saved change is not lost when another one fails at the same time', async
 
   await expect(failing).rejects.toThrow('disk full');
   await saved;
-  expect(await getMonthExpenses(db, '2026-12')).toHaveLength(1);
+  expect(await getExpenses(db, '2026-12')).toHaveLength(1);
 });
 
 test('a change that fails leaves nothing behind, and the next one still works', async () => {
@@ -47,7 +47,7 @@ test('a change that fails leaves nothing behind, and the next one still works', 
   expect(await getCategories(db)).toHaveLength(8);
 
   await addExpense(db, expense);
-  expect(await getMonthExpenses(db, '2026-12')).toHaveLength(1);
+  expect(await getExpenses(db, '2026-12')).toHaveLength(1);
 });
 
 test('changes run in the order of the calls, and each gives its own result', async () => {

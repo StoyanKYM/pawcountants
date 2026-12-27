@@ -68,3 +68,13 @@ export function formatMonth(month: string) {
     year: 'numeric',
   });
 }
+
+/** "2026-12" gives "December". */
+export function formatMonthName(month: string) {
+  return fromDateText(`${month}-01`).toLocaleDateString('en-GB', { month: 'long' });
+}
+
+/** A period is a month like "2026-12" or a whole year like "2026". */
+export function formatPeriod(period: string) {
+  return period.length === 4 ? period : formatMonth(period);
+}

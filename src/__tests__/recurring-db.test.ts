@@ -206,5 +206,5 @@ test('deleting its category moves it to another one', async () => {
   await deleteCategory(db, from.id, to.id);
   expect(await getRecurring(db)).toMatchObject([{ name: 'Rent', categoryId: to.id }]);
   await addDueExpenses(db, '2027-01-05');
-  expect((await expensesDb.getMonthExpenses(db, '2027-01'))[0].categoryId).toBe(to.id);
+  expect((await expensesDb.getExpenses(db, '2027-01'))[0].categoryId).toBe(to.id);
 });

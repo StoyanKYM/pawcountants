@@ -5,6 +5,8 @@ import {
   dateInMonth,
   formatDate,
   formatMonth,
+  formatMonthName,
+  formatPeriod,
   formatShortDate,
   toDateText,
   toMonthText,
@@ -12,6 +14,7 @@ import {
 import { formatAmount, parseAmount, toAmountText } from '@/lib/money';
 import { parseReceipt } from '@/lib/receipt';
 import { getDue } from '@/lib/recurring';
+import { getReport } from '@/lib/report';
 import { summarize } from '@/lib/summary';
 
 test.each([
@@ -63,6 +66,9 @@ test('moves between months, also over the new year', () => {
   expect(addMonths('2026-12', 1)).toBe('2027-01');
   expect(addMonths('2027-01', -1)).toBe('2026-12');
   expect(formatMonth('2027-01')).toBe('January 2027');
+  expect(formatMonthName('2027-01')).toBe('January');
+  expect(formatPeriod('2027-01')).toBe('January 2027');
+  expect(formatPeriod('2027')).toBe('2027');
 });
 
 test('a day that a month does not have becomes its last day', () => {
@@ -128,20 +134,20 @@ describe('the QR code of a receipt', () => {
   });
 });
 
-describe('the summary of a month', () => {
-  const expense = (categoryId: number, amount: number, isSaving = false): Expense => ({
-    id: 0,
-    amount,
-    currency: 'EUR',
-    date: '2026-12-26',
-    description: '',
-    categoryId,
-    categoryName: `Category ${categoryId}`,
-    categoryColor: categoryId,
-    isSaving,
-    parts: [],
-  });
+const expense = (categoryId: number, amount: number, isSaving = false): Expense => ({
+  id: 0,
+  amount,
+  currency: 'EUR',
+  date: '2026-12-26',
+  description: '',
+  categoryId,
+  categoryName: `Category ${categoryId}`,
+  categoryColor: categoryId,
+  isSaving,
+  parts: [],
+});
 
+describe('the summary of a month', () => {
   test('adds up each category, biggest first, with savings apart', () => {
     const summary = summarize([
       expense(1, 10),
@@ -181,5 +187,36 @@ describe('the summary of a month', () => {
 
   test('is zero for an empty month', () => {
     expect(summarize([])).toEqual({ spendingTotals: [], savingsTotals: [], spent: 0, saved: 0 });
+  });
+});
+
+describe('a report', () => {
+  const on = (date: string, amount: number, isSaving = false) => ({
+    ...expense(isSaving ? 9 : 1, amount, isSaving),
+    date,
+  });
+
+  test('adds up every month, and knows a month without expenses from one without spending', () => {
+    const report = getReport([
+      on('2026-12-31', 5),
+      on('2026-12-01', 10),
+      on('2026-03-15', 700),
+      on('2026-01-02', 300, true),
+    ]);
+
+    expect(report.months).toEqual([0, null, 700, ...Array(8).fill(null), 15]);
+    expect(report).toMatchObject({ spent: 715, saved: 300, count: 4 });
+  });
+
+  test('finds the biggest expense without counting savings', () => {
+    const split = {
+      ...on('2026-12-05', 1000),
+      parts: [{ ...expense(9, 0, true), amount: 900 }],
+    };
+    const { biggest } = getReport([split, on('2026-12-04', 5000, true), on('2026-12-03', 150)]);
+
+    expect(biggest).toMatchObject({ spent: 150, expense: { date: '2026-12-03' } });
+    expect(getReport([on('2026-12-04', 5000, true)]).biggest).toBeNull();
+    expect(getReport([])).toMatchObject({ biggest: null, count: 0, spent: 0 });
   });
 });

@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { CategoryColors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { strings } from '@/i18n';
 import { DEFAULT_CURRENCY, formatAmount } from '@/lib/money';
 import type { CategoryTotal } from '@/lib/summary';
 
@@ -10,10 +11,16 @@ type CategoryTotalsProps = {
   totals: CategoryTotal[];
   /** The amount of a full bar. Lists on the same screen share it, so their bars compare. */
   fullBar: number;
+  /** Also shows how much that is for each of so many months. */
+  averageOver?: number;
 };
 
+/** The biggest of all totals on a screen. */
+export const getFullBar = (...lists: CategoryTotal[][]) =>
+  Math.max(...lists.flat().map(({ total }) => total));
+
 /** How much went to each category, with a bar for comparing them at a glance. */
-export function CategoryTotals({ title, totals, fullBar }: CategoryTotalsProps) {
+export function CategoryTotals({ title, totals, fullBar, averageOver }: CategoryTotalsProps) {
   const theme = useTheme();
 
   return (
@@ -23,9 +30,16 @@ export function CategoryTotals({ title, totals, fullBar }: CategoryTotalsProps) 
       </Text>
       {totals.map(({ id, name, color, total }) => {
         const amount = formatAmount(total, DEFAULT_CURRENCY);
+        const average =
+          averageOver &&
+          strings.reports.average(formatAmount(Math.round(total / averageOver), DEFAULT_CURRENCY));
 
         return (
-          <View key={id} accessible accessibilityLabel={`${name}: ${amount}`} style={styles.row}>
+          <View
+            key={id}
+            accessible
+            accessibilityLabel={[`${name}: ${amount}`, average].filter(Boolean).join(', ')}
+            style={styles.row}>
             <View style={styles.text}>
               <Text style={[Typography.label, styles.name, { color: theme.text }]}>{name}</Text>
               <Text style={[Typography.label, styles.amount, { color: theme.text }]}>{amount}</Text>
@@ -38,6 +52,9 @@ export function CategoryTotals({ title, totals, fullBar }: CategoryTotalsProps) 
                 ]}
               />
             </View>
+            {average && (
+              <Text style={[Typography.small, { color: theme.textSecondary }]}>{average}</Text>
+            )}
           </View>
         );
       })}

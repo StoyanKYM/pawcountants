@@ -138,7 +138,7 @@ describe('when an answer of the database is late', () => {
 
   /** The next list of expenses arrives only when the test calls `answer` or `fail`. */
   const holdNextAnswer = () =>
-    jest.spyOn(expensesDb, 'getMonthExpenses').mockImplementationOnce(
+    jest.spyOn(expensesDb, 'getExpenses').mockImplementationOnce(
       () =>
         new Promise((resolve, reject) => {
           answer = resolve;

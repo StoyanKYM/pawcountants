@@ -40,6 +40,7 @@ under the SIL Open Font License.
 | Token | Size | Weight | Use |
 | --- | --- | --- | --- |
 | `display` | 32 | 800 | Screen titles |
+| `title` | 28 | 800 | The title of a report, next to the mascot |
 | `heading` | 20 | 800 | Titles of cards, lists and dialogs |
 | `label` | 16 | 700 | Buttons, names, amounts |
 | `body` | 16 | 500 | Running text |
@@ -67,6 +68,7 @@ under the SIL Open Font License.
 - When something will happen by itself, the form says what and when before the user saves it.
 - A split expense stays one row with the whole amount, like the receipt on paper. Only the totals
   by category count its parts apart.
+- A report says when its month or year is not over yet, before anyone compares it.
 - Bars on one screen share one scale, so they can be compared.
 - Color never carries the meaning alone. A category always shows its name too.
 - The full logo appears in Settings. The phone icon uses only its receipt mark.

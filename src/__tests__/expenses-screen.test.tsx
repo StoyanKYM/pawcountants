@@ -121,7 +121,7 @@ test('when saving fails, the form keeps what was typed', async () => {
 
 test('a saved expense is never reported as not saved', async () => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  jest.spyOn(expensesDb, 'getMonthExpenses').mockRejectedValueOnce(new Error('busy'));
+  jest.spyOn(expensesDb, 'getExpenses').mockRejectedValueOnce(new Error('busy'));
   await fillIn();
   await press(strings.save);
 
