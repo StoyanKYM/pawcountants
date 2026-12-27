@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CategoryPicker } from '@/components/category-picker';
+import { Dialog, DialogButton, DialogButtons } from '@/components/dialog';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { Category } from '@/db/categories';
 import { useTheme } from '@/hooks/use-theme';
@@ -56,145 +57,93 @@ export function CategoryDialog({
     }
   }
 
-  return (
-    <Modal
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View
-          style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-          {category && isConfirmingDelete ? (
-            <>
-              <Text style={[Typography.heading, styles.title, { color: theme.text }]}>
-                {strings.categories.deleteTitle(category.name)}
-              </Text>
-              <Text style={[Typography.body, { color: theme.textSecondary }]}>
-                {mustMove
-                  ? strings.categories.moveExpenses(category.expenseCount)
-                  : strings.categories.deleteWarning}
-              </Text>
-              {mustMove && (
-                <ScrollView style={styles.options}>
-                  <CategoryPicker
-                    categories={otherCategories}
-                    selectedId={moveToId}
-                    onSelect={setMoveToId}
-                  />
-                </ScrollView>
-              )}
-              <View style={styles.buttons}>
-                <DialogButton
-                  label={strings.categories.cancel}
-                  color={theme.textSecondary}
-                  onPress={() => setIsConfirmingDelete(false)}
-                />
-                <DialogButton
-                  label={strings.categories.delete}
-                  color={theme.danger}
-                  disabled={mustMove && moveToId === null}
-                  onPress={() => finish(() => onDelete?.(moveToId ?? undefined))}
-                />
-              </View>
-            </>
-          ) : (
-            <>
-              <Text style={[Typography.heading, styles.title, { color: theme.text }]}>{title}</Text>
-              <TextInput
-                autoFocus
-                accessibilityLabel={strings.categories.nameLabel}
-                placeholder={strings.categories.nameLabel}
-                placeholderTextColor={theme.textSecondary}
-                value={text}
-                onChangeText={setText}
-                onSubmitEditing={submit}
-                submitBehavior="submit"
-                returnKeyType="done"
-                maxLength={40}
-                style={[
-                  Typography.body,
-                  styles.input,
-                  { color: theme.text, borderColor: theme.fieldBorder },
-                ]}
-              />
-              {isTaken && (
-                <Text
-                  accessibilityLiveRegion="polite"
-                  style={[Typography.small, styles.error, { color: theme.danger }]}>
-                  {strings.categories.nameTaken}
-                </Text>
-              )}
-              <View style={styles.buttons}>
-                {category && otherCategories.length > 0 && (
-                  <View style={styles.left}>
-                    <DialogButton
-                      label={strings.categories.delete}
-                      color={theme.danger}
-                      onPress={() => setIsConfirmingDelete(true)}
-                    />
-                  </View>
-                )}
-                <DialogButton
-                  label={strings.categories.cancel}
-                  color={theme.textSecondary}
-                  onPress={onClose}
-                />
-                <DialogButton
-                  label={strings.categories.save}
-                  color={theme.primary}
-                  disabled={!canSave}
-                  onPress={submit}
-                />
-              </View>
-            </>
-          )}
-        </View>
-      </View>
-    </Modal>
-  );
-}
+  if (category && isConfirmingDelete) {
+    return (
+      <Dialog title={strings.categories.deleteTitle(category.name)} onClose={onClose}>
+        <Text style={[Typography.body, { color: theme.textSecondary }]}>
+          {mustMove
+            ? strings.categories.moveExpenses(category.expenseCount)
+            : strings.categories.deleteWarning}
+        </Text>
+        {mustMove && (
+          <ScrollView style={styles.options}>
+            <CategoryPicker
+              categories={otherCategories}
+              selectedId={moveToId}
+              onSelect={setMoveToId}
+            />
+          </ScrollView>
+        )}
+        <DialogButtons>
+          <DialogButton
+            label={strings.categories.cancel}
+            color={theme.textSecondary}
+            onPress={() => setIsConfirmingDelete(false)}
+          />
+          <DialogButton
+            label={strings.categories.delete}
+            color={theme.danger}
+            disabled={mustMove && moveToId === null}
+            onPress={() => finish(() => onDelete?.(moveToId ?? undefined))}
+          />
+        </DialogButtons>
+      </Dialog>
+    );
+  }
 
-type DialogButtonProps = {
-  label: string;
-  color: string;
-  disabled?: boolean;
-  onPress: () => void;
-};
-
-function DialogButton({ label, color, disabled = false, onPress }: DialogButtonProps) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={disabled}
-      onPress={onPress}
-      style={[styles.button, disabled && styles.disabled]}>
-      <Text style={[Typography.label, { color }]}>{label}</Text>
-    </Pressable>
+    <Dialog title={title} onClose={onClose}>
+      <TextInput
+        autoFocus
+        accessibilityLabel={strings.categories.nameLabel}
+        placeholder={strings.categories.nameLabel}
+        placeholderTextColor={theme.textSecondary}
+        value={text}
+        onChangeText={setText}
+        onSubmitEditing={submit}
+        submitBehavior="submit"
+        returnKeyType="done"
+        maxLength={40}
+        style={[
+          Typography.body,
+          styles.input,
+          { color: theme.text, borderColor: theme.fieldBorder },
+        ]}
+      />
+      {isTaken && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[Typography.small, styles.error, { color: theme.danger }]}>
+          {strings.categories.nameTaken}
+        </Text>
+      )}
+      <DialogButtons>
+        {category && otherCategories.length > 0 && (
+          <View style={styles.left}>
+            <DialogButton
+              label={strings.categories.delete}
+              color={theme.danger}
+              onPress={() => setIsConfirmingDelete(true)}
+            />
+          </View>
+        )}
+        <DialogButton
+          label={strings.categories.cancel}
+          color={theme.textSecondary}
+          onPress={onClose}
+        />
+        <DialogButton
+          label={strings.categories.save}
+          color={theme.primary}
+          disabled={!canSave}
+          onPress={submit}
+        />
+      </DialogButtons>
+    </Dialog>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    alignItems: 'center',
-    // Near the top, so the keyboard never covers the dialog.
-    paddingTop: '30%',
-    paddingHorizontal: Spacing.large,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  card: {
-    width: '100%',
-    maxWidth: 420,
-    padding: Spacing.large,
-    paddingBottom: Spacing.small,
-    borderRadius: Radius.card,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  title: {
-    marginBottom: Spacing.medium,
-  },
   input: {
     minHeight: 48,
     paddingHorizontal: Spacing.medium,
@@ -207,24 +156,12 @@ const styles = StyleSheet.create({
     marginTop: Spacing.small,
   },
   options: {
-    maxHeight: 280,
+    // Five and a half rows: the cut row shows that the list goes on.
+    maxHeight: 304,
     marginTop: Spacing.medium,
-  },
-  buttons: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: Spacing.small,
   },
   left: {
     marginRight: 'auto',
     marginLeft: -Spacing.medium,
-  },
-  button: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.medium,
-  },
-  disabled: {
-    opacity: 0.4,
   },
 });

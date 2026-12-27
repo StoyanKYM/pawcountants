@@ -6,36 +6,49 @@ import { Button } from '@/components/button';
 import { CategoryDialog } from '@/components/category-dialog';
 import { CategoryPicker } from '@/components/category-picker';
 import { DateField } from '@/components/date-field';
+import { Dialog, DialogButton, DialogButtons } from '@/components/dialog';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { Category } from '@/db/categories';
-import type { NewExpense } from '@/db/expenses';
+import type { Expense, NewExpense } from '@/db/expenses';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
-import { toDateText } from '@/lib/dates';
-import { DEFAULT_CURRENCY, parseAmount } from '@/lib/money';
+import { formatDate, toDateText } from '@/lib/dates';
+import { DEFAULT_CURRENCY, formatAmount, parseAmount, toAmountText } from '@/lib/money';
 
 type ExpenseFormProps = {
+  /** The expense to change. Leave out to add a new one. */
+  expense?: Expense;
   categories: Category[];
   onSave: (expense: NewExpense) => Promise<void>;
+  /** Shows a Delete button at the end. */
+  onDelete?: () => Promise<void>;
   /** Gives the id of the new category, or undefined if it could not be saved. */
   onAddCategory: (name: string) => Promise<number | undefined>;
   onClose: () => void;
 };
 
-/** A full-screen form for one expense. */
-export function ExpenseForm({ categories, onSave, onAddCategory, onClose }: ExpenseFormProps) {
+/** A full-screen form for one expense, new or already saved. */
+export function ExpenseForm({
+  expense,
+  categories,
+  onSave,
+  onDelete,
+  onAddCategory,
+  onClose,
+}: ExpenseFormProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const [amountText, setAmountText] = useState('');
-  const [description, setDescription] = useState('');
-  const [date, setDate] = useState(() => toDateText(new Date()));
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [amountText, setAmountText] = useState(expense ? toAmountText(expense.amount) : '');
+  const [description, setDescription] = useState(expense?.description ?? '');
+  const [date, setDate] = useState(() => expense?.date ?? toDateText(new Date()));
+  const [categoryId, setCategoryId] = useState(expense?.categoryId ?? null);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   /** Errors stay hidden until the first try to save. */
   const [showErrors, setShowErrors] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  /** Changes at once, unlike state, so a very quick second tap cannot save again. */
-  const saveStarted = useRef(false);
+  const [isBusy, setIsBusy] = useState(false);
+  /** Changes at once, unlike state, so a very quick second tap does nothing. */
+  const hasStarted = useRef(false);
 
   const amount = parseAmount(amountText);
 
@@ -47,31 +60,38 @@ export function ExpenseForm({ categories, onSave, onAddCategory, onClose }: Expe
     }
   }
 
-  async function submit() {
-    if (saveStarted.current) {
+  /** Saves or deletes, then closes the form. After an error it stays open, so nothing is lost. */
+  async function run(action: () => Promise<void>, errorMessage: string) {
+    if (hasStarted.current) {
       return;
     }
+
+    hasStarted.current = true;
+    setIsBusy(true);
+    try {
+      await action();
+      onClose();
+    } catch {
+      hasStarted.current = false;
+      setIsBusy(false);
+      Alert.alert(errorMessage);
+    }
+  }
+
+  function submit() {
     if (amount === null || categoryId === null) {
       setShowErrors(true);
       return;
     }
 
-    saveStarted.current = true;
-    setIsSaving(true);
-    try {
-      await onSave({
-        amount,
-        currency: DEFAULT_CURRENCY,
-        date,
-        categoryId,
-        description: description.trim(),
-      });
-      onClose();
-    } catch {
-      saveStarted.current = false;
-      setIsSaving(false); // Keep the form open, so nothing typed is lost.
-      Alert.alert(strings.expenses.saveFailed);
-    }
+    const changed: NewExpense = {
+      amount,
+      currency: expense?.currency ?? DEFAULT_CURRENCY,
+      date,
+      categoryId,
+      description: description.trim(),
+    };
+    run(() => onSave(changed), strings.expenses.saveFailed);
   }
 
   const inputStyle = [
@@ -93,7 +113,7 @@ export function ExpenseForm({ categories, onSave, onAddCategory, onClose }: Expe
               {strings.expenses.cancel}
             </Text>
           </Pressable>
-          <Button label={strings.expenses.save} disabled={isSaving} onPress={submit} />
+          <Button label={strings.expenses.save} disabled={isBusy} onPress={submit} />
         </View>
 
         <ScrollView
@@ -106,12 +126,13 @@ export function ExpenseForm({ categories, onSave, onAddCategory, onClose }: Expe
             accessibilityRole="header"
             maxFontSizeMultiplier={1.3}
             style={[Typography.display, styles.title, { color: theme.accent }]}>
-            {strings.expenses.addTitle}
+            {expense ? strings.expenses.editTitle : strings.expenses.addTitle}
           </Text>
 
           <Text style={labelStyle}>{strings.expenses.amount}</Text>
           <TextInput
-            autoFocus
+            // When changing an expense, the keyboard would only hide the rest of it.
+            autoFocus={!expense}
             accessibilityLabel={strings.expenses.amount}
             inputMode="decimal"
             placeholder="0.00"
@@ -153,6 +174,17 @@ export function ExpenseForm({ categories, onSave, onAddCategory, onClose }: Expe
             onSelect={setCategoryId}
             onAdd={() => setIsAddingCategory(true)}
           />
+
+          {onDelete && (
+            <View style={styles.delete}>
+              <Button
+                label={strings.expenses.deleteThis}
+                variant="danger"
+                disabled={isBusy}
+                onPress={() => setIsConfirmingDelete(true)}
+              />
+            </View>
+          )}
         </ScrollView>
       </View>
 
@@ -163,6 +195,34 @@ export function ExpenseForm({ categories, onSave, onAddCategory, onClose }: Expe
           onSave={addCategory}
           onClose={() => setIsAddingCategory(false)}
         />
+      )}
+
+      {expense && onDelete && isConfirmingDelete && (
+        <Dialog
+          title={strings.expenses.deleteTitle(expense.description || expense.categoryName)}
+          onClose={() => setIsConfirmingDelete(false)}>
+          <Text style={[Typography.body, { color: theme.textSecondary }]}>
+            {strings.expenses.deleteWarning(
+              formatAmount(expense.amount, expense.currency),
+              formatDate(expense.date)
+            )}
+          </Text>
+          <DialogButtons>
+            <DialogButton
+              label={strings.expenses.cancel}
+              color={theme.textSecondary}
+              onPress={() => setIsConfirmingDelete(false)}
+            />
+            <DialogButton
+              label={strings.expenses.delete}
+              color={theme.danger}
+              onPress={() => {
+                setIsConfirmingDelete(false);
+                run(onDelete, strings.expenses.deleteFailed);
+              }}
+            />
+          </DialogButtons>
+        </Dialog>
       )}
     </Modal>
   );
@@ -211,6 +271,9 @@ const styles = StyleSheet.create({
   },
   error: {
     marginTop: Spacing.small,
+  },
+  delete: {
+    marginTop: Spacing.large * 2,
   },
   categoryError: {
     marginTop: 0,

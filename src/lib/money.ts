@@ -14,6 +14,11 @@ export function parseAmount(text: string): number | null {
   return cents > 0 ? cents : null;
 }
 
+/** 1250 gives "12.50", the way the user would type it. */
+export function toAmountText(cents: number) {
+  return (cents / 100).toFixed(2);
+}
+
 /** 123450 and "EUR" give "€1,234.50". */
 export function formatAmount(cents: number, currency: string) {
   return new Intl.NumberFormat('en-IE', { style: 'currency', currency }).format(cents / 100);

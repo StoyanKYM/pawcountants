@@ -31,6 +31,25 @@ export async function addExpense(db: SQLiteDatabase, expense: NewExpense) {
   );
 }
 
+/** Replaces everything in the expense except its id. */
+export async function updateExpense(db: SQLiteDatabase, id: number, expense: NewExpense) {
+  await db.runAsync(
+    `UPDATE expenses
+     SET amount = ?, currency = ?, date = ?, category_id = ?, description = ?
+     WHERE id = ?`,
+    expense.amount,
+    expense.currency,
+    expense.date,
+    expense.categoryId,
+    expense.description,
+    id
+  );
+}
+
+export async function deleteExpense(db: SQLiteDatabase, id: number) {
+  await db.runAsync('DELETE FROM expenses WHERE id = ?', id);
+}
+
 /** The latest expenses, newest day first. */
 export function getRecentExpenses(db: SQLiteDatabase, limit: number) {
   return db.getAllAsync<Expense>(

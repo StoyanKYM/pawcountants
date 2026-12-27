@@ -5,8 +5,8 @@ import { useTheme } from '@/hooks/use-theme';
 
 type ButtonProps = {
   label: string;
-  /** Primary is for the main action on a screen. */
-  variant?: 'primary' | 'secondary';
+  /** Primary is for the main action on a screen, danger for deleting. */
+  variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
   onPress: () => void;
 };
@@ -14,6 +14,7 @@ type ButtonProps = {
 export function Button({ label, variant = 'primary', disabled = false, onPress }: ButtonProps) {
   const theme = useTheme();
   const isPrimary = variant === 'primary';
+  const textColor = { primary: theme.onPrimary, secondary: theme.text, danger: theme.danger };
 
   return (
     <Pressable
@@ -24,13 +25,14 @@ export function Button({ label, variant = 'primary', disabled = false, onPress }
         styles.button,
         isPrimary
           ? { backgroundColor: theme.primary, borderColor: theme.primary }
-          : { backgroundColor: theme.card, borderColor: theme.fieldBorder },
+          : {
+              backgroundColor: theme.card,
+              borderColor: variant === 'danger' ? theme.danger : theme.fieldBorder,
+            },
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}>
-      <Text style={[Typography.label, { color: isPrimary ? theme.onPrimary : theme.text }]}>
-        {label}
-      </Text>
+      <Text style={[Typography.label, { color: textColor[variant] }]}>{label}</Text>
     </Pressable>
   );
 }

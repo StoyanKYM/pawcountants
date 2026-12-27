@@ -59,6 +59,7 @@ under the SIL Open Font License.
 - One mascot on a screen, and only on the sky. Never on forms or in errors.
 - A title never stands between two buttons, or it looks like a button itself.
 - The user chooses light, dark or the phone's own theme in Settings. Every screen must work in both.
-- Red is only for errors and deleting.
+- Red is only for errors and deleting. A Delete button has a red edge, is never filled, stands
+  apart from the rest and always asks before it deletes.
 - Color never carries the meaning alone. A category always shows its name too.
 - The full logo appears in Settings. The phone icon uses only its receipt mark.

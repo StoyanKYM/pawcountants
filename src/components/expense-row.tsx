@@ -1,18 +1,32 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CategoryColors, Spacing, Typography } from '@/constants/theme';
 import type { Expense } from '@/db/expenses';
 import { useTheme } from '@/hooks/use-theme';
+import { strings } from '@/i18n';
 import { formatShortDate } from '@/lib/dates';
 import { formatAmount } from '@/lib/money';
 
+type ExpenseRowProps = {
+  expense: Expense;
+  onPress: () => void;
+};
+
 /** One expense in a list. Without a description, the category name takes its place. */
-export function ExpenseRow({ expense }: { expense: Expense }) {
+export function ExpenseRow({ expense, onPress }: ExpenseRowProps) {
   const theme = useTheme();
   const date = formatShortDate(expense.date);
 
   return (
-    <View accessible style={[styles.row, { borderBottomColor: theme.border }]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={strings.expenses.editHint}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.row,
+        { borderBottomColor: theme.border },
+        pressed && styles.pressed,
+      ]}>
       <View style={[styles.dot, { backgroundColor: CategoryColors[expense.categoryColor] }]} />
       <View style={styles.text}>
         <Text style={[Typography.label, { color: theme.text }]}>
@@ -25,7 +39,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
       <Text style={[Typography.label, styles.amount, { color: theme.text }]}>
         {formatAmount(expense.amount, expense.currency)}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -48,5 +62,8 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontVariant: ['tabular-nums'],
+  },
+  pressed: {
+    opacity: 0.6,
   },
 });

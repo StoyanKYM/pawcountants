@@ -1,5 +1,5 @@
 import { addDays, formatDate, formatShortDate, toDateText } from '@/lib/dates';
-import { formatAmount, parseAmount } from '@/lib/money';
+import { formatAmount, parseAmount, toAmountText } from '@/lib/money';
 
 test.each([
   ['12.50', 1250],
@@ -16,6 +16,13 @@ test.each(['', '0', '0.00', '-5', '1.234', '1,234.50', '12.', 'abc', '1e3'])(
   'refuses "%s"',
   (text) => {
     expect(parseAmount(text)).toBeNull();
+  }
+);
+
+test.each([1, 5, 10, 1250, 1999, 100000, 123456789, 999999999])(
+  '%i cents can be edited without changing',
+  (cents) => {
+    expect(parseAmount(toAmountText(cents))).toBe(cents);
   }
 );
 

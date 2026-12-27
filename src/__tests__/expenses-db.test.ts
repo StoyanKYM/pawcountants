@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { deleteCategory, getCategories, type Category } from '@/db/categories';
 import { prepareDatabase } from '@/db/database';
-import { addExpense, getRecentExpenses } from '@/db/expenses';
+import { addExpense, deleteExpense, getRecentExpenses, updateExpense } from '@/db/expenses';
 import { getSetting, saveSetting } from '@/db/settings';
 
 const { openTestDatabase } = jest.requireMock('expo-sqlite');
@@ -92,4 +92,34 @@ test('a setting is remembered, and the last choice wins', async () => {
   await saveSetting(db, 'appearance', 'light');
 
   expect(await getSetting(db, 'appearance')).toBe('light');
+});
+
+test('a change or a delete touches only that expense', async () => {
+  await save('2026-12-01', 'first');
+  await save('2026-12-02', 'second');
+  await save('2026-12-03', 'third');
+  const [third, second, first] = await getRecentExpenses(db, 50);
+
+  await updateExpense(db, second.id, {
+    amount: 999,
+    currency: 'BGN',
+    date: '2026-12-31',
+    categoryId: categories[1].id,
+    description: '',
+  });
+  await deleteExpense(db, first.id);
+
+  expect(await getRecentExpenses(db, 50)).toEqual([
+    {
+      id: second.id,
+      amount: 999,
+      currency: 'BGN',
+      date: '2026-12-31',
+      categoryId: categories[1].id,
+      description: '',
+      categoryName: categories[1].name,
+      categoryColor: categories[1].color,
+    },
+    third,
+  ]);
 });

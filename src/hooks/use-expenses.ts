@@ -3,12 +3,19 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { addExpense, getRecentExpenses, type Expense, type NewExpense } from '@/db/expenses';
+import {
+  addExpense,
+  deleteExpense,
+  getRecentExpenses,
+  updateExpense,
+  type Expense,
+  type NewExpense,
+} from '@/db/expenses';
 import { strings } from '@/i18n';
 
 const LIMIT = 50;
 
-/** The latest expenses and the action that adds one. `expenses` is undefined while loading. */
+/** The latest expenses and the actions that change them. `expenses` is undefined while loading. */
 export function useExpenses() {
   const db = useSQLiteContext();
   const [expenses, setExpenses] = useState<Expense[]>();
@@ -28,12 +35,16 @@ export function useExpenses() {
     }, [load])
   );
 
+  /** Fails only if the change was not saved, never because the list did not refresh. */
+  async function save(change: Promise<void>) {
+    await change;
+    await load();
+  }
+
   return {
     expenses,
-    /** Fails only if the expense was not saved, never because the list did not refresh. */
-    add: async (expense: NewExpense) => {
-      await addExpense(db, expense);
-      await load();
-    },
+    add: (expense: NewExpense) => save(addExpense(db, expense)),
+    update: (id: number, expense: NewExpense) => save(updateExpense(db, id, expense)),
+    remove: (id: number) => save(deleteExpense(db, id)),
   };
 }

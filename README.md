@@ -2,7 +2,7 @@
 
 Personal expense app for Android: scan receipts, sort expenses, export monthly and yearly reports.
 
-**Status:** early development. You can add expenses by hand on Home, and manage your categories and the light or dark theme in Settings.
+**Status:** early development. You can add, change and delete expenses on Home, and manage your categories and the light or dark theme in Settings.
 
 ## Run it on your phone
 
@@ -44,13 +44,14 @@ This runs the type check, the linter and the tests.
 - [x] 0. Skeleton
 - [x] 1. Categories: add, rename, reorder, delete
 - [x] 2. Add an expense by hand
-- [ ] 3. Current month on Home
-- [ ] 4. Recurring expenses
-- [ ] 5. Scan the receipt QR code (total, date, duplicates)
-- [ ] 6. Read the store and items with AI, using your own API key
-- [ ] 7. Split one receipt into several categories
-- [ ] 8. Monthly and yearly reports
-- [ ] 9. Export to PDF and DOCX
+- [x] 3. Edit and delete an expense
+- [ ] 4. Current month on Home
+- [ ] 5. Recurring expenses
+- [ ] 6. Scan the receipt QR code (total, date, duplicates)
+- [ ] 7. Read the store and items with AI, using your own API key
+- [ ] 8. Split one receipt into several categories
+- [ ] 9. Monthly and yearly reports
+- [ ] 10. Export to PDF and DOCX
 
 ## License
 

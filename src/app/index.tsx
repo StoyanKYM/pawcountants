@@ -8,6 +8,7 @@ import { ExpenseRow } from '@/components/expense-row';
 import { Mascot } from '@/components/mascot';
 import { Sky } from '@/components/sky';
 import { Radius, Spacing, Typography } from '@/constants/theme';
+import type { Expense } from '@/db/expenses';
 import { useCategories } from '@/hooks/use-categories';
 import { useExpenses } from '@/hooks/use-expenses';
 import { useTheme } from '@/hooks/use-theme';
@@ -17,8 +18,11 @@ export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { categories, add: addCategory } = useCategories();
-  const { expenses, add } = useExpenses();
-  const [isAdding, setIsAdding] = useState(false);
+  const { expenses, add, update, remove } = useExpenses();
+  /** The expense being changed, 'new' while adding one, or null when the form is closed. */
+  const [editing, setEditing] = useState<Expense | 'new' | null>(null);
+
+  const changing = editing === 'new' ? null : editing;
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
@@ -39,13 +43,18 @@ export default function HomeScreen() {
         <FlatList
           data={expenses}
           keyExtractor={(expense) => String(expense.id)}
-          renderItem={({ item }) => <ExpenseRow expense={item} />}
+          renderItem={({ item }) => <ExpenseRow expense={item} onPress={() => setEditing(item)} />}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             expenses?.length ? (
-              <Text accessibilityRole="header" style={[Typography.heading, { color: theme.text }]}>
-                {strings.home.recent}
-              </Text>
+              <>
+                <Text accessibilityRole="header" style={[Typography.heading, { color: theme.text }]}>
+                  {strings.home.recent}
+                </Text>
+                <Text style={[Typography.small, { color: theme.textSecondary }]}>
+                  {strings.home.hint}
+                </Text>
+              </>
             ) : undefined
           }
           ListEmptyComponent={
@@ -57,16 +66,18 @@ export default function HomeScreen() {
           }
         />
         <View style={styles.add}>
-          <Button label={strings.expenses.add} onPress={() => setIsAdding(true)} />
+          <Button label={strings.expenses.add} onPress={() => setEditing('new')} />
         </View>
       </View>
 
-      {isAdding && (
+      {editing && (
         <ExpenseForm
+          expense={changing ?? undefined}
           categories={categories}
-          onSave={add}
+          onSave={(expense) => (changing ? update(changing.id, expense) : add(expense))}
+          onDelete={changing ? () => remove(changing.id) : undefined}
           onAddCategory={addCategory}
-          onClose={() => setIsAdding(false)}
+          onClose={() => setEditing(null)}
         />
       )}
     </View>

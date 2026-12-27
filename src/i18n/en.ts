@@ -10,6 +10,7 @@ export const en = {
     heading: 'Your expenses',
     subtitle: 'Add them here. The fox does the math.',
     recent: 'Recent expenses',
+    hint: 'Tap an expense to change or delete it.',
     empty: 'No expenses yet. Add your first one below.',
   },
   scan: {
@@ -36,6 +37,8 @@ export const en = {
   expenses: {
     add: 'Add expense',
     addTitle: 'New expense',
+    editTitle: 'Edit expense',
+    editHint: 'Opens the expense, to change or delete it',
     amount: 'Amount (€)',
     amountError: 'Enter an amount, for example 12.50.',
     description: 'Description (optional)',
@@ -48,7 +51,13 @@ export const en = {
     categoryError: 'Choose a category.',
     save: 'Save',
     cancel: 'Cancel',
+    delete: 'Delete',
+    deleteThis: 'Delete expense',
+    deleteTitle: (name: string) => `Delete ${name}?`,
+    deleteWarning: (amount: string, date: string) =>
+      `${amount} on ${date}. This cannot be undone.`,
     saveFailed: 'The expense could not be saved. Please try again.',
+    deleteFailed: 'The expense could not be deleted. Please try again.',
   },
   categories: {
     title: 'Categories',
