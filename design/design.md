@@ -65,6 +65,7 @@ under the SIL Open Font License.
 - Savings are never added to spending. They have their own total and their own list.
 - The camera is on only while the user needs it. Around the frame the picture is darker, so the
   frame shows on white paper too.
+- Before everything is replaced, like when a backup is restored, a dialog says what goes and what comes.
 - When something will happen by itself, the form says what and when before the user saves it.
 - A split expense stays one row with the whole amount, like the receipt on paper. Only the totals
   by category count its parts apart.

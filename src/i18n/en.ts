@@ -1,3 +1,5 @@
+const countExpenses = (count: number) => (count === 1 ? '1 expense' : `${count} expenses`);
+
 /**
  * Every text the user can see lives here, never inside a screen.
  * To add a language, copy this file (for example bg.ts) and translate the values.
@@ -181,8 +183,7 @@ export const en = {
       if (due === 0) {
         return `Adds itself to your expenses on ${next}.`;
       }
-      const added = due === 1 ? '1 expense is' : `${due} expenses are`;
-      return `${added} added when you save. The next one adds itself on ${next}.`;
+      return `${countExpenses(due)} ${due === 1 ? 'is' : 'are'} added when you save. The next one adds itself on ${next}.`;
     },
     variesPlan: (due: number, next: string) => {
       if (due === 0) {
@@ -198,6 +199,24 @@ export const en = {
     deleteTitle: (name: string) => `Delete ${name}?`,
     deleteWarning: 'It stops coming back. The expenses it already added stay.',
   },
+  backup: {
+    title: 'Backup',
+    hint: 'One file with everything in the app, also for a new phone. Anyone who has it can read it, so keep it in a private place like your Google Drive.',
+    save: 'Save backup',
+    saveFailed: 'The backup could not be saved. Please try again.',
+    restore: 'Restore a backup',
+    readFailed: 'The file could not be read. Please try again.',
+    notBackup: 'This file is not a backup of Smart Reports, or it is damaged. Nothing was changed.',
+    tooNew: 'This backup is from a newer version of the app. Update the app first. Nothing was changed.',
+    question: 'Restore this backup?',
+    found: (date: string, count: number) => `It is from ${date} and has ${countExpenses(count)}.`,
+    warning: (count: number) =>
+      `It replaces everything that is in the app now, with ${countExpenses(count)}. This cannot be undone.`,
+    replace: 'Replace',
+    restored: 'Backup restored',
+    restoredDetails: (count: number) => `The app has ${countExpenses(count)} from the backup.`,
+    restoreFailed: 'The backup could not be restored. It may be damaged. Nothing was changed.',
+  },
   categories: {
     title: 'Categories',
     hint: 'Every expense belongs to one of these. Tap a name to change it or mark it as savings.',
@@ -212,7 +231,7 @@ export const en = {
     deleteWarning: 'This cannot be undone.',
     moveExpenses: (expenses: number, recurring: number) => {
       const parts = [
-        expenses > 0 && (expenses === 1 ? '1 expense' : `${expenses} expenses`),
+        expenses > 0 && countExpenses(expenses),
         recurring > 0 &&
           (recurring === 1 ? '1 recurring expense' : `${recurring} recurring expenses`),
       ];

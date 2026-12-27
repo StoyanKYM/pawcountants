@@ -15,6 +15,9 @@ export function fromDateText(text: string) {
   return new Date(year, month - 1, day, 12);
 }
 
+/** Whether the text is a real day. "2026-02-30" is not. */
+export const isDateText = (text: string) => toDateText(fromDateText(text)) === text;
+
 export function addDays(text: string, days: number) {
   const date = fromDateText(text);
   date.setDate(date.getDate() + days);

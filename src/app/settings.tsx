@@ -3,6 +3,7 @@ import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { appearances, useAppearance } from '@/components/appearance-provider';
+import { BackupCard } from '@/components/backup-card';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CategoryDialog } from '@/components/category-dialog';
@@ -65,6 +66,8 @@ export default function SettingsScreen() {
             />
           </View>
         </Card>
+
+        <BackupCard />
 
         <Image
           source={require('@/assets/images/logo.webp')}

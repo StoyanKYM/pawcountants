@@ -2,7 +2,7 @@
 
 Personal expense app for Android: scan receipts, sort expenses, export monthly and yearly reports.
 
-**Status:** early development. Scan the QR code of a Bulgarian receipt and the amount and date are filled in. Home shows what you spent and saved each month, and Reports sums up a month or a whole year, which you can share as a PDF or a Word file. You can add, change and delete expenses there, and split one receipt into several categories. Recurring expenses add themselves, or Home asks for the amount when it is different every time. They, your categories and the light or dark theme are in Settings.
+**Status:** early development. Scan the QR code of a Bulgarian receipt and the amount and date are filled in. Home shows what you spent and saved each month, and Reports sums up a month or a whole year, which you can share as a PDF or a Word file. You can add, change and delete expenses there, and split one receipt into several categories. Recurring expenses add themselves, or Home asks for the amount when it is different every time. They, your categories and the light or dark theme are in Settings, where you can also save everything to a backup file and restore it.
 
 ## Run it on your phone
 
@@ -51,7 +51,8 @@ This runs the type check, the linter and the tests.
 - [x] 7. Split one expense into several categories
 - [x] 8. Monthly and yearly reports
 - [x] 9. Share a report as a PDF or a Word file
-- [ ] 10. Last of all: read the store and items from a photo with AI, using your own API key
+- [x] 10. Backup: save everything to a file, and restore it on this or another phone
+- [ ] 11. Last of all: read the store and items from a photo with AI, using your own API key
 
 ## License
 

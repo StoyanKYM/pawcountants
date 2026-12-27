@@ -1,4 +1,4 @@
-import { fromDateText, toDateText } from '@/lib/dates';
+import { isDateText } from '@/lib/dates';
 import { parseAmount } from '@/lib/money';
 
 export type Receipt = {
@@ -30,8 +30,7 @@ export function parseReceipt(text: string): Receipt | null {
 
   const [, register, date, totalText] = match;
   const total = parseAmount(totalText);
-  const isRealDate = toDateText(fromDateText(date)) === date;
-  if (total === null || !isRealDate) {
+  if (total === null || !isDateText(date)) {
     return null;
   }
 

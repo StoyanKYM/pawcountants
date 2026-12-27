@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { deleteCategory, getCategories, type Category } from '@/db/categories';
-import { prepareDatabase } from '@/db/database';
+import { DATABASE_VERSION, getVersion, prepareDatabase } from '@/db/database';
 import {
   addExpense,
   deleteExpense,
@@ -125,6 +125,14 @@ describe.each([1, 2, 3, 4, 5, 6])('a phone with version %i of the database', (ve
     await addExpense(db, { ...bread, parts }, '50123456*1*2027-01-02*10:00:00*400.00');
     expect((await getExpenses(db, '2027-01'))[0].parts).toMatchObject(parts);
   });
+});
+
+test('an older version of the app leaves a newer database as it is', async () => {
+  await save('2026-12-26', 'Barber');
+  await prepareDatabase(db, 5);
+
+  expect(await getVersion(db)).toBe(DATABASE_VERSION);
+  expect(await getExpenses(db, '2026-12')).toHaveLength(1);
 });
 
 test('a setting is remembered, and the last choice wins', async () => {

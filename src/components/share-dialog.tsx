@@ -11,7 +11,7 @@ import { useFormAction } from '@/hooks/use-form-action';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 import { getDocument } from '@/lib/document';
-import { makeFile, openShareMenu, type FileFormat } from '@/lib/share';
+import { makeReportFile, openShareMenu, type ReportFormat } from '@/lib/share';
 
 type ShareDialogProps = {
   /** "2026" for a year, "2026-12" for a month. */
@@ -27,14 +27,14 @@ export function ShareDialog({ period, onClose }: ShareDialogProps) {
   const db = useSQLiteContext();
   const { isBusy, run } = useFormAction(onClose);
 
-  async function share(format: FileFormat, isOpen: () => boolean) {
+  async function share(format: ReportFormat, isOpen: () => boolean) {
     const document = getDocument({
       period,
       expenses: await getExpenses(db, period),
       categories: await getCategories(db),
       recurring: await getRecurring(db),
     });
-    const file = await makeFile(document, `Smart-Reports-${period}`, format);
+    const file = await makeReportFile(document, `Smart-Reports-${period}`, format);
     // The user can press Cancel while the file is being made.
     if (isOpen()) {
       await openShareMenu(file, format);

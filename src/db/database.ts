@@ -92,20 +92,33 @@ const migrations: ((db: SQLiteDatabase) => Promise<void>)[] = [
   },
 ];
 
+/** The version of the database that this app works with. */
+export const DATABASE_VERSION = migrations.length;
+
+/** SQLite remembers in user_version how many steps have run. A new database has 0. */
+export async function getVersion(db: SQLiteDatabase) {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  return row!.user_version;
+}
+
+/** Runs the steps from version `from` to version `to`. Only for use inside a transaction. */
+export async function migrate(db: SQLiteDatabase, from: number, to = DATABASE_VERSION) {
+  for (const step of migrations.slice(from, to)) {
+    await step(db);
+  }
+  await db.execAsync(`PRAGMA user_version = ${to}`);
+}
+
 /**
- * Runs the steps this phone has not run yet. SQLite remembers the count in user_version.
+ * Runs the steps this phone has not run yet, all of them or none.
  * Only the tests set `target`, to build the database of an older version of the app.
  */
-export async function prepareDatabase(db: SQLiteDatabase, target = migrations.length) {
+export async function prepareDatabase(db: SQLiteDatabase, target = DATABASE_VERSION) {
   // Makes SQLite refuse an expense whose category does not exist. It is off by default.
   await db.execAsync('PRAGMA foreign_keys = ON');
 
-  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-
-  for (let version = row?.user_version ?? 0; version < target; version++) {
-    await inTransaction(db, async () => {
-      await migrations[version](db);
-      await db.execAsync(`PRAGMA user_version = ${version + 1}`);
-    });
+  const version = await getVersion(db);
+  if (version < target) {
+    await inTransaction(db, () => migrate(db, version, target));
   }
 }

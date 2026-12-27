@@ -12,6 +12,7 @@ import { StyleSheet, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppearanceProvider, useAppearance } from '@/components/appearance-provider';
+import { RestartProvider } from '@/components/restart-provider';
 import { TodayProvider } from '@/components/today-provider';
 import { Radius, Typography } from '@/constants/theme';
 import { DATABASE_NAME, prepareDatabase } from '@/db/database';
@@ -134,11 +135,13 @@ export default function RootLayout() {
 
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} onInit={prepareDatabase}>
-      <AppearanceProvider>
-        <TodayProvider>
-          <AppTabs />
-        </TodayProvider>
-      </AppearanceProvider>
+      <RestartProvider>
+        <AppearanceProvider>
+          <TodayProvider>
+            <AppTabs />
+          </TodayProvider>
+        </AppearanceProvider>
+      </RestartProvider>
     </SQLiteProvider>
   );
 }
