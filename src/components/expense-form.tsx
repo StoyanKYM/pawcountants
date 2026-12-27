@@ -7,6 +7,7 @@ import { DateField } from '@/components/date-field';
 import { DeleteButton } from '@/components/delete-button';
 import { Field, TextField } from '@/components/field';
 import { FormScreen } from '@/components/form-screen';
+import { SplitField } from '@/components/split-field';
 import { Spacing, Typography } from '@/constants/theme';
 import type { Category, NewCategory } from '@/db/categories';
 import type { Expense, NewExpense } from '@/db/expenses';
@@ -15,6 +16,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 import { formatDate, toDateText } from '@/lib/dates';
 import { DEFAULT_CURRENCY, formatAmount, parseAmount, toAmountText } from '@/lib/money';
+import { getRest } from '@/lib/split';
 
 type ExpenseFormProps = {
   /** The expense to change. Leave out to add a new one. */
@@ -48,24 +50,35 @@ export function ExpenseForm({
   const [description, setDescription] = useState(known.description ?? '');
   const [date, setDate] = useState(() => known.date ?? toDateText(new Date()));
   const [categoryId, setCategoryId] = useState(known.categoryId ?? null);
+  const [parts, setParts] = useState(known.parts ?? []);
   /** Errors stay hidden until the first try to save. */
   const [showErrors, setShowErrors] = useState(false);
   const { isBusy, run } = useFormAction(onClose);
 
   const amount = parseAmount(amountText);
+  const currency = known.currency ?? DEFAULT_CURRENCY;
+  const isSplitTooMuch = amount !== null && getRest(amount, parts) <= 0;
+
+  function getAmountError() {
+    if (amount === null) {
+      return strings.expenses.amountError;
+    }
+    return isSplitTooMuch ? strings.split.tooMuch(formatAmount(amount, currency)) : undefined;
+  }
 
   function submit() {
-    if (amount === null || categoryId === null) {
+    if (amount === null || isSplitTooMuch || categoryId === null) {
       setShowErrors(true);
       return;
     }
 
     const changed: NewExpense = {
       amount,
-      currency: known.currency ?? DEFAULT_CURRENCY,
+      currency,
       date,
       categoryId,
       description: description.trim(),
+      parts,
     };
     run(() => onSave(changed), strings.expenses.saveFailed);
   }
@@ -78,7 +91,7 @@ export function ExpenseForm({
       onClose={onClose}>
       <TextField
         label={strings.expenses.amount}
-        error={showErrors && amount === null ? strings.expenses.amountError : undefined}
+        error={showErrors ? getAmountError() : undefined}
         isLarge
         // With an amount already there, the keyboard would only hide the rest of the form.
         autoFocus={!known.amount}
@@ -104,6 +117,14 @@ export function ExpenseForm({
         error={showErrors && categoryId === null ? strings.expenses.categoryError : undefined}
         onSelect={setCategoryId}
         onAdd={onAddCategory}
+      />
+      <SplitField
+        amount={amount}
+        currency={currency}
+        parts={parts}
+        categories={categories}
+        onChange={setParts}
+        onAddCategory={onAddCategory}
       />
       {skip && (
         <View style={styles.skip}>

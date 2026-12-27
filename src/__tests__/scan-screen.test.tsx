@@ -91,7 +91,7 @@ test('a receipt fills in the amount and the date, and becomes an expense', async
   expect(await row('Pharmacy', '€23.40')).toBeVisible();
 });
 
-test('the same cash register gets its last category, another one does not', async () => {
+test('the same cash register gets its last category and description, another one does not', async () => {
   await start();
   await addReceipt(pharmacy, health);
 
@@ -100,6 +100,7 @@ test('the same cash register gets its last category, another one does not', asyn
   await screen.findByText(form.addTitle);
   expect(amount()).toBe('7.80');
   expect(screen.getByLabelText(health)).toBeChecked();
+  await type(form.description, 'Pharmacy');
   await fireEvent.press(screen.getByLabelText(subscriptions));
   await press(strings.save);
 
@@ -107,6 +108,7 @@ test('the same cash register gets its last category, another one does not', asyn
   await show('50123456*0012400*2026-12-27*11:00:00*1.00');
   await screen.findByText(form.addTitle);
   expect(screen.getByLabelText(subscriptions)).toBeChecked();
+  expect(screen.getByLabelText(form.description).props.value).toBe('Pharmacy');
   await press(strings.cancel);
 
   await press(text.again);
@@ -114,6 +116,7 @@ test('the same cash register gets its last category, another one does not', asyn
   await screen.findByText(form.addTitle);
   expect(screen.getByLabelText(health)).not.toBeChecked();
   expect(screen.getByLabelText(subscriptions)).not.toBeChecked();
+  expect(screen.getByLabelText(form.description).props.value).toBe('');
 });
 
 test('the same receipt is not added again, and the message shows the saved expense', async () => {

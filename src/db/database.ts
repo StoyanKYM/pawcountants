@@ -78,6 +78,18 @@ const migrations: ((db: SQLiteDatabase) => Promise<void>)[] = [
       CREATE UNIQUE INDEX expenses_receipt ON expenses (receipt);
     `);
   },
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE expense_parts ( -- what goes to other categories, the rest stays in its own
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        expense_id INTEGER NOT NULL REFERENCES expenses (id) ON DELETE CASCADE,
+        category_id INTEGER NOT NULL REFERENCES categories (id),
+        amount INTEGER NOT NULL -- whole cents
+      );
+      CREATE INDEX expense_parts_expense ON expense_parts (expense_id);
+      CREATE INDEX expense_parts_category ON expense_parts (category_id);
+    `);
+  },
 ];
 
 /**

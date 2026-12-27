@@ -139,6 +139,7 @@ describe('the summary of a month', () => {
     categoryName: `Category ${categoryId}`,
     categoryColor: categoryId,
     isSaving,
+    parts: [],
   });
 
   test('adds up each category, biggest first, with savings apart', () => {
@@ -157,6 +158,25 @@ describe('the summary of a month', () => {
       { id: 1, name: 'Category 1', color: 1, total: 30 },
     ]);
     expect(summary.savingsTotals.map(({ id }) => id)).toEqual([3]);
+  });
+
+  test('gives every part of a split expense to its own category', () => {
+    const part = (categoryId: number, amount: number, isSaving = false) => {
+      const { categoryName, categoryColor } = expense(categoryId, amount);
+      return { categoryId, categoryName, categoryColor, isSaving, amount };
+    };
+    const receipt = {
+      ...expense(1, 2340),
+      parts: [part(2, 1000), part(3, 500, true), part(1, 40)],
+    };
+    const summary = summarize([receipt, expense(2, 5)]);
+
+    expect(summary.spendingTotals).toMatchObject([
+      { id: 2, total: 1005 },
+      { id: 1, total: 840 },
+    ]);
+    expect(summary.savingsTotals).toMatchObject([{ id: 3, total: 500 }]);
+    expect(summary.spent + summary.saved).toBe(2345);
   });
 
   test('is zero for an empty month', () => {

@@ -5,7 +5,7 @@ import { prepareDatabase } from '@/db/database';
 import {
   addExpense,
   deleteExpense,
-  getLastCategoryId,
+  getLastFromRegister,
   getMonthExpenses,
   getReceiptExpense,
   updateExpense,
@@ -41,6 +41,7 @@ test('a saved expense comes back with its category', async () => {
       categoryName: categories[0].name,
       categoryColor: categories[0].color,
       isSaving: false,
+      parts: [],
     },
   ]);
 });
@@ -74,7 +75,7 @@ test('a category with expenses is deleted only when they move to another one', a
   expect((await getCategories(db))[0]).toEqual({ ...to, expenseCount: 1 });
 });
 
-describe.each([1, 2, 3, 4, 5])('a phone with version %i of the database', (version) => {
+describe.each([1, 2, 3, 4, 5, 6])('a phone with version %i of the database', (version) => {
   beforeEach(async () => {
     db = openTestDatabase();
     await prepareDatabase(db, version);
@@ -99,7 +100,7 @@ describe.each([1, 2, 3, 4, 5])('a phone with version %i of the database', (versi
     const expenses = await getMonthExpenses(db, '2026-12');
     expect(expenses).toHaveLength(version >= 2 ? 1 : 0);
     if (version >= 2) {
-      expect(expenses[0]).toMatchObject({ amount: 5500, description: 'Barber' });
+      expect(expenses[0]).toMatchObject({ amount: 5500, description: 'Barber', parts: [] });
     }
     expect(await getSetting(db, 'appearance')).toBe(version >= 3 ? 'dark' : null);
   });
@@ -118,8 +119,9 @@ describe.each([1, 2, 3, 4, 5])('a phone with version %i of the database', (versi
     expect(await getMonthExpenses(db, '2027-01')).toHaveLength(1);
 
     const bread = { ...rent, date: '2027-01-02', description: 'Bread' };
-    await addExpense(db, bread, '50123456*1*2027-01-02*10:00:00*400.00');
-    expect(await getLastCategoryId(db, '50123456')).toBe(1);
+    const parts = [{ amount: 100, categoryId: 2 }];
+    await addExpense(db, { ...bread, parts }, '50123456*1*2027-01-02*10:00:00*400.00');
+    expect((await getMonthExpenses(db, '2027-01'))[0].parts).toMatchObject(parts);
   });
 });
 
@@ -156,6 +158,7 @@ test('a change or a delete touches only that expense', async () => {
       categoryName: categories[1].name,
       categoryColor: categories[1].color,
       isSaving: false,
+      parts: [],
     },
     third,
   ]);
@@ -190,22 +193,104 @@ describe('an expense from a receipt', () => {
     expect(await getMonthExpenses(db, '2026-12')).toHaveLength(1);
   });
 
-  test('gives its cash register a category, and the last one counts', async () => {
-    expect(await getLastCategoryId(db, '50123456')).toBeNull();
+  test('gives its cash register a category and a description, and the last ones count', async () => {
+    expect(await getLastFromRegister(db, '50123456')).toBeNull();
     await scan(first, categories[1].id);
     await scan(second, categories[2].id);
 
-    expect(await getLastCategoryId(db, '50123456')).toBe(categories[2].id);
+    const last = { categoryId: categories[2].id, description: 'Bread' };
+    expect(await getLastFromRegister(db, '50123456')).toEqual(last);
     // Only the whole number counts, not a part of it.
-    expect(await getLastCategoryId(db, '5012345')).toBeNull();
-    expect(await getLastCategoryId(db, '0123456')).toBeNull();
+    expect(await getLastFromRegister(db, '5012345')).toBeNull();
+    expect(await getLastFromRegister(db, '0123456')).toBeNull();
   });
 
-  test('gives the category that the user corrected later', async () => {
+  test('gives what the user corrected later', async () => {
     await scan(first, categories[1].id);
     const saved = (await getReceiptExpense(db, first))!;
-    await updateExpense(db, saved.id, { ...saved, categoryId: categories[3].id });
+    const corrected = { categoryId: categories[3].id, description: 'Billa' };
+    await updateExpense(db, saved.id, { ...saved, ...corrected });
 
-    expect(await getLastCategoryId(db, '50123456')).toBe(categories[3].id);
+    expect(await getLastFromRegister(db, '50123456')).toEqual(corrected);
+  });
+});
+
+describe('a split expense', () => {
+  const countParts = async () =>
+    (await db.getAllAsync('SELECT id FROM expense_parts')).length;
+  const split = (parts: { amount: number; categoryId: number }[], categoryId = categories[0].id) => ({
+    amount: 2340,
+    currency: 'EUR',
+    date: '2026-12-27',
+    categoryId,
+    description: "Billa 'и' \"други\"",
+    parts,
+  });
+  const load = async () => (await getMonthExpenses(db, '2026-12'))[0];
+
+  test('comes back with its parts in their order, each with its category', async () => {
+    const savings = categories.find((category) => category.isSaving)!;
+    const parts = [
+      { amount: 1000, categoryId: categories[4].id },
+      { amount: 250, categoryId: savings.id },
+    ];
+    await addExpense(db, split(parts));
+
+    expect(await load()).toMatchObject({
+      amount: 2340,
+      description: "Billa 'и' \"други\"",
+      parts: [
+        { ...parts[0], categoryName: categories[4].name, isSaving: false },
+        { ...parts[1], categoryName: savings.name, categoryColor: savings.color, isSaving: true },
+      ],
+    });
+  });
+
+  test('a change replaces the parts, and a delete removes them', async () => {
+    await addExpense(db, split([{ amount: 1000, categoryId: categories[1].id }]));
+    await addExpense(db, { ...split([{ amount: 1, categoryId: categories[1].id }]), date: '2026-11-01' });
+    const { id } = await load();
+
+    const parts = [{ amount: 700, categoryId: categories[2].id }];
+    await updateExpense(db, id, split(parts));
+    expect((await load()).parts).toMatchObject(parts);
+    expect(await countParts()).toBe(2);
+
+    await updateExpense(db, id, split([]));
+    expect((await load()).parts).toEqual([]);
+    await deleteExpense(db, (await getMonthExpenses(db, '2026-11'))[0].id);
+    expect(await countParts()).toBe(0);
+  });
+
+  test('is not saved at all when one of its parts cannot be', async () => {
+    await expect(
+      addExpense(db, split([{ amount: 5, categoryId: categories[1].id }, { amount: 5, categoryId: 999 }]))
+    ).rejects.toThrow('FOREIGN KEY');
+
+    expect(await getMonthExpenses(db, '2026-12')).toEqual([]);
+    expect(await countParts()).toBe(0);
+  });
+
+  test('counts once in each category, and its parts move when a category is deleted', async () => {
+    const [bills, fun, other, transport] = categories;
+    await addExpense(
+      db,
+      split([
+        { amount: 100, categoryId: fun.id },
+        { amount: 200, categoryId: fun.id },
+        { amount: 300, categoryId: bills.id },
+      ])
+    );
+    const counts = (await getCategories(db)).map(({ expenseCount }) => expenseCount);
+    expect(counts.slice(0, 4)).toEqual([1, 1, 0, 0]);
+
+    await expect(deleteCategory(db, fun.id)).rejects.toThrow('FOREIGN KEY');
+    await deleteCategory(db, fun.id, transport.id);
+    expect((await load()).parts.map(({ categoryId }) => categoryId)).toEqual([
+      transport.id,
+      transport.id,
+      bills.id,
+    ]);
+    expect(other.expenseCount).toBe(0);
   });
 });

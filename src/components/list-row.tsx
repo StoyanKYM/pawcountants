@@ -7,7 +7,8 @@ type ListRowProps = {
   /** Index in CategoryColors. */
   color: number;
   title: string;
-  details: string;
+  /** Smaller text under the title. */
+  details?: string;
   /** Stands at the end, for example an amount. */
   value: string;
   /** Shows the value in the color of buttons, when it says what a tap does. */
@@ -34,7 +35,7 @@ export function ListRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${value}, ${details}`}
+      accessibilityLabel={[title, value, details].filter(Boolean).join(', ')}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
       style={({ pressed }) => [
@@ -45,7 +46,9 @@ export function ListRow({
       <View style={[styles.dot, { backgroundColor: CategoryColors[color] }]} />
       <View style={styles.text}>
         <Text style={[Typography.label, { color: theme.text }]}>{title}</Text>
-        <Text style={[Typography.small, { color: theme.textSecondary }]}>{details}</Text>
+        {details && (
+          <Text style={[Typography.small, { color: theme.textSecondary }]}>{details}</Text>
+        )}
       </View>
       <Text
         style={[

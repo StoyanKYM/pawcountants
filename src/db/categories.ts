@@ -14,7 +14,7 @@ export type Category = NewCategory & {
   id: number;
   /** Index in CategoryColors. */
   color: number;
-  /** How many expenses are in this category. */
+  /** How many expenses are in this category, also with only a part of them. */
   expenseCount: number;
   recurringCount: number;
 };
@@ -22,7 +22,11 @@ export type Category = NewCategory & {
 export async function getCategories(db: SQLiteDatabase): Promise<Category[]> {
   const rows = await db.getAllAsync<Omit<Category, 'isSaving'> & { isSaving: number }>(
     `SELECT id, name, color, is_saving AS isSaving,
-       (SELECT COUNT(*) FROM expenses WHERE category_id = categories.id) AS expenseCount,
+       (
+         SELECT COUNT(*) FROM expenses
+         WHERE category_id = categories.id
+           OR id IN (SELECT expense_id FROM expense_parts WHERE category_id = categories.id)
+       ) AS expenseCount,
        (SELECT COUNT(*) FROM recurring WHERE category_id = categories.id) AS recurringCount
      FROM categories
      ORDER BY position, id`
@@ -65,15 +69,20 @@ export function updateCategory(
 }
 
 /**
- * Deletes a category after moving its expenses, also the recurring ones, to `moveToId`.
+ * Deletes a category after moving its expenses, their parts and the recurring ones to `moveToId`.
  * While it has any and no `moveToId` is given, the database refuses the delete.
  * The last category always stays, because every expense needs one.
  */
 export function deleteCategory(db: SQLiteDatabase, id: number, moveToId?: number) {
   return inTransaction(db, async () => {
     if (moveToId !== undefined) {
-      await db.runAsync('UPDATE expenses SET category_id = ? WHERE category_id = ?', moveToId, id);
-      await db.runAsync('UPDATE recurring SET category_id = ? WHERE category_id = ?', moveToId, id);
+      for (const table of ['expenses', 'expense_parts', 'recurring']) {
+        await db.runAsync(
+          `UPDATE ${table} SET category_id = ? WHERE category_id = ?`,
+          moveToId,
+          id
+        );
+      }
     }
     await db.runAsync(
       'DELETE FROM categories WHERE id = ? AND (SELECT COUNT(*) FROM categories) > 1',

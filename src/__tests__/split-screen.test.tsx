@@ -1,0 +1,182 @@
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+
+import { strings } from '@/i18n';
+
+import { openTab, press, row, setClock, type } from './helpers';
+
+const text = strings.split;
+const form = strings.expenses;
+const [bills, fun, , transport, gifts, , , investments] = strings.categories.defaults;
+
+/** Two forms can be open, one over the other. The upper one comes last. */
+const chooseOnTop = (category: string) =>
+  fireEvent.press(screen.getAllByLabelText(category).at(-1)!);
+const valueOf = (label: string) => screen.getByLabelText(label).props.value;
+/** A part in the expense form, for example "Gifts, €10.00". */
+const part = (category: string, amount: string) => screen.queryByLabelText(`${category}, ${amount}`);
+const total = (category: string, amount: string) =>
+  screen.findByLabelText(`${category}: ${amount}`);
+
+async function addPart(amount: string, category: string, button = text.start) {
+  await press(button);
+  await type(text.amount, amount);
+  await chooseOnTop(category);
+  await press(text.done);
+}
+
+/** An expense of €23.40 from Billa, still open and not split. */
+beforeEach(async () => {
+  setClock(new Date(2026, 11, 27, 20));
+  await renderRouter('./src/app');
+  await press(form.add);
+  await type(form.amount, '23.40');
+  await type(form.description, 'Billa');
+  await fireEvent.press(await screen.findByLabelText(bills));
+});
+
+afterEach(() => jest.useRealTimers());
+
+test('a split expense is one row, and every category gets its part', async () => {
+  await addPart('10', gifts);
+  expect(part(gifts, '€10.00')).toBeVisible();
+  expect(screen.getByText(text.rest('€13.40'))).toBeVisible();
+  await addPart('3.40', investments, text.add);
+  expect(screen.getByText(text.rest('€10.00'))).toBeVisible();
+  await press(strings.save);
+
+  expect(await row('Billa', '€23.40')).toBeVisible();
+  expect(
+    screen.getByText(`${bills}, ${gifts}, ${investments} · 27 Dec`)
+  ).toBeVisible();
+  expect(await total(bills, '€10.00')).toBeVisible();
+  expect(await total(gifts, '€10.00')).toBeVisible();
+  expect(await total(investments, '€3.40')).toBeVisible();
+  expect(screen.getByTestId('spent')).toHaveTextContent('€20.00');
+  expect(screen.getByTestId('saved')).toHaveTextContent(strings.home.saved('€3.40'));
+});
+
+test('a saved split opens again, and a part can be changed or removed', async () => {
+  await addPart('10', gifts);
+  await addPart('2', fun, text.add);
+  await press(strings.save);
+  await press('Billa');
+  await screen.findByText(form.editTitle);
+
+  await fireEvent.press(part(gifts, '€10.00')!);
+  expect(valueOf(text.amount)).toBe('10.00');
+  await type(text.amount, '12,5');
+  await chooseOnTop(transport);
+  await press(text.done);
+  await fireEvent.press(part(fun, '€2.00')!);
+  await press(text.remove);
+
+  expect(part(gifts, '€10.00')).toBeNull();
+  expect(part(fun, '€2.00')).toBeNull();
+  expect(part(transport, '€12.50')).toBeVisible();
+  await press(strings.save);
+  expect(await total(transport, '€12.50')).toBeVisible();
+  expect(await total(bills, '€10.90')).toBeVisible();
+  expect(screen.queryByLabelText(new RegExp(`^${gifts}: `))).toBeNull();
+});
+
+test('leaving the part, or the whole form, changes nothing', async () => {
+  await press(text.start);
+  await type(text.amount, '10');
+  await fireEvent.press(screen.getAllByText(strings.cancel).at(-1)!);
+  expect(screen.queryByTestId('rest')).toBeNull();
+
+  await press(strings.save);
+  await press('Billa');
+  await addPart('10', gifts);
+  await press(strings.cancel);
+  expect(await total(bills, '€23.40')).toBeVisible();
+});
+
+test('a part must be less than what is left', async () => {
+  await addPart('20', gifts);
+  await press(text.add);
+  await press(text.done);
+  expect(screen.getByText(text.amountError('€3.40'))).toBeVisible();
+  expect(screen.getByText(form.categoryError)).toBeVisible();
+
+  await type(text.amount, '3.40');
+  expect(screen.getByText(text.amountError('€3.40'))).toBeVisible();
+  await type(text.amount, '3.39');
+  expect(screen.queryByText(text.amountError('€3.40'))).toBeNull();
+  await chooseOnTop(fun);
+  await press(text.done);
+  expect(screen.getByText(text.rest('€0.01'))).toBeVisible();
+});
+
+test('a part can grow up to its own place in the split', async () => {
+  await addPart('20', gifts);
+  await fireEvent.press(part(gifts, '€20.00')!);
+  await type(text.amount, '23.39');
+  await press(text.done);
+
+  expect(part(gifts, '€23.39')).toBeVisible();
+});
+
+test('when the whole amount gets smaller than the parts, it is not saved', async () => {
+  await addPart('10', gifts);
+  await type(form.amount, '10');
+  expect(screen.getByText(text.tooMuch('€10.00'))).toBeVisible();
+  expect(screen.queryByTestId('rest')).toBeNull();
+
+  await press(strings.save);
+  // Now also at the amount, because the split can be out of view.
+  expect(screen.getAllByText(text.tooMuch('€10.00'))).toHaveLength(2);
+  expect(screen.getByText(form.addTitle)).toBeVisible();
+
+  await type(form.amount, '10.01');
+  await press(strings.save);
+  expect(await total(bills, '€0.01')).toBeVisible();
+});
+
+test('it can be split before the amount is known', async () => {
+  await type(form.amount, '');
+  await addPart('10', gifts);
+  expect(part(gifts, '€10.00')).toBeVisible();
+  await press(strings.save);
+  expect(screen.getByText(form.amountError)).toBeVisible();
+});
+
+test('a new category can be added for a part', async () => {
+  await press(text.start);
+  await type(text.amount, '10');
+  await fireEvent.press(screen.getAllByLabelText(strings.categories.addTitle).at(-1)!);
+  await type(strings.categories.nameLabel, 'Toys');
+  await fireEvent.press(screen.getAllByText(strings.save).at(-1)!);
+  await waitFor(() => expect(screen.getAllByLabelText('Toys').at(-1)).toBeChecked());
+  await press(text.done);
+
+  expect(part('Toys', '€10.00')).toBeVisible();
+});
+
+test('without a description, the row still names every category', async () => {
+  await type(form.description, '');
+  await addPart('10', gifts);
+  await press(strings.save);
+
+  expect(await row(bills, '€23.40')).toBeVisible();
+  expect(screen.getByText(`${bills}, ${gifts} · 27 Dec`)).toBeVisible();
+});
+
+test('deleting the category of a part moves the part', async () => {
+  await addPart('10', gifts);
+  await press(strings.save);
+  await row('Billa', '€23.40');
+  await openTab(strings.settings.title);
+  await fireEvent.press(await screen.findByLabelText(strings.categories.edit(gifts)));
+  await press(strings.delete);
+  expect(await screen.findByText(strings.categories.moveExpenses(1, 0))).toBeVisible();
+  await chooseOnTop(bills);
+  await press(strings.delete);
+  await waitFor(() =>
+    expect(screen.queryByLabelText(strings.categories.edit(gifts))).toBeNull()
+  );
+
+  await openTab(strings.home.title);
+  expect(await total(bills, '€23.40')).toBeVisible();
+  expect(screen.getByText(`${bills} · 27 Dec`)).toBeVisible();
+});

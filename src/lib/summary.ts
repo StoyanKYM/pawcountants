@@ -1,4 +1,5 @@
 import type { Expense } from '@/db/expenses';
+import { getShares } from '@/lib/split';
 
 export type CategoryTotal = {
   id: number;
@@ -19,10 +20,10 @@ export function summarize(expenses: Expense[]) {
   const spending = new Map<number, CategoryTotal>();
   const savings = new Map<number, CategoryTotal>();
 
-  for (const expense of expenses) {
-    const group = expense.isSaving ? savings : spending;
-    const { categoryId: id, categoryName: name, categoryColor: color } = expense;
-    const total = (group.get(id)?.total ?? 0) + expense.amount;
+  for (const share of expenses.flatMap(getShares)) {
+    const group = share.isSaving ? savings : spending;
+    const { categoryId: id, categoryName: name, categoryColor: color } = share;
+    const total = (group.get(id)?.total ?? 0) + share.amount;
     group.set(id, { id, name, color, total });
   }
 

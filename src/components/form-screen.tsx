@@ -18,14 +18,23 @@ import { strings } from '@/i18n';
 type FormScreenProps = {
   title: string;
   /** True while saving or deleting. */
-  isBusy: boolean;
+  isBusy?: boolean;
+  /** "Save", if left out. */
+  saveLabel?: string;
   onSave: () => void;
   onClose: () => void;
   children: ReactNode;
 };
 
 /** A form that covers the whole screen, with Cancel and Save at the top. */
-export function FormScreen({ title, isBusy, onSave, onClose, children }: FormScreenProps) {
+export function FormScreen({
+  title,
+  isBusy = false,
+  saveLabel = strings.save,
+  onSave,
+  onClose,
+  children,
+}: FormScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -46,7 +55,7 @@ export function FormScreen({ title, isBusy, onSave, onClose, children }: FormScr
           <Pressable accessibilityRole="button" onPress={close} style={styles.cancel}>
             <Text style={[Typography.label, { color: theme.textSecondary }]}>{strings.cancel}</Text>
           </Pressable>
-          <Button label={strings.save} disabled={isBusy} onPress={onSave} />
+          <Button label={saveLabel} disabled={isBusy} onPress={onSave} />
         </View>
 
         <ScrollView

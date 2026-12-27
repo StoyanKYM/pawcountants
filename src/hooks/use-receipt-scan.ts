@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import {
   addExpense,
-  getLastCategoryId,
+  getLastFromRegister,
   getReceiptExpense,
   type NewExpense,
 } from '@/db/expenses';
@@ -64,7 +64,7 @@ export function useReceiptScan() {
         return;
       }
 
-      const categoryId = await getLastCategoryId(db, receipt.register);
+      const last = await getLastFromRegister(db, receipt.register);
       setStep({
         name: 'form',
         receipt,
@@ -72,7 +72,8 @@ export function useReceiptScan() {
           amount: receipt.total,
           currency: DEFAULT_CURRENCY,
           date: receipt.date,
-          categoryId: categoryId ?? undefined,
+          categoryId: last?.categoryId,
+          description: last?.description,
         },
       });
     } catch {

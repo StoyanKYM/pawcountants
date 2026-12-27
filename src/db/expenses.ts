@@ -2,8 +2,15 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { inTransaction } from '@/db/transaction';
 
+/** A part of an expense that belongs to another category. */
+export type NewPart = {
+  /** Whole cents. */
+  amount: number;
+  categoryId: number;
+};
+
 export type NewExpense = {
-  /** Whole cents: 1250 is 12.50. */
+  /** The whole amount in cents: 1250 is 12.50. */
   amount: number;
   /** For example "EUR". */
   currency: string;
@@ -12,16 +19,32 @@ export type NewExpense = {
   categoryId: number;
   /** May be empty. */
   description: string;
+  /** Leave out when nothing is split. Together they are less than the whole amount. */
+  parts?: NewPart[];
 };
 
-export type Expense = NewExpense & {
-  id: number;
+type CategoryDetails = {
   categoryName: string;
   /** Index in CategoryColors. */
   categoryColor: number;
-  /** Whether its category is for savings. */
+  /** Whether the category is for savings. */
   isSaving: boolean;
 };
+
+export type Part = NewPart & CategoryDetails;
+
+export type Expense = NewExpense & CategoryDetails & { id: number; parts: Part[] };
+
+async function insertParts(db: SQLiteDatabase, expenseId: number, parts: NewPart[] = []) {
+  for (const { categoryId, amount } of parts) {
+    await db.runAsync(
+      'INSERT INTO expense_parts (expense_id, category_id, amount) VALUES (?, ?, ?)',
+      expenseId,
+      categoryId,
+      amount
+    );
+  }
+}
 
 /** Only for use inside a transaction. Everywhere else use addExpense. */
 export async function insertExpense(
@@ -29,7 +52,7 @@ export async function insertExpense(
   expense: NewExpense,
   receipt: string | null = null
 ) {
-  await db.runAsync(
+  const { lastInsertRowId } = await db.runAsync(
     `INSERT INTO expenses (amount, currency, date, category_id, description, receipt)
      VALUES (?, ?, ?, ?, ?, ?)`,
     expense.amount,
@@ -39,6 +62,7 @@ export async function insertExpense(
     expense.description,
     receipt
   );
+  await insertParts(db, lastInsertRowId, expense.parts);
 }
 
 /** `receipt` is the text of the QR code, if there is one. The same receipt cannot be added twice. */
@@ -60,6 +84,8 @@ export function updateExpense(db: SQLiteDatabase, id: number, expense: NewExpens
       expense.description,
       id
     );
+    await db.runAsync('DELETE FROM expense_parts WHERE expense_id = ?', id);
+    await insertParts(db, id, expense.parts);
   });
 }
 
@@ -79,13 +105,39 @@ const select = `
     expenses.description,
     categories.name AS categoryName,
     categories.color AS categoryColor,
-    categories.is_saving AS isSaving
+    categories.is_saving AS isSaving,
+    (
+      SELECT json_group_array(json_object(
+        'amount', part.amount,
+        'categoryId', part.category_id,
+        'categoryName', part.name,
+        'categoryColor', part.color,
+        'isSaving', part.is_saving
+      ))
+      FROM (
+        SELECT expense_parts.amount, category_id, name, color, is_saving
+        FROM expense_parts
+        JOIN categories ON categories.id = category_id
+        WHERE expense_id = expenses.id
+        ORDER BY expense_parts.id
+      ) AS part
+    ) AS parts
   FROM expenses
   JOIN categories ON categories.id = expenses.category_id`;
 
-type ExpenseRow = Omit<Expense, 'isSaving'> & { isSaving: number };
+/** SQLite has no true and false, only 1 and 0. */
+type Row<Type> = Omit<Type, 'isSaving'> & { isSaving: number };
+/** The parts come as JSON, so that an expense and its parts are always read together. */
+type ExpenseRow = Omit<Row<Expense>, 'parts'> & { parts: string };
 
-const toExpense = (row: ExpenseRow): Expense => ({ ...row, isSaving: row.isSaving === 1 });
+const toExpense = (row: ExpenseRow): Expense => ({
+  ...row,
+  isSaving: row.isSaving === 1,
+  parts: JSON.parse(row.parts).map((part: Row<Part>) => ({
+    ...part,
+    isSaving: part.isSaving === 1,
+  })),
+});
 
 /** Every expense in a month like "2026-12", newest day first. */
 export async function getMonthExpenses(db: SQLiteDatabase, month: string) {
@@ -106,14 +158,13 @@ export async function getReceiptExpense(db: SQLiteDatabase, receipt: string) {
   return row && toExpense(row);
 }
 
-/** The category of the last expense that came from this cash register, or null. */
-export async function getLastCategoryId(db: SQLiteDatabase, register: string) {
-  const row = await db.getFirstAsync<{ categoryId: number }>(
-    `SELECT category_id AS categoryId FROM expenses
+/** The category and the description of the last expense from this cash register, or null. */
+export function getLastFromRegister(db: SQLiteDatabase, register: string) {
+  return db.getFirstAsync<Pick<Expense, 'categoryId' | 'description'>>(
+    `SELECT category_id AS categoryId, description FROM expenses
      WHERE receipt LIKE ? || '*%' -- the code of a receipt starts with the cash register
      ORDER BY id DESC
      LIMIT 1`,
     register
   );
-  return row?.categoryId ?? null;
 }
