@@ -1,0 +1,52 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+export type NewExpense = {
+  /** Whole cents: 1250 is 12.50. */
+  amount: number;
+  /** For example "EUR". */
+  currency: string;
+  /** For example "2026-12-26". */
+  date: string;
+  categoryId: number;
+  /** May be empty. */
+  description: string;
+};
+
+export type Expense = NewExpense & {
+  id: number;
+  categoryName: string;
+  /** Index in CategoryColors. */
+  categoryColor: number;
+};
+
+export async function addExpense(db: SQLiteDatabase, expense: NewExpense) {
+  await db.runAsync(
+    `INSERT INTO expenses (amount, currency, date, category_id, description)
+     VALUES (?, ?, ?, ?, ?)`,
+    expense.amount,
+    expense.currency,
+    expense.date,
+    expense.categoryId,
+    expense.description
+  );
+}
+
+/** The latest expenses, newest day first. */
+export function getRecentExpenses(db: SQLiteDatabase, limit: number) {
+  return db.getAllAsync<Expense>(
+    `SELECT
+       expenses.id,
+       expenses.amount,
+       expenses.currency,
+       expenses.date,
+       expenses.category_id AS categoryId,
+       expenses.description,
+       categories.name AS categoryName,
+       categories.color AS categoryColor
+     FROM expenses
+     JOIN categories ON categories.id = expenses.category_id
+     ORDER BY expenses.date DESC, expenses.id DESC
+     LIMIT ?`,
+    limit
+  );
+}

@@ -1,0 +1,59 @@
+# Smart Reports
+
+Personal expense app for Android: scan receipts, sort expenses, export monthly and yearly reports.
+
+**Status:** early development. You can add expenses by hand on Home, and manage your categories and the light or dark theme in Settings.
+
+## Run it on your phone
+
+You need [Node.js](https://nodejs.org) 24 LTS (or 22.13+) and the **Expo Go** app from Google Play. The phone and the computer must be on the same Wi-Fi.
+
+```bash
+npm install
+npm start
+```
+
+Open Expo Go and scan the QR code from the terminal. If the phone cannot connect, stop it and run `npx expo start --tunnel`.
+
+## Check the code
+
+```bash
+npm run check
+```
+
+This runs the type check, the linter and the tests.
+
+## Structure
+
+| Path | What it holds |
+| --- | --- |
+| `src/app/` | Screens. Every file is one screen, `_layout.tsx` holds the bottom tabs |
+| `src/components/` | Reusable interface parts |
+| `src/constants/theme.ts` | Colors, fonts, spacing and corner sizes |
+| `src/db/` | The database on the phone (SQLite): tables and queries |
+| `src/hooks/` | Shared React hooks |
+| `src/lib/` | Small helpers for money and dates |
+| `src/i18n/` | All texts the user sees |
+| `src/__tests__/` | Tests |
+| `__mocks__/` | Stand-ins for the phone's database and calendar, used only by the tests |
+| `design/` | Design documents |
+| `receipts/` | Sample receipts for testing. Local only, ignored by Git |
+
+## Roadmap
+
+- [x] 0. Skeleton
+- [x] 1. Categories: add, rename, reorder, delete
+- [x] 2. Add an expense by hand
+- [ ] 3. Current month on Home
+- [ ] 4. Recurring expenses
+- [ ] 5. Scan the receipt QR code (total, date, duplicates)
+- [ ] 6. Read the store and items with AI, using your own API key
+- [ ] 7. Split one receipt into several categories
+- [ ] 8. Monthly and yearly reports
+- [ ] 9. Export to PDF and DOCX
+
+## License
+
+Copyright (C) 2026 Stoyan
+
+Smart Reports is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it. If you share a changed version, you must share its source code under the same license.
