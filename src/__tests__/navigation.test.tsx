@@ -6,7 +6,7 @@ import { formatMonth, toDateText, toMonthText } from '@/lib/dates';
 const emptyMonth = strings.home.empty(formatMonth(toMonthText(toDateText(new Date()))));
 
 const tabs = [
-  { title: strings.scan.title, text: strings.scan.description },
+  { title: strings.scan.title, text: strings.scan.heading },
   { title: strings.reports.title, text: strings.reports.description },
   { title: strings.settings.title, text: strings.categories.hint },
   { title: strings.home.title, text: emptyMonth },

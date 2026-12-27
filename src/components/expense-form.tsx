@@ -10,25 +10,23 @@ import { FormScreen } from '@/components/form-screen';
 import { Spacing, Typography } from '@/constants/theme';
 import type { Category, NewCategory } from '@/db/categories';
 import type { Expense, NewExpense } from '@/db/expenses';
-import type { Recurring } from '@/db/recurring';
 import { useFormAction } from '@/hooks/use-form-action';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 import { formatDate, toDateText } from '@/lib/dates';
 import { DEFAULT_CURRENCY, formatAmount, parseAmount, toAmountText } from '@/lib/money';
-import { getFollowingDate } from '@/lib/recurring';
 
 type ExpenseFormProps = {
   /** The expense to change. Leave out to add a new one. */
   expense?: Expense;
-  /** Fills in everything but the amount of a new expense. */
-  reminder?: Recurring;
+  /** What is already known about a new expense, from a reminder or a receipt. */
+  draft?: Partial<NewExpense>;
   categories: Category[];
   onSave: (expense: NewExpense) => Promise<void>;
   /** Shows a Delete button at the end. */
   onDelete?: () => Promise<void>;
-  /** Shows a button that skips the reminder. */
-  onSkip?: () => Promise<void>;
+  /** Shows a button that skips the reminder. `nextDate` is when it comes back. */
+  skip?: { nextDate: string; onSkip: () => Promise<void> };
   onAddCategory: (category: NewCategory) => Promise<number | undefined>;
   onClose: () => void;
 };
@@ -36,23 +34,20 @@ type ExpenseFormProps = {
 /** The form for one expense, new or already saved. */
 export function ExpenseForm({
   expense,
-  reminder,
+  draft,
   categories,
   onSave,
   onDelete,
-  onSkip,
+  skip,
   onAddCategory,
   onClose,
 }: ExpenseFormProps) {
   const theme = useTheme();
-  const [amountText, setAmountText] = useState(expense ? toAmountText(expense.amount) : '');
-  const [description, setDescription] = useState(expense?.description ?? reminder?.name ?? '');
-  const [date, setDate] = useState(
-    () => expense?.date ?? reminder?.nextDate ?? toDateText(new Date())
-  );
-  const [categoryId, setCategoryId] = useState(
-    expense?.categoryId ?? reminder?.categoryId ?? null
-  );
+  const known: Partial<NewExpense> = expense ?? draft ?? {};
+  const [amountText, setAmountText] = useState(known.amount ? toAmountText(known.amount) : '');
+  const [description, setDescription] = useState(known.description ?? '');
+  const [date, setDate] = useState(() => known.date ?? toDateText(new Date()));
+  const [categoryId, setCategoryId] = useState(known.categoryId ?? null);
   /** Errors stay hidden until the first try to save. */
   const [showErrors, setShowErrors] = useState(false);
   const { isBusy, run } = useFormAction(onClose);
@@ -67,7 +62,7 @@ export function ExpenseForm({
 
     const changed: NewExpense = {
       amount,
-      currency: expense?.currency ?? reminder?.currency ?? DEFAULT_CURRENCY,
+      currency: known.currency ?? DEFAULT_CURRENCY,
       date,
       categoryId,
       description: description.trim(),
@@ -85,8 +80,8 @@ export function ExpenseForm({
         label={strings.expenses.amount}
         error={showErrors && amount === null ? strings.expenses.amountError : undefined}
         isLarge
-        // When changing an expense, the keyboard would only hide the rest of it.
-        autoFocus={!expense}
+        // With an amount already there, the keyboard would only hide the rest of the form.
+        autoFocus={!known.amount}
         inputMode="decimal"
         placeholder="0.00"
         value={amountText}
@@ -110,16 +105,16 @@ export function ExpenseForm({
         onSelect={setCategoryId}
         onAdd={onAddCategory}
       />
-      {reminder && onSkip && (
+      {skip && (
         <View style={styles.skip}>
           <Button
             label={strings.reminders.skip}
             variant="secondary"
             disabled={isBusy}
-            onPress={() => run(onSkip, strings.reminders.skipFailed)}
+            onPress={() => run(skip.onSkip, strings.reminders.skipFailed)}
           />
           <Text style={[Typography.small, styles.skipHint, { color: theme.textSecondary }]}>
-            {strings.reminders.skipHint(formatDate(getFollowingDate(reminder)))}
+            {strings.reminders.skipHint(formatDate(skip.nextDate))}
           </Text>
         </View>
       )}

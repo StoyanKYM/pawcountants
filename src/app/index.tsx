@@ -19,6 +19,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 import { formatMonth } from '@/lib/dates';
 import { DEFAULT_CURRENCY, formatAmount } from '@/lib/money';
+import { getFollowingDate } from '@/lib/recurring';
 import { summarize } from '@/lib/summary';
 
 export default function HomeScreen() {
@@ -148,10 +149,15 @@ export default function HomeScreen() {
       )}
       {answering && (
         <ExpenseForm
-          reminder={answering}
+          draft={{
+            description: answering.name,
+            currency: answering.currency,
+            date: answering.nextDate,
+            categoryId: answering.categoryId,
+          }}
           categories={categories}
           onSave={(expense) => answer(answering, expense)}
-          onSkip={() => skip(answering)}
+          skip={{ nextDate: getFollowingDate(answering), onSkip: () => skip(answering) }}
           onAddCategory={addCategory}
           onClose={() => setAnswering(null)}
         />

@@ -10,6 +10,7 @@ import {
   toMonthText,
 } from '@/lib/dates';
 import { formatAmount, parseAmount, toAmountText } from '@/lib/money';
+import { parseReceipt } from '@/lib/receipt';
 import { getDue } from '@/lib/recurring';
 import { summarize } from '@/lib/summary';
 
@@ -88,6 +89,42 @@ describe('due payments', () => {
     expect(due).toEqual(['2024-02-29', '2025-02-28', '2026-02-28']);
     expect(nextDate).toBe('2027-02-28');
     expect(getDue({ everyMonths: 12, day: 29, nextDate }, '2027-03-01').nextDate).toBe('2028-02-29');
+  });
+});
+
+describe('the QR code of a receipt', () => {
+  const code = '50123456*0012345*2026-12-26*18:42:10*23.40';
+
+  test('gives the cash register, the date and the total', () => {
+    const receipt = { code, register: '50123456', date: '2026-12-26', total: 2340 };
+    expect(parseReceipt(code)).toEqual(receipt);
+    expect(parseReceipt(` ${code}\n`)).toEqual(receipt);
+  });
+
+  test('can have letters, a long number and a short total', () => {
+    expect(parseReceipt('ABCD001234*0000000000123456*2026-12-24*09:05:00*9.5')).toMatchObject({
+      register: 'ABCD001234',
+      total: 950,
+    });
+  });
+
+  test('is in leva before 2026, and becomes euro', () => {
+    expect(parseReceipt('50123456*1*2025-12-31*23:59:59*19.56')?.total).toBe(1000);
+    expect(parseReceipt('50123456*2*2026-01-01*00:00:01*19.56')?.total).toBe(1956);
+  });
+
+  test.each([
+    '',
+    'https://example.com/?a=1*2*3*4*5',
+    '50123456*0012345*2026-12-26*18:42:10',
+    '50123456*0012345*2026-12-26*18:42:10*0.00',
+    '50123456*0012345*2026-12-26*18:42:10*-5.00',
+    '50123456*0012345*2026-02-30*18:42:10*5.00',
+    '50123456*0012345*26.12.2026*18:42:10*5.00',
+    '50123456*0012345*2026-12-26*18:42:10*5.00*extra',
+    '%*0012345*2026-12-26*18:42:10*5.00',
+  ])('refuses "%s"', (text) => {
+    expect(parseReceipt(text)).toBeNull();
   });
 });
 

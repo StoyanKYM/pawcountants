@@ -2,7 +2,7 @@
 
 Personal expense app for Android: scan receipts, sort expenses, export monthly and yearly reports.
 
-**Status:** early development. Home shows what you spent and saved each month. You can add, change and delete expenses there. Recurring expenses add themselves, or Home asks for the amount when it is different every time. They, your categories and the light or dark theme are in Settings.
+**Status:** early development. Scan the QR code of a Bulgarian receipt and the amount and date are filled in. Home shows what you spent and saved each month. You can add, change and delete expenses there. Recurring expenses add themselves, or Home asks for the amount when it is different every time. They, your categories and the light or dark theme are in Settings.
 
 ## Run it on your phone
 
@@ -32,10 +32,10 @@ This runs the type check, the linter and the tests.
 | `src/constants/theme.ts` | Colors, fonts, spacing and corner sizes |
 | `src/db/` | The database on the phone (SQLite): tables and queries |
 | `src/hooks/` | Shared React hooks |
-| `src/lib/` | Small helpers for money, dates, totals and recurring payments |
+| `src/lib/` | Small helpers for money, dates, totals, receipts and recurring payments |
 | `src/i18n/` | All texts the user sees |
 | `src/__tests__/` | Tests |
-| `__mocks__/` | Stand-ins for the phone's database and calendar, used only by the tests |
+| `__mocks__/` | Stand-ins for the phone's database, calendar and camera, used only by the tests |
 | `design/` | Design documents |
 | `receipts/` | Sample receipts for testing. Local only, ignored by Git |
 
@@ -47,7 +47,7 @@ This runs the type check, the linter and the tests.
 - [x] 3. Edit and delete an expense
 - [x] 4. Current month on Home, with savings apart from spending
 - [x] 5. Recurring expenses: monthly or yearly, added automatically or with a reminder
-- [ ] 6. Scan the receipt QR code (total, date, duplicates)
+- [x] 6. Scan the receipt QR code: total, date, last category of the shop, duplicates
 - [ ] 7. Read the store and items with AI, using your own API key
 - [ ] 8. Split one receipt into several categories
 - [ ] 9. Monthly and yearly reports

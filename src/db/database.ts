@@ -72,6 +72,12 @@ const migrations: ((db: SQLiteDatabase) => Promise<void>)[] = [
       );
     `);
   },
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE expenses ADD COLUMN receipt TEXT; -- the text of its QR code, NULL without one
+      CREATE UNIQUE INDEX expenses_receipt ON expenses (receipt);
+    `);
+  },
 ];
 
 /**

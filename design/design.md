@@ -62,6 +62,8 @@ under the SIL Open Font License.
 - Red is only for errors and deleting. A Delete button has a red edge, is never filled, stands
   apart from the rest and always asks before it deletes.
 - Savings are never added to spending. They have their own total and their own list.
+- The camera is on only while the user needs it. Around the frame the picture is darker, so the
+  frame shows on white paper too.
 - When something will happen by itself, the form says what and when before the user saves it.
 - Bars on one screen share one scale, so they can be compared.
 - Color never carries the meaning alone. A category always shows its name too.

@@ -2,7 +2,14 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { deleteCategory, getCategories, type Category } from '@/db/categories';
 import { prepareDatabase } from '@/db/database';
-import { addExpense, deleteExpense, getMonthExpenses, updateExpense } from '@/db/expenses';
+import {
+  addExpense,
+  deleteExpense,
+  getLastCategoryId,
+  getMonthExpenses,
+  getReceiptExpense,
+  updateExpense,
+} from '@/db/expenses';
 import { addRecurring } from '@/db/recurring';
 import { getSetting, saveSetting } from '@/db/settings';
 
@@ -67,7 +74,7 @@ test('a category with expenses is deleted only when they move to another one', a
   expect((await getCategories(db))[0]).toEqual({ ...to, expenseCount: 1 });
 });
 
-describe.each([1, 2, 3, 4])('a phone with version %i of the database', (version) => {
+describe.each([1, 2, 3, 4, 5])('a phone with version %i of the database', (version) => {
   beforeEach(async () => {
     db = openTestDatabase();
     await prepareDatabase(db, version);
@@ -109,6 +116,10 @@ describe.each([1, 2, 3, 4])('a phone with version %i of the database', (version)
     const rent = { name: 'Rent', amount: 40000, currency: 'EUR', categoryId: 1 };
     await addRecurring(db, { ...rent, everyMonths: 1, day: 1, nextDate: '2027-01-01' }, '2027-01-01');
     expect(await getMonthExpenses(db, '2027-01')).toHaveLength(1);
+
+    const bread = { ...rent, date: '2027-01-02', description: 'Bread' };
+    await addExpense(db, bread, '50123456*1*2027-01-02*10:00:00*400.00');
+    expect(await getLastCategoryId(db, '50123456')).toBe(1);
   });
 });
 
@@ -148,4 +159,53 @@ test('a change or a delete touches only that expense', async () => {
     },
     third,
   ]);
+});
+
+describe('an expense from a receipt', () => {
+  const first = '50123456*0012345*2026-12-26*18:42:10*12.50';
+  const second = '50123456*0012399*2026-12-27*09:15:00*12.50';
+  const scan = (receipt: string, categoryId = categories[0].id) =>
+    addExpense(
+      db,
+      { amount: 1250, currency: 'EUR', date: '2026-12-26', categoryId, description: 'Bread' },
+      receipt
+    );
+
+  test('is found by its receipt, also after a change, but not after a delete', async () => {
+    await scan(first);
+    const saved = (await getReceiptExpense(db, first))!;
+    expect(saved).toEqual((await getMonthExpenses(db, '2026-12'))[0]);
+    expect(await getReceiptExpense(db, second)).toBeNull();
+
+    await updateExpense(db, saved.id, { ...saved, amount: 999, categoryId: categories[1].id });
+    expect(await getReceiptExpense(db, first)).toMatchObject({ id: saved.id, amount: 999 });
+
+    await deleteExpense(db, saved.id);
+    expect(await getReceiptExpense(db, first)).toBeNull();
+  });
+
+  test('cannot be saved twice, even if the check before it was skipped', async () => {
+    await scan(first);
+    await expect(scan(first)).rejects.toThrow('UNIQUE');
+    expect(await getMonthExpenses(db, '2026-12')).toHaveLength(1);
+  });
+
+  test('gives its cash register a category, and the last one counts', async () => {
+    expect(await getLastCategoryId(db, '50123456')).toBeNull();
+    await scan(first, categories[1].id);
+    await scan(second, categories[2].id);
+
+    expect(await getLastCategoryId(db, '50123456')).toBe(categories[2].id);
+    // Only the whole number counts, not a part of it.
+    expect(await getLastCategoryId(db, '5012345')).toBeNull();
+    expect(await getLastCategoryId(db, '0123456')).toBeNull();
+  });
+
+  test('gives the category that the user corrected later', async () => {
+    await scan(first, categories[1].id);
+    const saved = (await getReceiptExpense(db, first))!;
+    await updateExpense(db, saved.id, { ...saved, categoryId: categories[3].id });
+
+    expect(await getLastCategoryId(db, '50123456')).toBe(categories[3].id);
+  });
 });

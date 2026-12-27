@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/button';
 import { Mascot } from '@/components/mascot';
 import { Sky } from '@/components/sky';
 import { Spacing, Typography } from '@/constants/theme';
@@ -11,10 +12,12 @@ type EmptyScreenProps = {
   mascot: ComponentProps<typeof Mascot>['name'];
   heading: string;
   description: string;
+  /** The one thing to do from here. */
+  action?: { label: string; onPress: () => void };
 };
 
-/** Placeholder for a screen whose feature is not built yet. */
-export function EmptyScreen({ mascot, heading, description }: EmptyScreenProps) {
+/** A screen with only a message. A mascot under the sky brings it. */
+export function EmptyScreen({ mascot, heading, description, action }: EmptyScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -29,7 +32,8 @@ export function EmptyScreen({ mascot, heading, description }: EmptyScreenProps) 
           {heading}
         </Text>
         <Text style={[Typography.body, styles.text, { color: theme.text }]}>{description}</Text>
-        <Mascot name={mascot} height={300} />
+        {action && <Button label={action.label} onPress={action.onPress} />}
+        <Mascot name={mascot} height={action ? 240 : 300} />
       </ScrollView>
     </Sky>
   );
