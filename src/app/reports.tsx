@@ -1,11 +1,14 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/components/button';
 import { CategoryTotals, getFullBar } from '@/components/category-totals';
 import { Highlights } from '@/components/highlights';
 import { MonthBars } from '@/components/month-bars';
 import { OptionGroup } from '@/components/option-group';
 import { Page } from '@/components/page';
 import { PeriodSwitcher } from '@/components/period-switcher';
+import { ShareDialog } from '@/components/share-dialog';
 import { Totals } from '@/components/totals';
 import { Spacing, Typography } from '@/constants/theme';
 import { useReport } from '@/hooks/use-report';
@@ -18,6 +21,7 @@ const text = strings.reports;
 export default function ReportsScreen() {
   const theme = useTheme();
   const { loaded, showKind, showMonth, move } = useReport();
+  const [isSharing, setIsSharing] = useState(false);
 
   // Only for a moment, while the first report is loading.
   if (!loaded) {
@@ -103,6 +107,12 @@ export default function ReportsScreen() {
           </>
         )}
       </ScrollView>
+      {count > 0 && (
+        <View style={styles.share}>
+          <Button label={strings.share.button} onPress={() => setIsSharing(true)} />
+        </View>
+      )}
+      {isSharing && <ShareDialog period={period} onClose={() => setIsSharing(false)} />}
     </Page>
   );
 }
@@ -116,5 +126,9 @@ const styles = StyleSheet.create({
   empty: {
     margin: 'auto',
     textAlign: 'center',
+  },
+  share: {
+    paddingHorizontal: Spacing.large,
+    paddingVertical: Spacing.medium,
   },
 });

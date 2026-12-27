@@ -2,7 +2,7 @@
 
 Personal expense app for Android: scan receipts, sort expenses, export monthly and yearly reports.
 
-**Status:** early development. Scan the QR code of a Bulgarian receipt and the amount and date are filled in. Home shows what you spent and saved each month, and Reports sums up a month or a whole year. You can add, change and delete expenses there, and split one receipt into several categories. Recurring expenses add themselves, or Home asks for the amount when it is different every time. They, your categories and the light or dark theme are in Settings.
+**Status:** early development. Scan the QR code of a Bulgarian receipt and the amount and date are filled in. Home shows what you spent and saved each month, and Reports sums up a month or a whole year, which you can share as a PDF or a Word file. You can add, change and delete expenses there, and split one receipt into several categories. Recurring expenses add themselves, or Home asks for the amount when it is different every time. They, your categories and the light or dark theme are in Settings.
 
 ## Run it on your phone
 
@@ -32,10 +32,10 @@ This runs the type check, the linter and the tests.
 | `src/constants/theme.ts` | Colors, fonts, spacing and corner sizes |
 | `src/db/` | The database on the phone (SQLite): tables and queries |
 | `src/hooks/` | Shared React hooks |
-| `src/lib/` | Small helpers for money, dates, totals, receipts and recurring payments |
+| `src/lib/` | Small helpers for money, dates, totals, receipts, recurring payments and files |
 | `src/i18n/` | All texts the user sees |
 | `src/__tests__/` | Tests |
-| `__mocks__/` | Stand-ins for the phone's database, calendar and camera, used only by the tests |
+| `__mocks__/` | Stand-ins for the parts of the phone, like its database and camera, used only by the tests |
 | `design/` | Design documents |
 | `receipts/` | Sample receipts for testing. Local only, ignored by Git |
 
@@ -50,7 +50,7 @@ This runs the type check, the linter and the tests.
 - [x] 6. Scan the receipt QR code: total, date, duplicates, last category and description of the cash register
 - [x] 7. Split one expense into several categories
 - [x] 8. Monthly and yearly reports
-- [ ] 9. Export to PDF and DOCX
+- [x] 9. Share a report as a PDF or a Word file
 - [ ] 10. Last of all: read the store and items from a photo with AI, using your own API key
 
 ## License

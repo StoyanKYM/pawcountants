@@ -68,6 +68,8 @@ under the SIL Open Font License.
 - When something will happen by itself, the form says what and when before the user saves it.
 - A split expense stays one row with the whole amount, like the receipt on paper. Only the totals
   by category count its parts apart.
+- A shared file follows the user's own Word files, not the look of the app: plain Arial, savings
+  first, a line for each expense, purple totals, a summary at the end.
 - A report says when its month or year is not over yet, before anyone compares it.
 - Bars on one screen share one scale, so they can be compared.
 - Color never carries the meaning alone. A category always shows its name too.

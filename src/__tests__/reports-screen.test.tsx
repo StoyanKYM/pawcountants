@@ -55,7 +55,7 @@ describe('with expenses in three months', () => {
   });
 
   test('the month has its name, its totals and its highlights', async () => {
-    expect(screen.getByText('Your Month Wrapped December')).toBeVisible();
+    expect(screen.getByText('Your Month in Review December')).toBeVisible();
     expect(spent()).toHaveTextContent('€40.00');
 
     expect(highlight(text.compared('November 2026')).getByText(text.less('€20.00'))).toBeVisible();
@@ -70,12 +70,12 @@ describe('with expenses in three months', () => {
 
   test('a month that is over is compared without "so far"', async () => {
     await arrow(strings.home.previousMonth);
-    expect(await screen.findByText('Your Month Wrapped November')).toBeVisible();
+    expect(await screen.findByText('Your Month in Review November')).toBeVisible();
     expect(screen.getByText(text.less('€440.00'))).toBeVisible();
     expect(screen.queryByText(text.soFar)).toBeNull();
 
     await arrow(strings.home.previousMonth);
-    await screen.findByText('Your Month Wrapped October');
+    await screen.findByText('Your Month in Review October');
     // There is nothing before October to compare with.
     expect(screen.queryByText(/^Compared/)).toBeNull();
     expect(screen.getByTestId('saved')).toHaveTextContent('Savings €100.00');
@@ -83,7 +83,7 @@ describe('with expenses in three months', () => {
 
   test('the year has a bar for each month, and averages over the months in use', async () => {
     await fireEvent.press(screen.getByLabelText(text.year));
-    expect(await screen.findByText('Your Year Wrapped 2026')).toBeVisible();
+    expect(await screen.findByText('Your Year in Review 2026')).toBeVisible();
     expect(spent()).toHaveTextContent('€600.00');
 
     expect(screen.getByLabelText('October: €500.00')).toBeEnabled();
@@ -99,19 +99,19 @@ describe('with expenses in three months', () => {
     await fireEvent.press(screen.getByLabelText(text.year));
     await fireEvent.press(await screen.findByLabelText('October: €500.00'));
 
-    expect(await screen.findByText('Your Month Wrapped October')).toBeVisible();
+    expect(await screen.findByText('Your Month in Review October')).toBeVisible();
     expect(screen.getByLabelText(text.month)).toBeChecked();
     expect(spent()).toHaveTextContent('€500.00');
 
     await fireEvent.press(screen.getByLabelText(text.year));
-    expect(await screen.findByText('Your Year Wrapped 2026')).toBeVisible();
+    expect(await screen.findByText('Your Year in Review 2026')).toBeVisible();
     await fireEvent.press(screen.getByLabelText(text.month));
-    expect(await screen.findByText('Your Month Wrapped October')).toBeVisible();
+    expect(await screen.findByText('Your Month in Review October')).toBeVisible();
   });
 
   test('the arrows go to other years, also with quick taps', async () => {
     await fireEvent.press(screen.getByLabelText(text.year));
-    await screen.findByText('Your Year Wrapped 2026');
+    await screen.findByText('Your Year in Review 2026');
     await arrow(text.previousYear);
     expect(await screen.findByText(strings.home.empty('2025'))).toBeVisible();
 
@@ -120,7 +120,7 @@ describe('with expenses in three months', () => {
       onClick();
       onClick();
     });
-    expect(await screen.findByText('Your Year Wrapped 2027')).toBeVisible();
+    expect(await screen.findByText('Your Year in Review 2027')).toBeVisible();
   });
 
   test('the next year is compared with this one', async () => {
@@ -129,10 +129,10 @@ describe('with expenses in three months', () => {
     await openAgainOn(new Date(2028, 1, 1, 9));
     await openTab(text.title);
     await fireEvent.press(screen.getByLabelText(text.year));
-    await screen.findByText('Your Year Wrapped 2028');
+    await screen.findByText('Your Year in Review 2028');
     await arrow(text.previousYear);
 
-    expect(await screen.findByText('Your Year Wrapped 2027')).toBeVisible();
+    expect(await screen.findByText('Your Year in Review 2027')).toBeVisible();
     expect(highlight(text.compared('2026')).getByText(text.more('€50.00'))).toBeVisible();
     // One month has no average.
     expect(screen.queryByText(/averages/)).toBeNull();
@@ -157,7 +157,7 @@ test('a month with only savings has no spending to show', async () => {
   expect(screen.queryByText(text.top)).toBeNull();
   expect(screen.queryByText(text.biggest)).toBeNull();
   await fireEvent.press(screen.getByLabelText(text.year));
-  await screen.findByText('Your Year Wrapped 2026');
+  await screen.findByText('Your Year in Review 2026');
   expect(screen.queryByText(text.bars)).toBeNull();
   expect(screen.queryByText(text.mostExpensiveMonth)).toBeNull();
 });
@@ -165,5 +165,5 @@ test('a month with only savings has no spending to show', async () => {
 test('in the new year the report moves on to January', async () => {
   await openReports();
   await openAgainOn(new Date(2027, 0, 1, 9));
-  expect(await screen.findByText('Your Month Wrapped January')).toBeVisible();
+  expect(await screen.findByText('Your Month in Review January')).toBeVisible();
 });

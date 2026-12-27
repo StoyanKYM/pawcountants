@@ -1,0 +1,112 @@
+import * as expoFileSystem from 'expo-file-system';
+import { printToFileAsync } from 'expo-print';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { shareAsync } from 'expo-sharing';
+import { strFromU8, unzipSync } from 'fflate';
+import { Alert } from 'react-native';
+
+import { strings } from '@/i18n';
+
+import { doubleTap, openTab, press, setClock, type } from './helpers';
+
+const text = strings.share;
+const form = strings.expenses;
+const [bills] = strings.categories.defaults;
+
+/** The stand-in from __mocks__/expo-file-system.js. */
+const { files } = expoFileSystem as unknown as { files: Map<string, Uint8Array> };
+const print = jest.mocked(printToFileAsync);
+const share = jest.mocked(shareAsync);
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  files.clear();
+  print.mockResolvedValue({ uri: 'file:///x.pdf', numberOfPages: 1, base64: btoa('%PDF') });
+  share.mockResolvedValue();
+  setClock(new Date(2026, 11, 27, 20));
+  await renderRouter('./src/app');
+  await press(form.add);
+  await type(form.amount, '400');
+  await type(form.description, 'Наем');
+  await fireEvent.press(await screen.findByLabelText(bills));
+  await press(strings.save);
+  await screen.findByText('Наем');
+  await openTab(strings.reports.title);
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
+
+test('a month goes to the share menu as a Word file', async () => {
+  await press(text.button);
+  await press(text.docx);
+  await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+
+  const uri = 'file:///cache/Smart-Reports-2026-12.docx';
+  expect(share).toHaveBeenCalledWith(uri, {
+    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    dialogTitle: 'Smart-Reports-2026-12.docx',
+  });
+  const xml = strFromU8(unzipSync(files.get(uri)!)['word/document.xml']);
+  expect(xml).toContain('Expenses December 2026');
+  expect(xml).toContain('Наем - 400.00 (27 Dec)');
+  expect(screen.queryByText(text.description)).toBeNull();
+});
+
+test('a year goes to the share menu as a PDF with a good name', async () => {
+  await fireEvent.press(await screen.findByLabelText(strings.reports.year));
+  await screen.findByText('Your Year in Review 2026');
+  await press(text.button);
+  await press(text.pdf);
+  await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+
+  expect(print).toHaveBeenCalledWith(
+    expect.objectContaining({ html: expect.stringContaining('Expenses 2026') })
+  );
+  const uri = 'file:///cache/Smart-Reports-2026.pdf';
+  expect(share).toHaveBeenCalledWith(uri, expect.objectContaining({ mimeType: 'application/pdf' }));
+  expect(strFromU8(files.get(uri)!)).toBe('%PDF');
+});
+
+test('the same report can be shared again', async () => {
+  for (let times = 1; times <= 2; times++) {
+    await press(text.button);
+    await press(text.docx);
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(times));
+  }
+});
+
+test('a double tap makes one file', async () => {
+  let finish = () => {};
+  share.mockImplementation(() => new Promise<void>((resolve) => (finish = () => resolve())));
+  await press(text.button);
+  await doubleTap(text.docx);
+  expect(await screen.findByText(text.preparing)).toBeVisible();
+  await press(text.pdf); // It waits for the first one.
+
+  expect(share).toHaveBeenCalledTimes(1);
+  expect(print).not.toHaveBeenCalled();
+  await act(async () => finish());
+  expect(screen.queryByText(text.preparing)).toBeNull();
+});
+
+test('when it fails, the app says so and it can be tried again', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  print.mockResolvedValueOnce({ uri: '', numberOfPages: 0 });
+  await press(text.button);
+  await press(text.pdf);
+  await waitFor(() => expect(alert).toHaveBeenCalledWith(text.failed));
+  expect(share).not.toHaveBeenCalled();
+
+  await press(text.pdf);
+  await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+});
+
+test('a month without expenses has nothing to share', async () => {
+  await fireEvent.press(await screen.findByLabelText(strings.home.previousMonth));
+  await screen.findByText('Your Month in Review November');
+
+  expect(screen.queryByText(text.button)).toBeNull();
+});
