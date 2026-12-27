@@ -1,6 +1,8 @@
 import { useCameraPermissions } from 'expo-camera';
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
+
+import { strings } from '@/i18n';
 
 /** Whether the app may use the camera, and how to ask for it. */
 export function useCameraPermission() {
@@ -10,7 +12,7 @@ export function useCameraPermission() {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        check();
+        check().catch(() => {}); // The last answer stays. The next return asks again.
       }
     });
     return () => subscription.remove();
@@ -21,6 +23,6 @@ export function useCameraPermission() {
     isAllowed: permission?.granted ?? null,
     /** False after the user refused for good. Only the settings of the phone can change that. */
     canAsk: permission?.canAskAgain ?? true,
-    ask,
+    ask: () => ask().catch(() => Alert.alert(strings.scan.cameraFailed)),
   };
 }

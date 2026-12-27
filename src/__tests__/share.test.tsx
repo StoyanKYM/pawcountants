@@ -1,5 +1,5 @@
 import * as expoFileSystem from 'expo-file-system';
-import { printToFileAsync } from 'expo-print';
+import { printToFileAsync, type FilePrintResult } from 'expo-print';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { shareAsync } from 'expo-sharing';
 import { strFromU8, unzipSync } from 'fflate';
@@ -7,7 +7,7 @@ import { Alert } from 'react-native';
 
 import { strings } from '@/i18n';
 
-import { doubleTap, openTab, press, setClock, type } from './helpers';
+import { doubleTap, openTab, press, setClock, tapOnly, type, watchAppState } from './helpers';
 
 const text = strings.share;
 const form = strings.expenses;
@@ -18,12 +18,15 @@ const { files } = expoFileSystem as unknown as { files: Map<string, Uint8Array> 
 const print = jest.mocked(printToFileAsync);
 const share = jest.mocked(shareAsync);
 
+let openAgainOn: (date: Date) => Promise<void>;
+
 beforeEach(async () => {
   jest.clearAllMocks();
   files.clear();
   print.mockResolvedValue({ uri: 'file:///x.pdf', numberOfPages: 1, base64: btoa('%PDF') });
   share.mockResolvedValue();
   setClock(new Date(2026, 11, 27, 20));
+  openAgainOn = watchAppState();
   await renderRouter('./src/app');
   await press(form.add);
   await type(form.amount, '400');
@@ -90,6 +93,38 @@ test('a double tap makes one file', async () => {
   expect(print).not.toHaveBeenCalled();
   await act(async () => finish());
   expect(screen.queryByText(text.preparing)).toBeNull();
+});
+
+test('after Cancel the menu does not open, and a new dialog stays open', async () => {
+  let finish: (pdf: FilePrintResult) => void;
+  print.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      })
+  );
+  await press(text.button);
+  await tapOnly(text.pdf);
+  expect(screen.getByText(text.preparing)).toBeVisible();
+  await press(strings.cancel);
+  await press(text.button);
+
+  await act(async () => finish({ uri: '', numberOfPages: 1, base64: btoa('%PDF') }));
+  expect(share).not.toHaveBeenCalled();
+  expect(screen.getByText(text.description)).toBeVisible();
+
+  await press(text.docx);
+  await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+});
+
+test('a dialog that stays open over the new year shares the report it was opened for', async () => {
+  await press(text.button);
+  await openAgainOn(new Date(2027, 0, 1, 9));
+  await screen.findByText('Your Month in Review January', { includeHiddenElements: true });
+  await press(text.docx);
+
+  await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+  expect([...files.keys()]).toEqual(['file:///cache/Smart-Reports-2026-12.docx']);
 });
 
 test('when it fails, the app says so and it can be tried again', async () => {

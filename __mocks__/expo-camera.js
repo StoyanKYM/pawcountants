@@ -5,15 +5,27 @@ const { View } = require('react-native');
 /** The camera on the screen, or null while it is off. */
 let current = null;
 let permission;
+let isFailing = false;
 
 /** What the phone answers now, and what the user will answer when the app asks. */
 function setCameraPermission(now, answer = now) {
   permission = { now, answer };
 }
 
+/** The next question to the phone ends with an error. */
+function failNextPermission() {
+  isFailing = true;
+}
+
 function useCameraPermissions() {
   const [response, setResponse] = useState(null);
-  const [check] = useState(() => async () => setResponse(permission.now));
+  const [check] = useState(() => async () => {
+    if (isFailing) {
+      isFailing = false;
+      throw new Error('The phone did not answer.');
+    }
+    setResponse(permission.now);
+  });
 
   useEffect(() => {
     check();
@@ -42,5 +54,6 @@ module.exports = {
   CameraView,
   useCameraPermissions,
   setCameraPermission,
+  failNextPermission,
   getCamera: () => current,
 };

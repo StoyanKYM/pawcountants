@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { inTransaction } from '@/db/transaction';
+import { getRest } from '@/lib/split';
 
 /** A part of an expense that belongs to another category. */
 export type NewPart = {
@@ -35,7 +36,16 @@ export type Part = NewPart & CategoryDetails;
 
 export type Expense = NewExpense & CategoryDetails & { id: number; parts: Part[] };
 
-async function insertParts(db: SQLiteDatabase, expenseId: number, parts: NewPart[] = []) {
+async function insertParts(
+  db: SQLiteDatabase,
+  expenseId: number,
+  { amount: whole, parts = [] }: NewExpense
+) {
+  // The form checks this too. A negative rest would make every total wrong.
+  if (getRest(whole, parts) <= 0) {
+    throw new Error('The parts must be less than the whole amount.');
+  }
+
   for (const { categoryId, amount } of parts) {
     await db.runAsync(
       'INSERT INTO expense_parts (expense_id, category_id, amount) VALUES (?, ?, ?)',
@@ -62,7 +72,7 @@ export async function insertExpense(
     expense.description,
     receipt
   );
-  await insertParts(db, lastInsertRowId, expense.parts);
+  await insertParts(db, lastInsertRowId, expense);
 }
 
 /** `receipt` is the text of the QR code, if there is one. The same receipt cannot be added twice. */
@@ -85,7 +95,7 @@ export function updateExpense(db: SQLiteDatabase, id: number, expense: NewExpens
       id
     );
     await db.runAsync('DELETE FROM expense_parts WHERE expense_id = ?', id);
-    await insertParts(db, id, expense.parts);
+    await insertParts(db, id, expense);
   });
 }
 

@@ -29,8 +29,8 @@ export function useReport() {
       period,
       report: getReport(await getExpenses(db, period)),
       previous: { period: previous, spent: getReport(await getExpenses(db, previous)).spent },
-      /** Today is in it, so more expenses can still come. */
-      isOngoing: today.startsWith(period),
+      /** This month or year, or a later one. More expenses can still come. */
+      isOngoing: period >= today.slice(0, period.length),
     };
   }, [db, kind, month, months, today]);
   const [loaded] = useLoaded(load);

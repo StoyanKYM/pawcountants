@@ -61,9 +61,10 @@ export function PartForm({
     if (!showErrors || isAmountRight) {
       return undefined;
     }
-    return limit !== null && limit > 1
-      ? text.amountError(formatAmount(limit, currency))
-      : strings.expenses.amountError;
+    if (limit === null) {
+      return strings.expenses.amountError;
+    }
+    return limit > 1 ? text.amountError(formatAmount(limit, currency)) : text.noRoom;
   }
 
   return (

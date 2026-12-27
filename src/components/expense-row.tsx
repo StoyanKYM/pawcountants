@@ -1,5 +1,6 @@
 import { ListRow } from '@/components/list-row';
 import type { Expense } from '@/db/expenses';
+import { useToday } from '@/hooks/use-today';
 import { strings } from '@/i18n';
 import { formatShortDate } from '@/lib/dates';
 import { formatAmount } from '@/lib/money';
@@ -15,7 +16,8 @@ type ExpenseRowProps = {
  * takes its place.
  */
 export function ExpenseRow({ expense, onPress }: ExpenseRowProps) {
-  const date = formatShortDate(expense.date);
+  const today = useToday();
+  const date = formatShortDate(expense.date, today);
   // Two parts can have the same category, for example after another category was deleted.
   const categories = [...new Set(getShares(expense).map(({ categoryName }) => categoryName))];
   const showCategories = expense.description !== '' || categories.length > 1;

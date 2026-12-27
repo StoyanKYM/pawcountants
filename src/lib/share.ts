@@ -17,10 +17,10 @@ export type FileFormat = keyof typeof mimeTypes;
 const A4 = { width: 595, height: 842 };
 
 /**
- * Makes a file from the document and opens the share menu of the phone. `name` has no extension.
+ * Makes a file from the document. `name` has no extension.
  * The file is in the cache, so the phone can delete it later when it needs the space.
  */
-export async function shareDocument(document: ReportDocument, name: string, format: FileFormat) {
+export async function makeFile(document: ReportDocument, name: string, format: FileFormat) {
   const file = new File(Paths.cache, `${name}.${format}`);
   file.create({ overwrite: true });
 
@@ -35,5 +35,10 @@ export async function shareDocument(document: ReportDocument, name: string, form
     await file.write(toDocx(document));
   }
 
-  await shareAsync(file.uri, { mimeType: mimeTypes[format], dialogTitle: file.name });
+  return file;
+}
+
+/** Opens the share menu of the phone, and waits until the user is done with it. */
+export function openShareMenu(file: File, format: FileFormat) {
+  return shareAsync(file.uri, { mimeType: mimeTypes[format], dialogTitle: file.name });
 }

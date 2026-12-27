@@ -133,6 +133,38 @@ test('when the whole amount gets smaller than the parts, it is not saved', async
   expect(await total(bills, '€0.01')).toBeVisible();
 });
 
+test('there is no other part when only the last cent is left', async () => {
+  await addPart('23.38', gifts);
+  expect(screen.getByText(text.add)).toBeVisible();
+  await fireEvent.press(part(gifts, '€23.38')!);
+  await type(text.amount, '23.39');
+  await press(text.done);
+  expect(screen.queryByText(text.add)).toBeNull();
+
+  await fireEvent.press(part(gifts, '€23.39')!);
+  await press(text.remove);
+  expect(screen.getByText(text.start)).toBeVisible();
+  await type(form.amount, '0.01');
+  expect(screen.queryByText(text.title)).toBeNull();
+});
+
+test('a part that no longer fits can only be removed, and the form says so', async () => {
+  await addPart('10', gifts);
+  await addPart('5', fun, text.add);
+  await type(form.amount, '4');
+  expect(screen.queryByText(text.add)).toBeNull();
+  await fireEvent.press(part(fun, '€5.00')!);
+  await type(text.amount, '1');
+  await press(text.done);
+  expect(screen.getByText(text.noRoom)).toBeVisible();
+
+  await press(text.remove);
+  await fireEvent.press(part(gifts, '€10.00')!);
+  await type(text.amount, '3.99');
+  await press(text.done);
+  expect(screen.getByText(text.rest('€0.01'))).toBeVisible();
+});
+
 test('it can be split before the amount is known', async () => {
   await type(form.amount, '');
   await addPart('10', gifts);

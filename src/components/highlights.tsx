@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/card';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 import { strings } from '@/i18n';
 import { formatMonthName, formatPeriod, formatShortDate } from '@/lib/dates';
 import { DEFAULT_CURRENCY, formatAmount } from '@/lib/money';
@@ -23,6 +24,7 @@ const format = (amount: number) => formatAmount(amount, DEFAULT_CURRENCY);
 /** The few most interesting things about a month or a year. */
 export function Highlights({ period, report, previous, isOngoing }: HighlightsProps) {
   const theme = useTheme();
+  const today = useToday();
   const { spent, spendingTotals, biggest, months, count } = report;
   const isYear = period.length === 4;
   const [top] = spendingTotals;
@@ -57,7 +59,7 @@ export function Highlights({ period, report, previous, isOngoing }: HighlightsPr
     biggest && {
       label: text.biggest,
       value: biggest.expense.description || biggest.expense.categoryName,
-      details: `${format(biggest.spent)} · ${formatShortDate(biggest.expense.date)}`,
+      details: `${format(biggest.spent)} · ${formatShortDate(biggest.expense.date, today)}`,
     },
     { label: text.count, value: String(count), details: undefined },
   ].filter((item) => item !== false && item !== null && item !== undefined);

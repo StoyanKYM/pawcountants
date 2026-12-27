@@ -2,7 +2,7 @@ import type { Category } from '@/db/categories';
 import type { Expense } from '@/db/expenses';
 import type { Recurring } from '@/db/recurring';
 import { strings } from '@/i18n';
-import { formatMonthName, formatPeriod, formatShortDate, fromDateText } from '@/lib/dates';
+import { formatMonthName, formatPeriod, formatShortDate } from '@/lib/dates';
 import { toAmountText } from '@/lib/money';
 import { getReport } from '@/lib/report';
 import { getShares } from '@/lib/split';
@@ -16,7 +16,7 @@ export type DocumentLine = {
   isTotal?: boolean;
 };
 
-export type DocumentSection = { title: string; lines: DocumentLine[] };
+type DocumentSection = { title: string; lines: DocumentLine[] };
 
 /** What a report says on paper. The PDF and the Word file are both made from this. */
 export type ReportDocument = { title: string; subtitle: string; sections: DocumentSection[] };
@@ -39,7 +39,7 @@ const toTotal = (label: string, amount: number): DocumentLine => ({
 });
 
 /** Without the year, because the title of the document has it. */
-const formatDay = (date: string) => formatShortDate(date, fromDateText(date));
+const formatDay = (date: string) => formatShortDate(date, date);
 
 /**
  * The lines of one category, oldest first. Expenses with the same description share a line,
@@ -115,7 +115,7 @@ export function getDocument({
       .map(({ name, amount, nextDate }) => ({
         label: name,
         value: amount === null ? '?' : toAmountText(amount),
-        note: formatShortDate(nextDate, new Date(0)), // Always with the year.
+        note: formatShortDate(nextDate, ''), // Always with the year.
       })),
   };
 

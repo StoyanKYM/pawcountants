@@ -273,6 +273,21 @@ describe('a split expense', () => {
     expect(await countParts()).toBe(0);
   });
 
+  test('is refused when nothing would be left for its own category', async () => {
+    const tooMuch = split([
+      { amount: 2000, categoryId: categories[1].id },
+      { amount: 340, categoryId: categories[2].id },
+    ]);
+    await expect(addExpense(db, tooMuch)).rejects.toThrow('less than the whole amount');
+    expect(await getExpenses(db, '2026-12')).toEqual([]);
+
+    const parts = [{ amount: 2339, categoryId: categories[1].id }];
+    await addExpense(db, split(parts));
+    const { id } = await load();
+    await expect(updateExpense(db, id, tooMuch)).rejects.toThrow('less than the whole amount');
+    expect((await load()).parts).toMatchObject(parts);
+  });
+
   test('counts once in each category, and its parts move when a category is deleted', async () => {
     const [bills, fun, other, transport] = categories;
     await addExpense(

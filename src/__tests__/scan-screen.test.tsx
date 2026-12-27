@@ -11,9 +11,10 @@ import { openTab, press, row, setClock, type, watchAppState } from './helpers';
 type Permission = { granted: boolean; canAskAgain: boolean };
 
 /** The stand-in from __mocks__/expo-camera.js. */
-const { getCamera, setCameraPermission } = expoCamera as unknown as {
+const { getCamera, setCameraPermission, failNextPermission } = expoCamera as unknown as {
   getCamera: () => Required<expoCamera.CameraViewProps> | null;
   setCameraPermission: (now: Permission, answer?: Permission) => void;
+  failNextPermission: () => void;
 };
 
 const text = strings.scan;
@@ -264,6 +265,47 @@ test('when the database cannot be read, nothing is added and it can be tried aga
   await press(text.again);
   await show(pharmacy);
   expect(await screen.findByText(form.addTitle)).toBeVisible();
+});
+
+test('when the database answers after the user left, no form opens over another tab', async () => {
+  await start();
+  await screen.findByTestId('camera');
+  let answer: (last: null) => void;
+  const search = jest.spyOn(expensesDb, 'getLastFromRegister').mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+  );
+  await act(async () => {
+    getCamera()!.onBarcodeScanned(result(pharmacy));
+  });
+  await waitFor(() => expect(search).toHaveBeenCalled());
+
+  await openTab(strings.home.title);
+  await act(async () => answer(null));
+  // The Scan tab itself is hidden now, but its form would cover the whole phone.
+  expect(screen.queryByText(form.addTitle, { includeHiddenElements: true })).toBeNull();
+
+  await openTab(text.title);
+  await screen.findByTestId('camera');
+  await show(pharmacy);
+  expect(await screen.findByText(form.addTitle)).toBeVisible();
+});
+
+test('says when the phone cannot ask for the camera', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  setCameraPermission({ granted: false, canAskAgain: true });
+  await start();
+  await screen.findByText(text.permission);
+  failNextPermission();
+  await press(text.allow);
+  expect(alert).toHaveBeenCalledWith(text.cameraFailed);
+
+  // A failed check on the return to the app changes nothing.
+  failNextPermission();
+  await openAgainOn(new Date(2026, 11, 27, 21));
+  expect(screen.getByText(text.permission)).toBeVisible();
 });
 
 test('when saving fails, the form stays and the receipt can still be saved', async () => {

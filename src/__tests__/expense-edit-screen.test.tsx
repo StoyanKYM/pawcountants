@@ -5,7 +5,7 @@ import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
 import { formatDate, formatMonth, toDateText, toMonthText } from '@/lib/dates';
 
-import { press, row, type } from './helpers';
+import { goBackOnPhone, press, row, type } from './helpers';
 
 const text = strings.expenses;
 const [bills, fun] = strings.categories.defaults;
@@ -78,6 +78,17 @@ test('delete asks first, and only then deletes', async () => {
   await press(strings.delete);
   expect(await screen.findByText(emptyMonth)).toBeVisible();
   expect(screen.queryByText(text.editTitle)).toBeNull();
+});
+
+test('the back button of the phone closes one window at a time', async () => {
+  await press(text.deleteThis);
+  await goBackOnPhone();
+  expect(screen.queryByText(text.deleteTitle('Barber'))).toBeNull();
+  expect(screen.getByText(text.editTitle)).toBeVisible();
+
+  await goBackOnPhone();
+  expect(screen.queryByText(text.editTitle)).toBeNull();
+  expect(await row('Barber', '€55.50')).toBeVisible();
 });
 
 test('when deleting fails, the expense stays and can be deleted again', async () => {

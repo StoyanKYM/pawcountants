@@ -48,7 +48,8 @@ export function RecurringForm({
     recurring?.amount ? toAmountText(recurring.amount) : ''
   );
   const [everyMonths, setEveryMonths] = useState(recurring?.everyMonths ?? 1);
-  const [nextDate, setNextDate] = useState(recurring?.nextDate ?? today);
+  /** Null until the user picks one. The saved date can move on while the form is open. */
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState(recurring?.categoryId ?? null);
   /** Errors stay hidden until the first try to save. */
   const [showErrors, setShowErrors] = useState(false);
@@ -57,6 +58,7 @@ export function RecurringForm({
   const amount = isFixed ? parseAmount(amountText) : null;
   const isAmountMissing = isFixed && amount === null;
   const isNameMissing = name.trim() === '';
+  const nextDate = pickedDate ?? recurring?.nextDate ?? today;
 
   // 28 February can stand for the 31st. That stays so until the user picks another date.
   const day =
@@ -143,7 +145,7 @@ export function RecurringForm({
         />
       </Field>
       <Field label={text.nextDate}>
-        <DateField label={text.nextDate} value={nextDate} onChange={setNextDate} />
+        <DateField label={text.nextDate} value={nextDate} onChange={setPickedDate} />
         <Text
           testID="plan"
           accessibilityLiveRegion="polite"

@@ -28,14 +28,19 @@ export function RecurringCard({ categories, onAddCategory, onChange }: Recurring
   /** The one being changed, 'new' while adding one, or null when the form is closed. */
   const [editing, setEditing] = useState<Recurring | 'new' | null>(null);
 
-  const changing = editing === 'new' ? null : editing;
+  // A new day can move the next payment while the form is open, so take it from the list.
+  // Right after a delete it is no longer there, and the form is about to close.
+  const changing =
+    editing === null || editing === 'new'
+      ? null
+      : (recurring.find(({ id }) => id === editing.id) ?? editing);
 
   /** "Every month · next 5 Jan 2027", or "waiting" while Home asks for the amount. */
   function getDetails({ everyMonths, nextDate }: Recurring) {
     const next =
       nextDate <= today
         ? strings.recurring.waiting
-        : strings.recurring.next(formatShortDate(nextDate));
+        : strings.recurring.next(formatShortDate(nextDate, today));
     return `${strings.recurring.every(everyMonths)} · ${next}`;
   }
 

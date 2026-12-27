@@ -21,7 +21,8 @@ const text = strings.reports;
 export default function ReportsScreen() {
   const theme = useTheme();
   const { loaded, showKind, showMonth, move } = useReport();
-  const [isSharing, setIsSharing] = useState(false);
+  /** The period whose report is being shared. A new day can change the one on the screen. */
+  const [sharing, setSharing] = useState<string | null>(null);
 
   // Only for a moment, while the first report is loading.
   if (!loaded) {
@@ -109,10 +110,10 @@ export default function ReportsScreen() {
       </ScrollView>
       {count > 0 && (
         <View style={styles.share}>
-          <Button label={strings.share.button} onPress={() => setIsSharing(true)} />
+          <Button label={strings.share.button} onPress={() => setSharing(period)} />
         </View>
       )}
-      {isSharing && <ShareDialog period={period} onClose={() => setIsSharing(false)} />}
+      {sharing && <ShareDialog period={sharing} onClose={() => setSharing(null)} />}
     </Page>
   );
 }

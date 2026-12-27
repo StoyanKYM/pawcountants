@@ -42,6 +42,12 @@ export function SplitField({
   const others = parts.filter((part) => part !== changing);
   const rest = amount === null ? null : getRest(amount, parts);
   const isTooMuch = rest !== null && rest <= 0;
+  /** Another part takes at least one cent, and one more has to stay. */
+  const hasRoom = rest === null || rest > 1;
+
+  if (parts.length === 0 && !hasRoom) {
+    return null;
+  }
 
   return (
     <Field
@@ -74,11 +80,13 @@ export function SplitField({
           )}
         </View>
       )}
-      <Button
-        label={parts.length > 0 ? text.add : text.start}
-        variant="secondary"
-        onPress={() => setEditing(parts.length)}
-      />
+      {hasRoom && (
+        <Button
+          label={parts.length > 0 ? text.add : text.start}
+          variant="secondary"
+          onPress={() => setEditing(parts.length)}
+        />
+      )}
 
       {editing !== null && (
         <PartForm

@@ -25,18 +25,26 @@ export function pickNext(date: Date) {
     );
 }
 
-/** Two taps so quick that the screen has no time to change in between. */
-export async function doubleTap(label: string) {
+/** Taps without waiting for what the tap starts. `press` would wait until all of it is done. */
+export async function tapOnly(label: string, times = 1) {
   let button = screen.getByText(label).parent;
   while (button && !button.props.onClick) {
     button = button.parent;
   }
   const { onClick } = button!.props;
   await act(async () => {
-    onClick();
-    onClick();
+    for (let i = 0; i < times; i++) {
+      onClick();
+    }
   });
 }
+
+/** Two taps so quick that the screen has no time to change in between. */
+export const doubleTap = (label: string) => tapOnly(label, 2);
+
+/** The back button of an Android phone, for the window that is on top. */
+export const goBackOnPhone = () =>
+  fireEvent(screen.getAllByRole('header').at(-1)!, 'requestClose');
 
 /** Stops the clock at this moment. The database of the tests still needs setImmediate. */
 export const setClock = (now: Date) =>

@@ -57,8 +57,8 @@ test('uses the day on the phone, also around midnight', () => {
   expect(toDateText(new Date(2026, 11, 26, 0, 1))).toBe('2026-12-26');
   expect(toDateText(new Date(2026, 11, 26, 23, 59))).toBe('2026-12-26');
   expect(formatDate('2026-12-26')).toBe('Sat, 26 Dec 2026');
-  expect(formatShortDate('2026-12-26', new Date(2026, 0, 1))).toBe('26 Dec');
-  expect(formatShortDate('2026-12-26', new Date(2027, 0, 1))).toBe('26 Dec 2026');
+  expect(formatShortDate('2026-12-26', '2026-01-01')).toBe('26 Dec');
+  expect(formatShortDate('2026-12-26', '2027-01-01')).toBe('26 Dec 2026');
 });
 
 test('moves between months, also over the new year', () => {

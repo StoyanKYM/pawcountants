@@ -123,6 +123,14 @@ test('the new year also opens on January after an expense was added from another
   expect(await screen.findByText('January 2027')).toBeVisible();
 });
 
+test('in the new year the dates on the screen get and lose their year', async () => {
+  await add('5', fun, new Date(2027, 0, 5));
+  expect(await screen.findByText('5 Jan 2027')).toBeVisible();
+
+  await openAgainOn(new Date(2027, 0, 1, 9));
+  expect(await screen.findByText('5 Jan')).toBeVisible();
+});
+
 test('a form that stays open overnight no longer calls its date Today', async () => {
   await press(form.add);
   expect(screen.getByText(form.today)).toBeVisible();

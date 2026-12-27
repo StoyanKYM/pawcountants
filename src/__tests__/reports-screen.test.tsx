@@ -63,6 +63,7 @@ describe('with expenses in three months', () => {
     expect(highlight(text.top).getByText(fun)).toBeVisible();
     expect(screen.getByText(text.share(75))).toBeVisible();
     expect(highlight(text.biggest).getByText('Cinema')).toBeVisible();
+    expect(highlight(text.biggest).getByText('€30.00 · 1 Dec')).toBeVisible();
     expect(highlight(text.count).getByText('2')).toBeVisible();
     expect(screen.queryByText(text.bars)).toBeNull();
     expect(screen.queryByText(text.mostExpensiveMonth)).toBeNull();
@@ -79,6 +80,27 @@ describe('with expenses in three months', () => {
     // There is nothing before October to compare with.
     expect(screen.queryByText(/^Compared/)).toBeNull();
     expect(screen.getByTestId('saved')).toHaveTextContent('Savings €100.00');
+  });
+
+  test('a month that has not started yet is not over either', async () => {
+    await openTab(strings.home.title);
+    await add('15', 'Tickets', fun, new Date(2027, 0, 5));
+    await openTab(text.title);
+    await arrow(strings.home.nextMonth);
+
+    expect(await screen.findByText('Your Month in Review January')).toBeVisible();
+    expect(screen.getByText(text.less('€25.00'))).toBeVisible();
+    expect(screen.getByText(text.soFar)).toBeVisible();
+  });
+
+  test('says when both months are the same', async () => {
+    await openTab(strings.home.title);
+    await add('20', 'Theater', fun, new Date(2026, 11, 3));
+    await openTab(text.title);
+
+    expect(
+      await within(screen.getByText(text.compared('November 2026')).parent!).findByText(text.same)
+    ).toBeVisible();
   });
 
   test('the year has a bar for each month, and averages over the months in use', async () => {

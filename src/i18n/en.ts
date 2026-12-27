@@ -151,6 +151,7 @@ export const en = {
     editHint: 'Opens the part, to change or remove it',
     amount: 'Amount of this part (€)',
     amountError: (limit: string) => `Enter an amount below ${limit}.`,
+    noRoom: 'Nothing is left for this part. Remove it, or change the other amounts.',
     done: 'Done',
     remove: 'Remove this part',
     removeHint: 'Its amount goes back to the main category.',

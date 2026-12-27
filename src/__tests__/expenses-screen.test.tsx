@@ -35,7 +35,8 @@ test('adds an expense for today', async () => {
   await press(strings.save);
 
   expect(await row('Barber', '€12.50')).toBeVisible();
-  expect(screen.getByText(`${fun} · ${formatShortDate(toDateText(new Date()))}`)).toBeVisible();
+  const today = toDateText(new Date());
+  expect(screen.getByText(`${fun} · ${formatShortDate(today, today)}`)).toBeVisible();
   expect(screen.queryByText(text.addTitle)).toBeNull();
 });
 
@@ -65,6 +66,8 @@ test('the date can be changed with the arrows and the calendar', async () => {
   pickNext(new Date(2026, 0, 5));
   await fireEvent.press(screen.getByText(formatDate(addDays(today, -1))));
   expect(screen.getByText('Mon, 5 Jan 2026')).toBeVisible();
+  await fireEvent.press(screen.getByLabelText(text.nextDay));
+  expect(screen.getByText('Tue, 6 Jan 2026')).toBeVisible();
 });
 
 test('deleting a used category in Settings moves its expenses', async () => {

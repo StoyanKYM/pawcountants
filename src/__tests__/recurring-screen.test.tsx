@@ -105,6 +105,7 @@ test('Home asks for a changing amount, and the answer becomes an expense', async
   expect(screen.getByText(`Every month · ${text.waiting}`)).toBeVisible();
 
   await openTab(strings.home.title);
+  expect(await screen.findByText(`${bills} · 10 Dec`)).toBeVisible();
   await fireEvent.press(await row('Electricity', reminders.enter));
   expect(screen.getByLabelText(form.description).props.value).toBe('Electricity');
   expect(screen.getByLabelText(`${form.date}: ${formatDate('2026-12-10')}`)).toBeVisible();
@@ -162,6 +163,41 @@ test('a change keeps the 31st, although a shorter month is next', async () => {
   await openTab(strings.home.title);
   await openTab(strings.settings.title);
   expect(await screen.findByText('Every month · next 31 Mar')).toBeVisible();
+});
+
+test('a form that stays open until the payment is due does not add it twice', async () => {
+  await addRecurring('Rent', '400', new Date(2027, 0, 5));
+  await fireEvent.press(await row('Rent', '€400.00'));
+  expect(plan()).toHaveTextContent(text.fixedPlan(0, formatDate('2027-01-05')));
+
+  await openAgainOn(new Date(2027, 0, 5, 9));
+  await waitFor(() =>
+    expect(plan()).toHaveTextContent(text.fixedPlan(0, formatDate('2027-02-05')))
+  );
+  await press(strings.save);
+  await waitFor(() => expect(screen.queryByText(text.editTitle)).toBeNull());
+
+  await openTab(strings.home.title);
+  await screen.findByText('January 2027');
+  expect(await screen.findAllByLabelText(/^Rent, /)).toHaveLength(1);
+  expect(screen.getByTestId('spent')).toHaveTextContent('€400.00');
+});
+
+test('the form of a changing amount says when Home asks for it', async () => {
+  await press(text.add);
+  await choose(text.notFixed);
+  await pickDate(new Date(2027, 0, 5));
+
+  expect(plan()).toHaveTextContent(text.variesPlan(0, formatDate('2027-01-05')));
+});
+
+test('says when the list cannot be loaded', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  jest.spyOn(recurringDb, 'getRecurring').mockRejectedValueOnce(new Error('busy'));
+  await openTab(strings.home.title);
+  await openTab(strings.settings.title);
+
+  await waitFor(() => expect(alert).toHaveBeenCalledWith(strings.loadFailed));
 });
 
 test('a delete asks first and keeps the expenses', async () => {

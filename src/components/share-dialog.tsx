@@ -11,7 +11,7 @@ import { useFormAction } from '@/hooks/use-form-action';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 import { getDocument } from '@/lib/document';
-import { shareDocument, type FileFormat } from '@/lib/share';
+import { makeFile, openShareMenu, type FileFormat } from '@/lib/share';
 
 type ShareDialogProps = {
   /** "2026" for a year, "2026-12" for a month. */
@@ -27,14 +27,18 @@ export function ShareDialog({ period, onClose }: ShareDialogProps) {
   const db = useSQLiteContext();
   const { isBusy, run } = useFormAction(onClose);
 
-  async function share(format: FileFormat) {
+  async function share(format: FileFormat, isOpen: () => boolean) {
     const document = getDocument({
       period,
       expenses: await getExpenses(db, period),
       categories: await getCategories(db),
       recurring: await getRecurring(db),
     });
-    await shareDocument(document, `Smart-Reports-${period}`, format);
+    const file = await makeFile(document, `Smart-Reports-${period}`, format);
+    // The user can press Cancel while the file is being made.
+    if (isOpen()) {
+      await openShareMenu(file, format);
+    }
   }
 
   return (
@@ -49,13 +53,13 @@ export function ShareDialog({ period, onClose }: ShareDialogProps) {
           label={text.pdf}
           variant="secondary"
           disabled={isBusy}
-          onPress={() => run(() => share('pdf'), text.failed)}
+          onPress={() => run((isOpen) => share('pdf', isOpen), text.failed)}
         />
         <Button
           label={text.docx}
           variant="secondary"
           disabled={isBusy}
-          onPress={() => run(() => share('docx'), text.failed)}
+          onPress={() => run((isOpen) => share('docx', isOpen), text.failed)}
         />
       </View>
       <DialogButtons>

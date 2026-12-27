@@ -31,14 +31,14 @@ export function formatDate(text: string) {
   });
 }
 
-/** "26 Dec", or "26 Dec 2025" when it is not this year. For lists with little room. */
-export function formatShortDate(text: string, today = new Date()) {
-  const date = fromDateText(text);
+/** "26 Dec", or "26 Dec 2025" when `today` is in another year. For lists with little room. */
+export function formatShortDate(text: string, today: string) {
+  const isThisYear = text.slice(0, 4) === today.slice(0, 4);
 
-  return date.toLocaleDateString('en-GB', {
+  return fromDateText(text).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
-    year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
+    year: isThisYear ? undefined : 'numeric',
   });
 }
 
