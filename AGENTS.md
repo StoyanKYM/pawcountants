@@ -5,6 +5,7 @@
 - `npm run check` must pass before every commit.
 - User-facing texts live in `src/i18n`, colors and spacing in `src/constants/theme.ts`. Never hard-code them in a screen.
 - Store money as whole cents (12.50 EUR is `1250`) together with its currency.
+- Database changes that belong together go through `inTransaction` (`src/db/transaction.ts`), never through `withTransactionAsync` directly.
 - Never commit `receipts/`, `.env` files or API keys. The repository will be public.
 - Design documents go in `design/`. Follow `design/design.md`, and keep `src/constants/theme.ts` in step with it.
 - The fox stands for expenses, the kiwi for scanning, the hedgehog for reports.

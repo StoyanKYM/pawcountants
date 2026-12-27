@@ -1,0 +1,76 @@
+import type { ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/button';
+import { Spacing, Typography } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { strings } from '@/i18n';
+
+type FormScreenProps = {
+  title: string;
+  /** True while saving or deleting. */
+  isBusy: boolean;
+  onSave: () => void;
+  onClose: () => void;
+  children: ReactNode;
+};
+
+/** A form that covers the whole screen, with Cancel and Save at the top. */
+export function FormScreen({ title, isBusy, onSave, onClose, children }: FormScreenProps) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <Modal animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+      <View
+        style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
+        {/* Save is at the top, where the keyboard cannot cover it. */}
+        <View style={[styles.header, { borderBottomColor: theme.border }]}>
+          <Pressable accessibilityRole="button" onPress={onClose} style={styles.cancel}>
+            <Text style={[Typography.label, { color: theme.textSecondary }]}>{strings.cancel}</Text>
+          </Pressable>
+          <Button label={strings.save} disabled={isBusy} onPress={onSave} />
+        </View>
+
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: insets.bottom + Spacing.large },
+          ]}>
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={1.3}
+            style={[Typography.display, { color: theme.accent }]}>
+            {title}
+          </Text>
+          {children}
+        </ScrollView>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingRight: Spacing.medium,
+    paddingVertical: Spacing.small,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  cancel: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.medium,
+  },
+  content: {
+    padding: Spacing.medium,
+    gap: Spacing.large,
+  },
+});

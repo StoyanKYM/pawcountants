@@ -10,23 +10,31 @@ type CategoryRowProps = {
   category: Category;
   isFirst: boolean;
   isLast: boolean;
-  onRename: () => void;
+  onEdit: () => void;
   onMove: (step: -1 | 1) => void;
 };
 
-/** One category: tap the name to rename it, tap an arrow to move it. */
-export function CategoryRow({ category, isFirst, isLast, onRename, onMove }: CategoryRowProps) {
+/** One category: tap the name to change it, tap an arrow to move it. */
+export function CategoryRow({ category, isFirst, isLast, onEdit, onMove }: CategoryRowProps) {
   const theme = useTheme();
 
   return (
     <View style={[styles.row, { borderBottomColor: theme.border }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={strings.categories.rename(category.name)}
-        onPress={onRename}
+        accessibilityLabel={strings.categories.edit(category.name)}
+        accessibilityHint={category.isSaving ? strings.categories.savings : undefined}
+        onPress={onEdit}
         style={({ pressed }) => [styles.name, pressed && styles.pressed]}>
         <View style={[styles.dot, { backgroundColor: CategoryColors[category.color] }]} />
-        <Text style={[Typography.label, styles.nameText, { color: theme.text }]}>{category.name}</Text>
+        <View style={styles.text}>
+          <Text style={[Typography.label, { color: theme.text }]}>{category.name}</Text>
+          {category.isSaving && (
+            <Text style={[Typography.small, { color: theme.textSecondary }]}>
+              {strings.categories.savings}
+            </Text>
+          )}
+        </View>
       </Pressable>
       <IconButton
         icon={{ ios: 'chevron.up', android: 'keyboard_arrow_up', web: 'keyboard_arrow_up' }}
@@ -58,7 +66,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.small,
     gap: Spacing.medium,
   },
-  nameText: {
+  text: {
     flex: 1,
   },
   dot: {

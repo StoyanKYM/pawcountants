@@ -1,0 +1,74 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { CategoryColors, Radius, Spacing, Typography } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { DEFAULT_CURRENCY, formatAmount } from '@/lib/money';
+import type { CategoryTotal } from '@/lib/summary';
+
+type CategoryTotalsProps = {
+  title: string;
+  totals: CategoryTotal[];
+  /** The amount of a full bar. Lists on the same screen share it, so their bars compare. */
+  fullBar: number;
+};
+
+/** How much went to each category, with a bar for comparing them at a glance. */
+export function CategoryTotals({ title, totals, fullBar }: CategoryTotalsProps) {
+  const theme = useTheme();
+
+  return (
+    <View>
+      <Text accessibilityRole="header" style={[Typography.heading, { color: theme.text }]}>
+        {title}
+      </Text>
+      {totals.map(({ id, name, color, total }) => {
+        const amount = formatAmount(total, DEFAULT_CURRENCY);
+
+        return (
+          <View key={id} accessible accessibilityLabel={`${name}: ${amount}`} style={styles.row}>
+            <View style={styles.text}>
+              <Text style={[Typography.label, styles.name, { color: theme.text }]}>{name}</Text>
+              <Text style={[Typography.label, styles.amount, { color: theme.text }]}>{amount}</Text>
+            </View>
+            <View style={[styles.track, { backgroundColor: theme.border }]}>
+              <View
+                style={[
+                  styles.bar,
+                  { backgroundColor: CategoryColors[color], width: `${(total / fullBar) * 100}%` },
+                ]}
+              />
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    marginTop: Spacing.medium - 4,
+    gap: 4,
+  },
+  text: {
+    flexDirection: 'row',
+    gap: Spacing.medium,
+  },
+  name: {
+    flex: 1,
+  },
+  amount: {
+    fontVariant: ['tabular-nums'],
+  },
+  track: {
+    height: 8,
+    borderRadius: Radius.pill,
+    overflow: 'hidden',
+  },
+  bar: {
+    height: 8,
+    // Even a very small amount stays visible.
+    minWidth: 4,
+    borderRadius: Radius.pill,
+  },
+});

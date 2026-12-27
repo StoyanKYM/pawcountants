@@ -41,3 +41,30 @@ export function formatShortDate(text: string, today = new Date()) {
     year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
   });
 }
+
+/** A month is text too: "2026-12-26" gives "2026-12". */
+export function toMonthText(date: string) {
+  return date.slice(0, 7);
+}
+
+export function addMonths(month: string, months: number) {
+  const date = fromDateText(`${month}-01`);
+  date.setMonth(date.getMonth() + months);
+  return toMonthText(toDateText(date));
+}
+
+/** That day of the month, or the last day when the month is too short. */
+export function dateInMonth(month: string, day: number) {
+  const [year, number] = month.split('-').map(Number);
+  // Day 0 of the next month is the last day of this one.
+  const lastDay = new Date(year, number, 0).getDate();
+  return `${month}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
+}
+
+/** "2026-12" gives "December 2026". */
+export function formatMonth(month: string) {
+  return fromDateText(`${month}-01`).toLocaleDateString('en-GB', {
+    month: 'long',
+    year: 'numeric',
+  });
+}

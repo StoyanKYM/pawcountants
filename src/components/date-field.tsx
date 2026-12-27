@@ -8,15 +8,17 @@ import { strings } from '@/i18n';
 import { addDays, formatDate, fromDateText, toDateText } from '@/lib/dates';
 
 type DateFieldProps = {
+  /** Read out by screen readers. */
+  label: string;
   /** For example "2026-12-26". */
   value: string;
   onChange: (value: string) => void;
 };
 
 /** The arrows go one day back or forward. On Android, tapping the date opens the calendar. */
-export function DateField({ value, onChange }: DateFieldProps) {
+export function DateField({ label, value, onChange }: DateFieldProps) {
   const theme = useTheme();
-  const label = value === toDateText(new Date()) ? strings.expenses.today : formatDate(value);
+  const shownDate = value === toDateText(new Date()) ? strings.expenses.today : formatDate(value);
 
   function openCalendar() {
     DateTimePickerAndroid.open({
@@ -36,11 +38,11 @@ export function DateField({ value, onChange }: DateFieldProps) {
       />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${strings.expenses.date}: ${label}`}
+        accessibilityLabel={`${label}: ${shownDate}`}
         disabled={Platform.OS !== 'android'}
         onPress={openCalendar}
         style={styles.date}>
-        <Text style={[Typography.label, { color: theme.text }]}>{label}</Text>
+        <Text style={[Typography.label, { color: theme.text }]}>{shownDate}</Text>
       </Pressable>
       <IconButton
         icon={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}

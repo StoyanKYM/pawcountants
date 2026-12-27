@@ -51,16 +51,39 @@ const migrations: ((db: SQLiteDatabase) => Promise<void>)[] = [
       );
     `);
   },
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE categories ADD COLUMN is_saving INTEGER NOT NULL DEFAULT 0; -- 0 or 1
+      UPDATE categories SET is_saving = 1 WHERE name = 'Investments';
+    `);
+  },
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE recurring (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        amount INTEGER, -- whole cents, NULL when it is different every time
+        currency TEXT NOT NULL,
+        category_id INTEGER NOT NULL REFERENCES categories (id),
+        every_months INTEGER NOT NULL, -- 1 or 12
+        day INTEGER NOT NULL, -- 1 to 31
+        next_date TEXT NOT NULL -- YYYY-MM-DD, the first payment not in expenses yet
+      );
+    `);
+  },
 ];
 
-/** Runs the steps this phone has not run yet. SQLite remembers the count in user_version. */
-export async function prepareDatabase(db: SQLiteDatabase) {
+/**
+ * Runs the steps this phone has not run yet. SQLite remembers the count in user_version.
+ * Only the tests set `target`, to build the database of an older version of the app.
+ */
+export async function prepareDatabase(db: SQLiteDatabase, target = migrations.length) {
   // Makes SQLite refuse an expense whose category does not exist. It is off by default.
   await db.execAsync('PRAGMA foreign_keys = ON');
 
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
 
-  for (let version = row?.user_version ?? 0; version < migrations.length; version++) {
+  for (let version = row?.user_version ?? 0; version < target; version++) {
     // In a transaction a step either finishes completely or changes nothing.
     await db.withTransactionAsync(async () => {
       await migrations[version](db);

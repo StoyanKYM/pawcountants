@@ -4,10 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { appearances, useAppearance } from '@/components/appearance-provider';
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { CategoryDialog } from '@/components/category-dialog';
 import { CategoryRow } from '@/components/category-row';
-import { Option } from '@/components/option';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { OptionGroup } from '@/components/option-group';
+import { RecurringCard } from '@/components/recurring-card';
+import { Spacing, Typography } from '@/constants/theme';
 import type { Category } from '@/db/categories';
 import { useCategories } from '@/hooks/use-categories';
 import { useTheme } from '@/hooks/use-theme';
@@ -17,11 +19,11 @@ export default function SettingsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const appearance = useAppearance();
-  const { categories, add, rename, remove, move } = useCategories();
-  /** The category being renamed, 'new' while adding one, or null when the dialog is closed. */
+  const { categories, reload, add, update, remove, move } = useCategories();
+  /** The category being changed, 'new' while adding one, or null when the dialog is closed. */
   const [editing, setEditing] = useState<Category | 'new' | null>(null);
 
-  const renaming = editing === 'new' ? null : editing;
+  const changing = editing === 'new' ? null : editing;
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
@@ -33,40 +35,24 @@ export default function SettingsScreen() {
           {strings.settings.title}
         </Text>
 
-        <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-          <Text accessibilityRole="header" style={[Typography.heading, { color: theme.text }]}>
-            {strings.appearance.title}
-          </Text>
-          <Text style={[Typography.small, styles.hint, { color: theme.textSecondary }]}>
-            {strings.appearance.hint}
-          </Text>
-          <View accessibilityRole="radiogroup" style={styles.options}>
-            {appearances.map((name) => (
-              <Option
-                key={name}
-                label={strings.appearance[name]}
-                isSelected={appearance.choice === name}
-                onPress={() => appearance.setChoice(name)}
-              />
-            ))}
-          </View>
-        </View>
+        <Card title={strings.appearance.title} hint={strings.appearance.hint}>
+          <OptionGroup
+            options={appearances.map((name) => ({ label: strings.appearance[name], value: name }))}
+            selected={appearance.choice}
+            onSelect={appearance.setChoice}
+          />
+        </Card>
 
-        <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-          <Text accessibilityRole="header" style={[Typography.heading, { color: theme.text }]}>
-            {strings.categories.title}
-          </Text>
-          <Text style={[Typography.small, styles.hint, { color: theme.textSecondary }]}>
-            {strings.categories.hint}
-          </Text>
+        <RecurringCard categories={categories} onAddCategory={add} onChange={reload} />
 
+        <Card title={strings.categories.title} hint={strings.categories.hint}>
           {categories.map((category, index) => (
             <CategoryRow
               key={category.id}
               category={category}
               isFirst={index === 0}
               isLast={index === categories.length - 1}
-              onRename={() => setEditing(category)}
+              onEdit={() => setEditing(category)}
               onMove={(step) => move(index, step)}
             />
           ))}
@@ -78,7 +64,7 @@ export default function SettingsScreen() {
               onPress={() => setEditing('new')}
             />
           </View>
-        </View>
+        </Card>
 
         <Image
           source={require('@/assets/images/logo.webp')}
@@ -90,11 +76,11 @@ export default function SettingsScreen() {
 
       {editing && (
         <CategoryDialog
-          title={renaming ? strings.categories.renameTitle : strings.categories.addTitle}
-          category={renaming ?? undefined}
-          otherCategories={categories.filter((category) => category.id !== renaming?.id)}
-          onSave={(name) => (renaming ? rename(renaming.id, name) : add(name))}
-          onDelete={(moveToId) => renaming && remove(renaming.id, moveToId)}
+          title={changing ? strings.categories.editTitle : strings.categories.addTitle}
+          category={changing ?? undefined}
+          otherCategories={categories.filter((category) => category.id !== changing?.id)}
+          onSave={(category) => (changing ? update(changing.id, category) : add(category))}
+          onDelete={(moveToId) => changing && remove(changing.id, moveToId)}
           onClose={() => setEditing(null)}
         />
       )}
@@ -111,24 +97,8 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.large,
     gap: Spacing.large,
   },
-  card: {
-    padding: Spacing.large,
-    paddingRight: Spacing.medium,
-    borderWidth: 1,
-    borderRadius: Radius.card,
-  },
-  hint: {
-    marginTop: 4,
-    marginBottom: Spacing.small,
-  },
-  options: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: Spacing.small,
-    gap: Spacing.small,
-  },
   add: {
-    marginTop: Spacing.large,
+    marginTop: Spacing.medium,
   },
   logo: {
     alignSelf: 'center',

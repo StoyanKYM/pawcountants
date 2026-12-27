@@ -10,19 +10,19 @@ const [first, second, third] = text.defaults;
 /** The category names on the screen, top to bottom. */
 const shownNames = () =>
   screen
-    .getAllByLabelText(/^Rename /)
-    .map((row) => row.props.accessibilityLabel.replace('Rename ', ''));
+    .getAllByLabelText(/^Edit /)
+    .map((row) => row.props.accessibilityLabel.replace('Edit ', ''));
 
 async function enterName(name: string) {
   await fireEvent.changeText(screen.getByLabelText(text.nameLabel), name);
-  await fireEvent.press(screen.getByText(text.save));
+  await fireEvent.press(screen.getByText(strings.save));
 }
 
 afterEach(() => jest.restoreAllMocks());
 
 beforeEach(async () => {
   await renderRouter('./src/app', { initialUrl: '/settings' });
-  await screen.findByLabelText(text.rename(first));
+  await screen.findByLabelText(text.edit(first));
 });
 
 test('adds a category at the end', async () => {
@@ -34,7 +34,7 @@ test('adds a category at the end', async () => {
 });
 
 test('renames a category', async () => {
-  await fireEvent.press(screen.getByLabelText(text.rename(first)));
+  await fireEvent.press(screen.getByLabelText(text.edit(first)));
   expect(screen.getByLabelText(text.nameLabel).props.value).toBe(first);
   await enterName('Сметки');
 
@@ -49,7 +49,7 @@ test('does not save an empty or repeated name', async () => {
   await enterName(second.toUpperCase());
   expect(screen.getByText(text.nameTaken)).toBeVisible();
 
-  await fireEvent.press(screen.getByText(text.cancel));
+  await fireEvent.press(screen.getByText(strings.cancel));
   expect(shownNames()).toEqual(text.defaults);
 });
 
@@ -64,22 +64,22 @@ test('moves a category with quick taps and keeps the order', async () => {
 });
 
 test('deletes a category only after a confirmation', async () => {
-  await fireEvent.press(screen.getByLabelText(text.rename(second)));
-  await fireEvent.press(screen.getByText(text.delete));
+  await fireEvent.press(screen.getByLabelText(text.edit(second)));
+  await fireEvent.press(screen.getByText(strings.delete));
   expect(screen.getByText(text.deleteTitle(second))).toBeVisible();
 
-  await fireEvent.press(screen.getByText(text.cancel));
+  await fireEvent.press(screen.getByText(strings.cancel));
   expect(shownNames()).toEqual(text.defaults);
 
-  await fireEvent.press(screen.getByText(text.delete));
-  await fireEvent.press(screen.getByText(text.delete));
+  await fireEvent.press(screen.getByText(strings.delete));
+  await fireEvent.press(screen.getByText(strings.delete));
   await waitFor(() => expect(shownNames()).toEqual([first, ...text.defaults.slice(2)]));
 });
 
 test('offers no delete while adding a category', async () => {
   await fireEvent.press(screen.getByText(text.add));
 
-  expect(screen.queryByText(text.delete)).toBeNull();
+  expect(screen.queryByText(strings.delete)).toBeNull();
 });
 
 test('after an error, the next changes are still saved', async () => {
@@ -110,7 +110,25 @@ async function doubleTap(label: string) {
 test('a double tap on Save adds the category once', async () => {
   await fireEvent.press(screen.getByText(text.add));
   await fireEvent.changeText(screen.getByLabelText(text.nameLabel), 'Travel');
-  await doubleTap(text.save);
+  await doubleTap(strings.save);
 
   await waitFor(() => expect(shownNames()).toEqual([...text.defaults, 'Travel']));
+});
+
+test('any category can be for savings, and the list shows which ones are', async () => {
+  expect(screen.getAllByText(text.savings)).toHaveLength(1); // Investments
+
+  await fireEvent.press(screen.getByLabelText(text.edit(first)));
+  expect(screen.getByRole('switch')).not.toBeChecked();
+  await fireEvent.press(screen.getByRole('switch'));
+  expect(screen.getByRole('switch')).toBeChecked();
+  await fireEvent.press(screen.getByText(strings.save));
+  await waitFor(() => expect(screen.getAllByText(text.savings)).toHaveLength(2));
+
+  await fireEvent.press(screen.getByLabelText(text.edit(first)));
+  expect(screen.getByRole('switch')).toBeChecked();
+  await fireEvent.press(screen.getByRole('switch'));
+  await fireEvent.press(screen.getByText(strings.save));
+  await waitFor(() => expect(screen.getAllByText(text.savings)).toHaveLength(1));
+  expect(shownNames()).toEqual(text.defaults);
 });

@@ -3,15 +3,31 @@
  * To add a language, copy this file (for example bg.ts) and translate the values.
  */
 export const en = {
+  save: 'Save',
+  cancel: 'Cancel',
+  delete: 'Delete',
   loadFailed: 'Your data could not be loaded. Please restart the app.',
   saveFailed: 'The change could not be saved. Please try again.',
   home: {
     title: 'Home',
-    heading: 'Your expenses',
-    subtitle: 'Add them here. The fox does the math.',
-    recent: 'Recent expenses',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    spent: 'Spent',
+    saved: (amount: string) => `Savings ${amount}`,
+    byCategory: 'By category',
+    savings: 'Savings',
+    all: 'Expenses',
     hint: 'Tap an expense to change or delete it.',
-    empty: 'No expenses yet. Add your first one below.',
+    empty: (month: string) => `No expenses in ${month}.`,
+  },
+  reminders: {
+    title: 'Waiting for an amount',
+    hint: 'These are different every time. Tap one to enter the amount.',
+    enter: 'Enter',
+    enterHint: 'Opens the form, to enter the amount or skip it',
+    skip: 'Skip this time',
+    skipHint: (date: string) => `Adds nothing. Home asks again on ${date}.`,
+    skipFailed: 'The reminder could not be skipped. Please try again.',
   },
   scan: {
     title: 'Scan',
@@ -49,9 +65,6 @@ export const en = {
     nextDay: 'Next day',
     category: 'Category',
     categoryError: 'Choose a category.',
-    save: 'Save',
-    cancel: 'Cancel',
-    delete: 'Delete',
     deleteThis: 'Delete expense',
     deleteTitle: (name: string) => `Delete ${name}?`,
     deleteWarning: (amount: string, date: string) =>
@@ -59,24 +72,67 @@ export const en = {
     saveFailed: 'The expense could not be saved. Please try again.',
     deleteFailed: 'The expense could not be deleted. Please try again.',
   },
+  recurring: {
+    title: 'Recurring expenses',
+    hint: 'Rent, bills and subscriptions. Tap one to change or stop it.',
+    add: 'Add recurring expense',
+    addTitle: 'New recurring expense',
+    editTitle: 'Edit recurring expense',
+    editHint: 'Opens the recurring expense, to change or stop it',
+    name: 'Name',
+    nameHint: 'For example Rent',
+    nameError: 'Enter a name.',
+    isFixed: 'Is the amount always the same?',
+    fixed: 'Yes',
+    notFixed: 'No, it changes',
+    varies: 'Varies',
+    repeats: 'Repeats',
+    every: (months: number) => (months === 12 ? 'Every year' : 'Every month'),
+    nextDate: 'Next payment',
+    next: (date: string) => `next ${date}`,
+    waiting: 'waiting',
+    /** `due` is how many payments are today or earlier, `next` is the first one after today. */
+    fixedPlan: (due: number, next: string) => {
+      if (due === 0) {
+        return `Adds itself to your expenses on ${next}.`;
+      }
+      const added = due === 1 ? '1 expense is' : `${due} expenses are`;
+      return `${added} added when you save. The next one adds itself on ${next}.`;
+    },
+    variesPlan: (due: number, next: string) => {
+      if (due === 0) {
+        return `Home asks you for the amount on ${next}.`;
+      }
+      const amounts = due === 1 ? 'the amount' : `${due} amounts`;
+      return `Home asks you for ${amounts} when you save, and again on ${next}.`;
+    },
+    shortMonths: 'In shorter months it is on the last day.',
+    deleteThis: 'Delete recurring expense',
+    deleteTitle: (name: string) => `Delete ${name}?`,
+    deleteWarning: 'It stops coming back. The expenses it already added stay.',
+  },
   categories: {
     title: 'Categories',
-    hint: 'Every expense belongs to one of these. Tap a name to change it.',
+    hint: 'Every expense belongs to one of these. Tap a name to change it or mark it as savings.',
     add: 'Add category',
     addTitle: 'New category',
-    renameTitle: 'Rename category',
+    editTitle: 'Edit category',
     nameLabel: 'Category name',
     nameTaken: 'You already have a category with this name.',
-    save: 'Save',
-    cancel: 'Cancel',
-    delete: 'Delete',
+    savings: 'Savings',
+    savingsHint: 'Counted apart from what you spend',
     deleteTitle: (name: string) => `Delete ${name}?`,
     deleteWarning: 'This cannot be undone.',
-    moveExpenses: (count: number) =>
-      count === 1
-        ? 'It has 1 expense. Choose where to move it:'
-        : `It has ${count} expenses. Choose where to move them:`,
-    rename: (name: string) => `Rename ${name}`,
+    moveExpenses: (expenses: number, recurring: number) => {
+      const parts = [
+        expenses > 0 && (expenses === 1 ? '1 expense' : `${expenses} expenses`),
+        recurring > 0 &&
+          (recurring === 1 ? '1 recurring expense' : `${recurring} recurring expenses`),
+      ];
+      const them = expenses + recurring === 1 ? 'it' : 'them';
+      return `It has ${parts.filter(Boolean).join(' and ')}. Choose where to move ${them}:`;
+    },
+    edit: (name: string) => `Edit ${name}`,
     moveUp: (name: string) => `Move ${name} up`,
     moveDown: (name: string) => `Move ${name} down`,
     /** Created on the first start. The user can rename them. */

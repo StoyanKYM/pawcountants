@@ -17,6 +17,8 @@ export type Expense = NewExpense & {
   categoryName: string;
   /** Index in CategoryColors. */
   categoryColor: number;
+  /** Whether its category is for savings. */
+  isSaving: boolean;
 };
 
 export async function addExpense(db: SQLiteDatabase, expense: NewExpense) {
@@ -50,9 +52,9 @@ export async function deleteExpense(db: SQLiteDatabase, id: number) {
   await db.runAsync('DELETE FROM expenses WHERE id = ?', id);
 }
 
-/** The latest expenses, newest day first. */
-export function getRecentExpenses(db: SQLiteDatabase, limit: number) {
-  return db.getAllAsync<Expense>(
+/** Every expense in a month like "2026-12", newest day first. */
+export async function getMonthExpenses(db: SQLiteDatabase, month: string): Promise<Expense[]> {
+  const rows = await db.getAllAsync<Omit<Expense, 'isSaving'> & { isSaving: number }>(
     `SELECT
        expenses.id,
        expenses.amount,
@@ -61,11 +63,15 @@ export function getRecentExpenses(db: SQLiteDatabase, limit: number) {
        expenses.category_id AS categoryId,
        expenses.description,
        categories.name AS categoryName,
-       categories.color AS categoryColor
+       categories.color AS categoryColor,
+       categories.is_saving AS isSaving
      FROM expenses
      JOIN categories ON categories.id = expenses.category_id
-     ORDER BY expenses.date DESC, expenses.id DESC
-     LIMIT ?`,
-    limit
+     WHERE expenses.date BETWEEN ? AND ?
+     ORDER BY expenses.date DESC, expenses.id DESC`,
+    // Dates are compared as text, so this is right for shorter months too.
+    `${month}-01`,
+    `${month}-31`
   );
+  return rows.map((row) => ({ ...row, isSaving: row.isSaving === 1 }));
 }

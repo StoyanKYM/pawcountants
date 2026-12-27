@@ -7,9 +7,10 @@ import {
   addCategory,
   deleteCategory,
   getCategories,
-  renameCategory,
   saveCategoryOrder,
+  updateCategory,
   type Category,
+  type NewCategory,
 } from '@/db/categories';
 import { strings } from '@/i18n';
 
@@ -62,9 +63,11 @@ export function useCategories() {
 
   return {
     categories,
+    /** Loads them again, after a change that was made elsewhere. */
+    reload: load,
     /** Gives the id of the new category. */
-    add: (name: string) => save(() => addCategory(db, name)),
-    rename: (id: number, name: string) => save(() => renameCategory(db, id, name)),
+    add: (category: NewCategory) => save(() => addCategory(db, category)),
+    update: (id: number, category: NewCategory) => save(() => updateCategory(db, id, category)),
     /** Deletes a category. Its expenses, if any, move to the category `moveToId`. */
     remove: (id: number, moveToId?: number) => save(() => deleteCategory(db, id, moveToId)),
     /** Moves a category one place up (-1) or down (1). */

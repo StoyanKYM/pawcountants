@@ -2,7 +2,8 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { deleteCategory, getCategories, type Category } from '@/db/categories';
 import { prepareDatabase } from '@/db/database';
-import { addExpense, deleteExpense, getRecentExpenses, updateExpense } from '@/db/expenses';
+import { addExpense, deleteExpense, getMonthExpenses, updateExpense } from '@/db/expenses';
+import { addRecurring } from '@/db/recurring';
 import { getSetting, saveSetting } from '@/db/settings';
 
 const { openTestDatabase } = jest.requireMock('expo-sqlite');
@@ -22,7 +23,7 @@ beforeEach(async () => {
 test('a saved expense comes back with its category', async () => {
   await save('2026-12-26', "Barber's");
 
-  expect(await getRecentExpenses(db, 50)).toEqual([
+  expect(await getMonthExpenses(db, '2026-12')).toEqual([
     {
       id: 1,
       amount: 1250,
@@ -32,17 +33,22 @@ test('a saved expense comes back with its category', async () => {
       categoryId: categories[0].id,
       categoryName: categories[0].name,
       categoryColor: categories[0].color,
+      isSaving: false,
     },
   ]);
 });
 
-test('the newest day is first, and the limit is respected', async () => {
-  await save('2026-12-01', 'old');
-  await save('2026-12-26', 'new');
-  await save('2026-12-01', 'old, added later');
+test('a month has exactly its own days, newest first', async () => {
+  for (const day of ['2026-01-31', '2026-02-01', '2026-02-28', '2026-03-01', '2025-02-10']) {
+    await save(day, day);
+  }
+  await save('2026-02-01', 'added later');
 
-  const descriptions = (await getRecentExpenses(db, 2)).map((expense) => expense.description);
-  expect(descriptions).toEqual(['new', 'old, added later']);
+  const inMonth = async (month: string) =>
+    (await getMonthExpenses(db, month)).map((expense) => expense.description);
+  expect(await inMonth('2026-02')).toEqual(['2026-02-28', 'added later', '2026-02-01']);
+  expect(await inMonth('2026-01')).toEqual(['2026-01-31']);
+  expect(await inMonth('2026-04')).toEqual([]);
 });
 
 test('an expense cannot have a category that does not exist', async () => {
@@ -57,34 +63,53 @@ test('a category with expenses is deleted only when they move to another one', a
   expect(await getCategories(db)).toHaveLength(categories.length);
 
   await deleteCategory(db, from.id, to.id);
-  expect((await getRecentExpenses(db, 50))[0].categoryId).toBe(to.id);
+  expect((await getMonthExpenses(db, '2026-12'))[0].categoryId).toBe(to.id);
   expect((await getCategories(db))[0]).toEqual({ ...to, expenseCount: 1 });
 });
 
-test('a phone with the first version of the database keeps its categories', async () => {
-  await db.execAsync(`
-    DROP TABLE settings;
-    DROP TABLE expenses;
-    PRAGMA user_version = 1;
-    UPDATE categories SET name = 'Сметки' WHERE id = 1;
-  `);
-  await prepareDatabase(db);
+describe.each([1, 2, 3, 4])('a phone with version %i of the database', (version) => {
+  beforeEach(async () => {
+    db = openTestDatabase();
+    await prepareDatabase(db, version);
+    await db.execAsync("UPDATE categories SET name = 'Сметки' WHERE id = 1");
+    if (version >= 2) {
+      await db.execAsync(`
+        INSERT INTO expenses (amount, currency, date, category_id, description)
+        VALUES (5500, 'EUR', '2026-12-26', 1, 'Barber');
+      `);
+    }
+    if (version >= 3) {
+      await saveSetting(db, 'appearance', 'dark');
+    }
+    await prepareDatabase(db);
+  });
 
-  expect((await getCategories(db)).map((category) => category.name)).toEqual([
-    'Сметки',
-    ...categories.slice(1).map((category) => category.name),
-  ]);
-  await save('2026-12-26', 'works');
-});
+  test('keeps everything after the update', async () => {
+    const [first, ...others] = await getCategories(db);
+    expect(first).toMatchObject({ id: 1, name: 'Сметки', isSaving: false });
+    expect(others).toEqual(categories.slice(1));
 
-test('a phone with the second version keeps its expenses', async () => {
-  await save('2026-12-26', 'Barber');
-  await db.execAsync('DROP TABLE settings; PRAGMA user_version = 2;');
-  await prepareDatabase(db);
+    const expenses = await getMonthExpenses(db, '2026-12');
+    expect(expenses).toHaveLength(version >= 2 ? 1 : 0);
+    if (version >= 2) {
+      expect(expenses[0]).toMatchObject({ amount: 5500, description: 'Barber' });
+    }
+    expect(await getSetting(db, 'appearance')).toBe(version >= 3 ? 'dark' : null);
+  });
 
-  expect((await getRecentExpenses(db, 50))[0].description).toBe('Barber');
-  expect(await getCategories(db)).toHaveLength(categories.length);
-  expect(await getSetting(db, 'appearance')).toBeNull();
+  test('can use everything new', async () => {
+    const investments = (await getCategories(db)).find((category) => category.isSaving)!;
+    await save('2026-12-27', 'Silver', investments.id);
+
+    expect((await getMonthExpenses(db, '2026-12'))[0]).toMatchObject({
+      description: 'Silver',
+      isSaving: true,
+    });
+
+    const rent = { name: 'Rent', amount: 40000, currency: 'EUR', categoryId: 1 };
+    await addRecurring(db, { ...rent, everyMonths: 1, day: 1, nextDate: '2027-01-01' }, '2027-01-01');
+    expect(await getMonthExpenses(db, '2027-01')).toHaveLength(1);
+  });
 });
 
 test('a setting is remembered, and the last choice wins', async () => {
@@ -98,7 +123,7 @@ test('a change or a delete touches only that expense', async () => {
   await save('2026-12-01', 'first');
   await save('2026-12-02', 'second');
   await save('2026-12-03', 'third');
-  const [third, second, first] = await getRecentExpenses(db, 50);
+  const [third, second, first] = await getMonthExpenses(db, '2026-12');
 
   await updateExpense(db, second.id, {
     amount: 999,
@@ -109,7 +134,7 @@ test('a change or a delete touches only that expense', async () => {
   });
   await deleteExpense(db, first.id);
 
-  expect(await getRecentExpenses(db, 50)).toEqual([
+  expect(await getMonthExpenses(db, '2026-12')).toEqual([
     {
       id: second.id,
       amount: 999,
@@ -119,6 +144,7 @@ test('a change or a delete touches only that expense', async () => {
       description: '',
       categoryName: categories[1].name,
       categoryColor: categories[1].color,
+      isSaving: false,
     },
     third,
   ]);

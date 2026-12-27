@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     // Near the top, so the keyboard never covers the dialog.
-    paddingTop: '30%',
+    paddingTop: '20%',
     paddingHorizontal: Spacing.large,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },

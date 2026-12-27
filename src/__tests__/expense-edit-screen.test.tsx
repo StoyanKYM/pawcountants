@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 
 import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
-import { formatDate, toDateText } from '@/lib/dates';
+import { formatDate, formatMonth, toDateText, toMonthText } from '@/lib/dates';
 
 const text = strings.expenses;
 const [bills, fun] = strings.categories.defaults;
@@ -13,6 +13,11 @@ const type = (label: string, value: string) =>
   fireEvent.changeText(screen.getByLabelText(label), value);
 const valueOf = (label: string) => screen.getByLabelText(label).props.value;
 
+/** The row of an expense starts with its title and amount. */
+const row = (title: string, amount: string) =>
+  screen.findByLabelText(new RegExp(`^${title}, ${amount.replace('.', '\\.')}, `));
+const emptyMonth = strings.home.empty(formatMonth(toMonthText(toDateText(new Date()))));
+
 /** Starts with one saved expense, opened for a change. */
 beforeEach(async () => {
   await renderRouter('./src/app');
@@ -20,7 +25,7 @@ beforeEach(async () => {
   await type(text.amount, '55,5');
   await type(text.description, 'Barber');
   await fireEvent.press(await screen.findByLabelText(bills));
-  await press(text.save);
+  await press(strings.save);
   await press('Barber');
   await screen.findByText(text.editTitle);
 });
@@ -39,18 +44,17 @@ test('a change replaces the expense', async () => {
   await type(text.amount, '60');
   await type(text.description, '');
   await fireEvent.press(screen.getByLabelText(fun));
-  await press(text.save);
+  await press(strings.save);
 
-  expect(await screen.findByText('€60.00')).toBeVisible();
-  expect(screen.getByText(fun)).toBeVisible();
-  expect(screen.queryByText('€55.50')).toBeNull();
+  expect(await row(fun, '€60.00')).toBeVisible();
+  expect(screen.queryAllByText('€55.50')).toHaveLength(0);
   expect(screen.queryByText('Barber')).toBeNull();
 });
 
 test('cancel changes nothing', async () => {
   await type(text.amount, '60');
-  await press(text.cancel);
-  expect(screen.getByText('€55.50')).toBeVisible();
+  await press(strings.cancel);
+  expect(await row('Barber', '€55.50')).toBeVisible();
 
   await press('Barber');
   expect(valueOf(text.amount)).toBe('55.50');
@@ -58,7 +62,7 @@ test('cancel changes nothing', async () => {
 
 test('a wrong amount is not saved', async () => {
   await type(text.amount, '');
-  await press(text.save);
+  await press(strings.save);
 
   expect(screen.getByText(text.amountError)).toBeVisible();
 });
@@ -70,13 +74,13 @@ test('delete asks first, and only then deletes', async () => {
   expect(screen.getByText(text.deleteWarning('€55.50', today))).toBeVisible();
 
   // The question lies over the form, so its Cancel is the last one.
-  await fireEvent.press(screen.getAllByText(text.cancel).at(-1)!);
+  await fireEvent.press(screen.getAllByText(strings.cancel).at(-1)!);
   expect(screen.queryByText(text.deleteTitle('Barber'))).toBeNull();
   expect(screen.getByText(text.editTitle)).toBeVisible();
 
   await press(text.deleteThis);
-  await press(text.delete);
-  expect(await screen.findByText(strings.home.empty)).toBeVisible();
+  await press(strings.delete);
+  expect(await screen.findByText(emptyMonth)).toBeVisible();
   expect(screen.queryByText(text.editTitle)).toBeNull();
 });
 
@@ -84,18 +88,18 @@ test('when deleting fails, the expense stays and can be deleted again', async ()
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   jest.spyOn(expensesDb, 'deleteExpense').mockRejectedValueOnce(new Error('busy'));
   await press(text.deleteThis);
-  await press(text.delete);
+  await press(strings.delete);
 
   await waitFor(() => expect(alert).toHaveBeenCalledWith(text.deleteFailed));
   expect(valueOf(text.amount)).toBe('55.50');
 
   await press(text.deleteThis);
-  await press(text.delete);
-  expect(await screen.findByText(strings.home.empty)).toBeVisible();
+  await press(strings.delete);
+  expect(await screen.findByText(emptyMonth)).toBeVisible();
 });
 
 test('a new expense has nothing to delete', async () => {
-  await press(text.cancel);
+  await press(strings.cancel);
   await act(async () => {});
   await press(text.add);
 

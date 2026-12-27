@@ -1,54 +1,75 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { CategoryColors } from '@/constants/theme';
+import { inTransaction } from '@/db/transaction';
 
-export type Category = {
+export type NewCategory = {
+  name: string;
+  /** Money put aside, like investments. It is counted apart from spending. */
+  isSaving: boolean;
+};
+
+export type Category = NewCategory & {
   /** Never changes, so expenses keep their category after a rename. */
   id: number;
-  name: string;
   /** Index in CategoryColors. */
   color: number;
   /** How many expenses are in this category. */
   expenseCount: number;
+  recurringCount: number;
 };
 
-export function getCategories(db: SQLiteDatabase) {
-  return db.getAllAsync<Category>(
-    `SELECT id, name, color,
-       (SELECT COUNT(*) FROM expenses WHERE category_id = categories.id) AS expenseCount
+export async function getCategories(db: SQLiteDatabase): Promise<Category[]> {
+  const rows = await db.getAllAsync<Omit<Category, 'isSaving'> & { isSaving: number }>(
+    `SELECT id, name, color, is_saving AS isSaving,
+       (SELECT COUNT(*) FROM expenses WHERE category_id = categories.id) AS expenseCount,
+       (SELECT COUNT(*) FROM recurring WHERE category_id = categories.id) AS recurringCount
      FROM categories
      ORDER BY position, id`
   );
+  // SQLite has no true and false, only 1 and 0.
+  return rows.map((row) => ({ ...row, isSaving: row.isSaving === 1 }));
 }
 
 /** Adds the category at the end, with the least used color, and gives its id. */
-export async function addCategory(db: SQLiteDatabase, name: string) {
+export async function addCategory(db: SQLiteDatabase, { name, isSaving }: NewCategory) {
   const used = await db.getAllAsync<{ color: number }>('SELECT color FROM categories');
   const uses = CategoryColors.map((_, color) => used.filter((row) => row.color === color).length);
   const color = uses.indexOf(Math.min(...uses));
 
   const result = await db.runAsync(
-    `INSERT INTO categories (name, color, position)
-     VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM categories))`,
+    `INSERT INTO categories (name, is_saving, color, position)
+     VALUES (?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM categories))`,
     name,
+    Number(isSaving),
     color
   );
   return result.lastInsertRowId;
 }
 
-export async function renameCategory(db: SQLiteDatabase, id: number, name: string) {
-  await db.runAsync('UPDATE categories SET name = ? WHERE id = ?', name, id);
+export async function updateCategory(
+  db: SQLiteDatabase,
+  id: number,
+  { name, isSaving }: NewCategory
+) {
+  await db.runAsync(
+    'UPDATE categories SET name = ?, is_saving = ? WHERE id = ?',
+    name,
+    Number(isSaving),
+    id
+  );
 }
 
 /**
- * Deletes a category after moving its expenses to `moveToId`.
- * While it has expenses and no `moveToId` is given, the database refuses the delete.
+ * Deletes a category after moving its expenses, also the recurring ones, to `moveToId`.
+ * While it has any and no `moveToId` is given, the database refuses the delete.
  * The last category always stays, because every expense needs one.
  */
 export async function deleteCategory(db: SQLiteDatabase, id: number, moveToId?: number) {
-  await db.withTransactionAsync(async () => {
+  await inTransaction(db, async () => {
     if (moveToId !== undefined) {
       await db.runAsync('UPDATE expenses SET category_id = ? WHERE category_id = ?', moveToId, id);
+      await db.runAsync('UPDATE recurring SET category_id = ? WHERE category_id = ?', moveToId, id);
     }
     await db.runAsync(
       'DELETE FROM categories WHERE id = ? AND (SELECT COUNT(*) FROM categories) > 1',

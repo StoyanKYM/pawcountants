@@ -8,8 +8,8 @@ import { useTheme } from '@/hooks/use-theme';
 const stars = [
   { left: '2%', top: '34%', size: 10 },
   { left: '14%', top: '6%', size: 12 },
-  { left: '46%', top: '5%', size: 16 },
-  { left: '92%', top: '9%', size: 14 },
+  { left: '46%', top: '2%', size: 12 },
+  { left: '79%', top: '7%', size: 14 },
   { left: '96%', top: '44%', size: 10 },
 ] as const;
 
