@@ -162,10 +162,49 @@ export async function getExpenses(db: SQLiteDatabase, period: string) {
   return rows.map(toExpense);
 }
 
+/** The expenses of all years, newest day first. */
+export async function getAllExpenses(db: SQLiteDatabase) {
+  const rows = await db.getAllAsync<ExpenseRow>(
+    `${select} ORDER BY expenses.date DESC, expenses.id DESC`
+  );
+  return rows.map(toExpense);
+}
+
 /** The expense that was added from this receipt, or null. */
 export async function getReceiptExpense(db: SQLiteDatabase, receipt: string) {
   const row = await db.getFirstAsync<ExpenseRow>(`${select} WHERE expenses.receipt = ?`, receipt);
   return row && toExpense(row);
+}
+
+/** What the user bought before, as a suggestion for a new expense. */
+export type KnownExpense = Pick<
+  Expense,
+  'description' | 'amount' | 'currency' | 'categoryId' | 'categoryName' | 'categoryColor'
+> & {
+  /** How many expenses have this description. */
+  count: number;
+};
+
+/** Every description once, the latest first, with the amount and the category of its last use. */
+export function getKnownExpenses(db: SQLiteDatabase) {
+  return db.getAllAsync<KnownExpense>(
+    `SELECT
+       expenses.description,
+       expenses.amount,
+       expenses.currency,
+       expenses.category_id AS categoryId,
+       categories.name AS categoryName,
+       categories.color AS categoryColor,
+       known.count
+     FROM (
+       SELECT MAX(id) AS id, COUNT(*) AS count FROM expenses
+       WHERE description <> ''
+       GROUP BY description
+     ) AS known
+     JOIN expenses ON expenses.id = known.id
+     JOIN categories ON categories.id = expenses.category_id
+     ORDER BY expenses.id DESC`
+  );
 }
 
 /** The category and the description of the last expense from this cash register, or null. */

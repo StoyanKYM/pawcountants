@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { inTransaction } from '@/db/transaction';
-import { strings } from '@/i18n';
+import { en } from '@/i18n/en';
 
 export const DATABASE_NAME = 'smart-reports.db';
 
@@ -21,7 +21,7 @@ const migrations: ((db: SQLiteDatabase) => Promise<void>)[] = [
         position INTEGER NOT NULL
       );
     `);
-    for (const [index, name] of strings.categories.defaults.entries()) {
+    for (const [index, name] of en.categories.defaults.entries()) {
       await db.runAsync(
         'INSERT INTO categories (name, color, position) VALUES (?, ?, ?)',
         name,

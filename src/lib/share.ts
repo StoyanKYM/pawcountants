@@ -2,19 +2,21 @@ import { File, Paths, type FileWriteOptions } from 'expo-file-system';
 import { printToFileAsync } from 'expo-print';
 import { shareAsync } from 'expo-sharing';
 
-import type { ReportDocument } from '@/lib/document';
+import { getDocument, type ReportContent } from '@/lib/document';
 import { toDocx } from '@/lib/document-docx';
 import { toHtml } from '@/lib/document-html';
+import { toXlsx } from '@/lib/document-xlsx';
 
 const mimeTypes = {
   pdf: 'application/pdf',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   json: 'application/json',
 };
 
 type FileFormat = keyof typeof mimeTypes;
 /** The kinds of file that a report can become. */
-export type ReportFormat = 'pdf' | 'docx';
+export type ReportFormat = 'pdf' | 'docx' | 'xlsx';
 
 /** A4 in points. The phone would use the American paper size. */
 const A4 = { width: 595, height: 842 };
@@ -32,11 +34,12 @@ export async function makeFile(
 }
 
 /** Makes a file from a report. `name` has no extension. */
-export async function makeReportFile(
-  document: ReportDocument,
-  name: string,
-  format: ReportFormat
-) {
+export async function makeReportFile(content: ReportContent, name: string, format: ReportFormat) {
+  if (format === 'xlsx') {
+    return makeFile(`${name}.xlsx`, toXlsx(content));
+  }
+
+  const document = getDocument(content);
   if (format === 'docx') {
     return makeFile(`${name}.docx`, toDocx(document));
   }

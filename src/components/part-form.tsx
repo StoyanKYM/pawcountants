@@ -79,7 +79,7 @@ export function PartForm({
         isLarge
         autoFocus={!part}
         inputMode="decimal"
-        placeholder="0.00"
+        placeholder={strings.expenses.amountHint}
         value={amountText}
         onChangeText={setAmountText}
         maxLength={10}

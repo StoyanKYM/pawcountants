@@ -1,43 +1,18 @@
-import { strToU8, zipSync } from 'fflate';
-
 import type { DocumentLine, ReportDocument } from '@/lib/document';
 import { escapeMarkup, TOTAL_COLOR } from '@/lib/markup';
+import { toContentTypes, toLinks, toOfficeFile, XML } from '@/lib/office';
 
-/** A Word file is a zip with a few XML files. These are the ones that every document needs. */
-const HEADER = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-const PACKAGE = 'http://schemas.openxmlformats.org/package/2006';
-const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const WORD = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
 const TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
 
-const contentTypes = `${HEADER}
-<Types xmlns="${PACKAGE}/content-types">
-<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-<Default Extension="xml" ContentType="application/xml"/>
-<Override PartName="/word/document.xml" ContentType="${TYPE}.document.main+xml"/>
-<Override PartName="/word/styles.xml" ContentType="${TYPE}.styles+xml"/>
-<Override PartName="/word/settings.xml" ContentType="${TYPE}.settings+xml"/>
-</Types>`;
-
-const packageLinks = `${HEADER}
-<Relationships xmlns="${PACKAGE}/relationships">
-<Relationship Id="rId1" Type="${OFFICE}/officeDocument" Target="word/document.xml"/>
-</Relationships>`;
-
-const documentLinks = `${HEADER}
-<Relationships xmlns="${PACKAGE}/relationships">
-<Relationship Id="rId1" Type="${OFFICE}/styles" Target="styles.xml"/>
-<Relationship Id="rId2" Type="${OFFICE}/settings" Target="settings.xml"/>
-</Relationships>`;
-
 /** Without this, Word opens the file in its mode for very old documents. */
-const settings = `${HEADER}
+const settings = `${XML}
 <w:settings ${WORD}><w:compat>
 <w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>
 </w:compat></w:settings>`;
 
 /** Sizes are in half points and distances in twentieths of a point, so 24 is 12 pt. */
-const styles = `${HEADER}
+const styles = `${XML}
 <w:styles ${WORD}>
 <w:docDefaults><w:rPrDefault><w:rPr>
 <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:noProof/>
@@ -98,17 +73,24 @@ export function toDocx({ title, subtitle, sections }: ReportDocument) {
   const page =
     '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" ' +
     'w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
-  const document = `${HEADER}
+  const document = `${XML}
 <w:document ${WORD}><w:body>
 ${paragraphs.join('\n')}
 ${page}</w:body></w:document>`;
 
-  return zipSync({
-    '[Content_Types].xml': strToU8(contentTypes),
-    '_rels/.rels': strToU8(packageLinks),
-    'word/document.xml': strToU8(document),
-    'word/_rels/document.xml.rels': strToU8(documentLinks),
-    'word/styles.xml': strToU8(styles),
-    'word/settings.xml': strToU8(settings),
+  return toOfficeFile({
+    '[Content_Types].xml': toContentTypes([
+      ['/word/document.xml', `${TYPE}.document.main+xml`],
+      ['/word/styles.xml', `${TYPE}.styles+xml`],
+      ['/word/settings.xml', `${TYPE}.settings+xml`],
+    ]),
+    '_rels/.rels': toLinks([['officeDocument', 'word/document.xml']]),
+    'word/document.xml': document,
+    'word/_rels/document.xml.rels': toLinks([
+      ['styles', 'styles.xml'],
+      ['settings', 'settings.xml'],
+    ]),
+    'word/styles.xml': styles,
+    'word/settings.xml': settings,
   });
 }

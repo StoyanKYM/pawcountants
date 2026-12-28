@@ -21,7 +21,8 @@ type DocumentSection = { title: string; lines: DocumentLine[] };
 /** What a report says on paper. The PDF and the Word file are both made from this. */
 export type ReportDocument = { title: string; subtitle: string; sections: DocumentSection[] };
 
-type Content = {
+/** What every kind of report file is made from. */
+export type ReportContent = {
   /** "2026-12" for a month, "2026" for a year. */
   period: string;
   /** Newest first. */
@@ -74,7 +75,7 @@ export function getDocument({
   expenses,
   categories,
   recurring,
-}: Content): ReportDocument {
+}: ReportContent): ReportDocument {
   const { spendingTotals, savingsTotals, spent, saved, months } = getReport(expenses);
   const totals = new Map([...spendingTotals, ...savingsTotals].map(({ id, total }) => [id, total]));
   const used = categories.filter(({ id }) => totals.has(id));

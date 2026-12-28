@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import * as backupDb from '@/db/backup';
-import { strings } from '@/i18n';
+import { languages, setLanguage, strings } from '@/i18n';
 import { formatDate } from '@/lib/dates';
 
 import {
@@ -112,6 +112,20 @@ test('a restore says what it replaces with what, and every screen shows it', asy
   expect(screen.queryByText(text.question)).toBeNull();
 });
 
+test('a backup brings its language with it', async () => {
+  await saveBackup();
+  const backup = JSON.parse(files.get(saved)!);
+  backup.tables.settings.push({ key: 'language', value: 'bg' });
+  files.set(saved, JSON.stringify(backup));
+  chooseFile(saved);
+  await press(text.restore);
+  await press(text.replace);
+
+  await openTab(languages.bg.home.title);
+  expect(await screen.findByText('Декември 2026')).toBeVisible();
+  setLanguage('en');
+});
+
 test('a payment that came due since the backup is added after the restore', async () => {
   const { recurring } = strings;
   await openTab(strings.settings.title);
@@ -149,6 +163,7 @@ test('without a yes nothing changes', async () => {
   await goBackOnPhone();
   expect(screen.queryByText(text.question)).toBeNull();
 
+  alert.mockClear();
   chooseFile(null);
   await press(text.restore);
   expect(screen.queryByText(text.question)).toBeNull();

@@ -46,5 +46,8 @@ yarn-error.*
 !.env.example
 /receipts/
 
+# Plans for later, only on this computer
+/ideas/
+
 # Another company's design, kept only as an old reference
 /design/sketch.design.md

@@ -10,7 +10,6 @@ import { getRecurring } from '@/db/recurring';
 import { useFormAction } from '@/hooks/use-form-action';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
-import { getDocument } from '@/lib/document';
 import { makeReportFile, openShareMenu, type ReportFormat } from '@/lib/share';
 
 type ShareDialogProps = {
@@ -20,6 +19,7 @@ type ShareDialogProps = {
 };
 
 const text = strings.share;
+const formats: ReportFormat[] = ['pdf', 'docx', 'xlsx'];
 
 /** Asks for the kind of file, makes it and opens the share menu of the phone. */
 export function ShareDialog({ period, onClose }: ShareDialogProps) {
@@ -28,13 +28,13 @@ export function ShareDialog({ period, onClose }: ShareDialogProps) {
   const { isBusy, run } = useFormAction(onClose);
 
   async function share(format: ReportFormat, isOpen: () => boolean) {
-    const document = getDocument({
+    const content = {
       period,
       expenses: await getExpenses(db, period),
       categories: await getCategories(db),
       recurring: await getRecurring(db),
-    });
-    const file = await makeReportFile(document, `Smart-Reports-${period}`, format);
+    };
+    const file = await makeReportFile(content, `Smart-Reports-${period}`, format);
     // The user can press Cancel while the file is being made.
     if (isOpen()) {
       await openShareMenu(file, format);
@@ -49,18 +49,15 @@ export function ShareDialog({ period, onClose }: ShareDialogProps) {
         {isBusy ? text.preparing : text.description}
       </Text>
       <View style={styles.formats}>
-        <Button
-          label={text.pdf}
-          variant="secondary"
-          disabled={isBusy}
-          onPress={() => run((isOpen) => share('pdf', isOpen), text.failed)}
-        />
-        <Button
-          label={text.docx}
-          variant="secondary"
-          disabled={isBusy}
-          onPress={() => run((isOpen) => share('docx', isOpen), text.failed)}
-        />
+        {formats.map((format) => (
+          <Button
+            key={format}
+            label={text[format]}
+            variant="secondary"
+            disabled={isBusy}
+            onPress={() => run((isOpen) => share(format, isOpen), text.failed)}
+          />
+        ))}
       </View>
       <DialogButtons>
         <DialogButton label={strings.cancel} color={theme.textSecondary} onPress={onClose} />

@@ -5,6 +5,7 @@ import { Dialog, DialogButton, DialogButtons } from '@/components/dialog';
 import { useRestart } from '@/components/restart-provider';
 import { Spacing, Typography } from '@/constants/theme';
 import { countInBackup, restoreBackup, type Backup } from '@/db/backup';
+import { loadLanguage } from '@/db/language';
 import { useFormAction } from '@/hooks/use-form-action';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
@@ -30,6 +31,7 @@ export function RestoreDialog({ backup, replaced, onClose }: RestoreDialogProps)
 
   async function restore() {
     await restoreBackup(db, backup);
+    await loadLanguage(db);
     restart();
     Alert.alert(text.restored, text.restoredDetails(count));
   }

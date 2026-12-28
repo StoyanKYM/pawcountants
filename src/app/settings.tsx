@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CategoryDialog } from '@/components/category-dialog';
 import { CategoryRow } from '@/components/category-row';
+import { LanguageCard } from '@/components/language-card';
 import { OptionGroup } from '@/components/option-group';
 import { RecurringCard } from '@/components/recurring-card';
 import { Spacing, Typography } from '@/constants/theme';
@@ -43,6 +44,8 @@ export default function SettingsScreen() {
             onSelect={appearance.setChoice}
           />
         </Card>
+
+        <LanguageCard />
 
         <RecurringCard categories={categories} onAddCategory={add} onChange={reload} />
 

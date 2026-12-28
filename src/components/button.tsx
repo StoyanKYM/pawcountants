@@ -32,7 +32,7 @@ export function Button({ label, variant = 'primary', disabled = false, onPress }
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}>
-      <Text style={[Typography.label, { color: textColor[variant] }]}>{label}</Text>
+      <Text style={[Typography.label, styles.label, { color: textColor[variant] }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -43,8 +43,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.large,
+    // For a long label that takes two lines on a narrow phone.
+    paddingVertical: Spacing.small,
     borderWidth: 1,
     borderRadius: Radius.pill,
+  },
+  label: {
+    textAlign: 'center',
   },
   pressed: {
     opacity: 0.7,

@@ -5,6 +5,7 @@ import { DATABASE_VERSION, getVersion, prepareDatabase } from '@/db/database';
 import {
   addExpense,
   deleteExpense,
+  getAllExpenses,
   getLastFromRegister,
   getExpenses,
   getReceiptExpense,
@@ -59,6 +60,19 @@ test('a month has exactly its own days, newest first', async () => {
   expect(await inMonth('2026-04')).toEqual([]);
   expect(await inMonth('2025')).toEqual(['2025-02-10']);
   expect(await inMonth('2026')).toHaveLength(5);
+});
+
+test('the expenses of all years come newest first too', async () => {
+  for (const day of ['2026-02-01', '2027-01-01', '2025-12-31', '2026-02-01']) {
+    await save(day, day);
+  }
+
+  expect((await getAllExpenses(db)).map(({ id, date }) => `${id}: ${date}`)).toEqual([
+    '2: 2027-01-01',
+    '4: 2026-02-01',
+    '1: 2026-02-01',
+    '3: 2025-12-31',
+  ]);
 });
 
 test('an expense cannot have a category that does not exist', async () => {

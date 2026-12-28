@@ -1,18 +1,31 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { RestoreDialog } from '@/components/restore-dialog';
-import { Spacing } from '@/constants/theme';
+import { Spacing, Typography } from '@/constants/theme';
 import { useBackup } from '@/hooks/use-backup';
+import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
+import { formatDate } from '@/lib/dates';
 
 /** Saves everything in the app to a file, or brings it back from one. */
 export function BackupCard() {
-  const { isBusy, picked, save, pick, leave } = useBackup();
+  const theme = useTheme();
+  const { isBusy, last, picked, save, pick, leave } = useBackup();
+
+  function getLast() {
+    if (last === undefined) {
+      return ' '; // Keeps the place, so that nothing below moves.
+    }
+    return last === null ? strings.backup.never : strings.backup.last(formatDate(last));
+  }
 
   return (
     <Card title={strings.backup.title} hint={strings.backup.hint}>
+      <Text testID="lastBackup" style={[Typography.smallLabel, { color: theme.text }]}>
+        {getLast()}
+      </Text>
       <View style={styles.buttons}>
         <Button label={strings.backup.save} variant="secondary" disabled={isBusy} onPress={save} />
         <Button

@@ -1,3 +1,5 @@
+import { strings } from '@/i18n';
+
 /** Money is stored as whole cents, because fractions like 0.1 + 0.2 are not exact in JavaScript. */
 
 export const DEFAULT_CURRENCY = 'EUR';
@@ -14,20 +16,21 @@ export function parseAmount(text: string): number | null {
   return cents > 0 ? cents : null;
 }
 
-/** 1250 gives "12.50", the way the user would type it. */
+/** 1250 gives "12.50", or "12,50" in Bulgarian: the way the user would type it. */
 export function toAmountText(cents: number) {
-  return (cents / 100).toFixed(2);
+  return (cents / 100).toFixed(2).replace('.', strings.decimal);
 }
 
-/** One for each currency. Making a new one for every row would be slow on a phone. */
+/** One for each language and currency. Making a new one for every row would be slow on a phone. */
 const formatters = new Map<string, Intl.NumberFormat>();
 
-/** 123450 and "EUR" give "€1,234.50". */
+/** 123450 and "EUR" give "€1,234.50", or "1234,50 €" in Bulgarian. */
 export function formatAmount(cents: number, currency: string) {
-  let formatter = formatters.get(currency);
+  const key = `${strings.locale} ${currency}`;
+  let formatter = formatters.get(key);
   if (!formatter) {
-    formatter = new Intl.NumberFormat('en-IE', { style: 'currency', currency });
-    formatters.set(currency, formatter);
+    formatter = new Intl.NumberFormat(strings.locale, { style: 'currency', currency });
+    formatters.set(key, formatter);
   }
   return formatter.format(cents / 100);
 }

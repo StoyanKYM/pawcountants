@@ -115,7 +115,7 @@ export function RecurringForm({
           error={showErrors && isAmountMissing ? strings.expenses.amountError : undefined}
           isLarge
           inputMode="decimal"
-          placeholder="0.00"
+          placeholder={strings.expenses.amountHint}
           value={amountText}
           onChangeText={setAmountText}
           maxLength={10}

@@ -3,19 +3,22 @@ import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useEffect } from 'react';
 import { StyleSheet, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppearanceProvider, useAppearance } from '@/components/appearance-provider';
-import { RestartProvider } from '@/components/restart-provider';
+import { RestartProvider, useFirstTab } from '@/components/restart-provider';
 import { TodayProvider } from '@/components/today-provider';
+import { WelcomeGate } from '@/components/welcome-gate';
 import { Radius, Typography } from '@/constants/theme';
 import { DATABASE_NAME, prepareDatabase } from '@/db/database';
+import { loadLanguage } from '@/db/language';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 
@@ -49,10 +52,22 @@ function tabIcon(name: SymbolViewProps['name']) {
   };
 }
 
+/** Runs before the first screen. */
+async function openDatabase(db: SQLiteDatabase) {
+  await prepareDatabase(db);
+  await loadLanguage(db);
+}
+
+/** The clock and the battery of the phone, dark on a light screen and the other way round. */
+function PhoneBar() {
+  const { scheme } = useAppearance();
+  return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
+}
+
 /** The bottom tabs. Each tab is a file in this folder. */
 function AppTabs() {
+  const firstTab = useFirstTab();
   const theme = useTheme();
-  const { scheme } = useAppearance();
   const insets = useSafeAreaInsets();
 
   // This part appears only when the database, the chosen look and today's expenses are ready.
@@ -60,64 +75,68 @@ function AppTabs() {
     SplashScreen.hideAsync();
   }, []);
 
+  // After a restart the tabs begin at Home, also when the user was on another one.
+  useEffect(() => {
+    if (firstTab !== '/') {
+      router.replace(firstTab);
+    }
+  }, [firstTab]);
+
   return (
-    <>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          sceneStyle: { backgroundColor: theme.background },
-          tabBarStyle: {
-            // insets.bottom keeps the tabs above the phone's own navigation buttons.
-            height: 68 + insets.bottom,
-            backgroundColor: theme.card,
-            borderTopColor: theme.border,
-          },
-          tabBarLabelStyle: styles.tabLabel,
-          // The bar has a fixed height, so very large text would be cut off.
-          tabBarAllowFontScaling: false,
-          tabBarIconStyle: styles.tabIcon,
-          tabBarActiveTintColor: theme.text,
-          tabBarInactiveTintColor: theme.textSecondary,
-        }}>
-        <Tabs.Screen
-          name="index"
-          options={{
-            title: strings.home.title,
-            tabBarAccessibilityLabel: strings.home.title,
-            tabBarIcon: tabIcon({ ios: 'house', android: 'home', web: 'home' }),
-          }}
-        />
-        <Tabs.Screen
-          name="scan"
-          options={{
-            title: strings.scan.title,
-            tabBarAccessibilityLabel: strings.scan.title,
-            tabBarIcon: tabIcon({
-              ios: 'qrcode.viewfinder',
-              android: 'qr_code_scanner',
-              web: 'qr_code_scanner',
-            }),
-          }}
-        />
-        <Tabs.Screen
-          name="reports"
-          options={{
-            title: strings.reports.title,
-            tabBarAccessibilityLabel: strings.reports.title,
-            tabBarIcon: tabIcon({ ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' }),
-          }}
-        />
-        <Tabs.Screen
-          name="settings"
-          options={{
-            title: strings.settings.title,
-            tabBarAccessibilityLabel: strings.settings.title,
-            tabBarIcon: tabIcon({ ios: 'gearshape', android: 'settings', web: 'settings' }),
-          }}
-        />
-      </Tabs>
-    </>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: theme.background },
+        tabBarStyle: {
+          // insets.bottom keeps the tabs above the phone's own navigation buttons.
+          height: 68 + insets.bottom,
+          backgroundColor: theme.card,
+          borderTopColor: theme.border,
+        },
+        tabBarLabelStyle: styles.tabLabel,
+        // The bar has a fixed height, so very large text would be cut off.
+        tabBarAllowFontScaling: false,
+        tabBarIconStyle: styles.tabIcon,
+        tabBarActiveTintColor: theme.text,
+        tabBarInactiveTintColor: theme.textSecondary,
+      }}>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: strings.home.title,
+          tabBarAccessibilityLabel: strings.home.title,
+          tabBarIcon: tabIcon({ ios: 'house', android: 'home', web: 'home' }),
+        }}
+      />
+      <Tabs.Screen
+        name="scan"
+        options={{
+          title: strings.scan.title,
+          tabBarAccessibilityLabel: strings.scan.title,
+          tabBarIcon: tabIcon({
+            ios: 'qrcode.viewfinder',
+            android: 'qr_code_scanner',
+            web: 'qr_code_scanner',
+          }),
+        }}
+      />
+      <Tabs.Screen
+        name="reports"
+        options={{
+          title: strings.reports.title,
+          tabBarAccessibilityLabel: strings.reports.title,
+          tabBarIcon: tabIcon({ ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' }),
+        }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: strings.settings.title,
+          tabBarAccessibilityLabel: strings.settings.title,
+          tabBarIcon: tabIcon({ ios: 'gearshape', android: 'settings', web: 'settings' }),
+        }}
+      />
+    </Tabs>
   );
 }
 
@@ -134,12 +153,15 @@ export default function RootLayout() {
   }
 
   return (
-    <SQLiteProvider databaseName={DATABASE_NAME} onInit={prepareDatabase}>
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={openDatabase}>
       <RestartProvider>
         <AppearanceProvider>
-          <TodayProvider>
-            <AppTabs />
-          </TodayProvider>
+          <PhoneBar />
+          <WelcomeGate>
+            <TodayProvider>
+              <AppTabs />
+            </TodayProvider>
+          </WelcomeGate>
         </AppearanceProvider>
       </RestartProvider>
     </SQLiteProvider>

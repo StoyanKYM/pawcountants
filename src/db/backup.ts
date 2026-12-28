@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { DATABASE_VERSION, getVersion, migrate } from '@/db/database';
+import { insertSetting } from '@/db/settings';
 import { inTransaction } from '@/db/transaction';
 import { isDateText } from '@/lib/dates';
 
@@ -143,5 +144,11 @@ export function restoreBackup(db: SQLiteDatabase, backup: Backup) {
     }
     await migrate(db, backup.version);
     await checkValues(db);
+
+    // The file itself is the last backup now. The next reminder is counted from today.
+    await insertSetting(db, 'lastBackup', backup.date);
+    await db.runAsync("DELETE FROM settings WHERE key = 'nextBackupReminder'");
+    // An older backup does not say this, but whoever restores one knows the app.
+    await insertSetting(db, 'welcome', 'seen');
   });
 }

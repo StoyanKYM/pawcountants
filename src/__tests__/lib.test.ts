@@ -205,6 +205,7 @@ describe('a report', () => {
     ]);
 
     expect(report.months).toEqual([0, null, 700, ...Array(8).fill(null), 15]);
+    expect(report.monthsSaved).toEqual([300, ...Array(11).fill(0)]);
     expect(report).toMatchObject({ spent: 715, saved: 300, count: 4 });
   });
 

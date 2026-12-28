@@ -73,6 +73,19 @@ test('a year goes to the share menu as a PDF with a good name', async () => {
   expect(strFromU8(files.get(uri)!)).toBe('%PDF');
 });
 
+test('a month goes to the share menu as an Excel table', async () => {
+  await press(text.button);
+  await press(text.xlsx);
+  await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+
+  const uri = 'file:///cache/Smart-Reports-2026-12.xlsx';
+  expect(share).toHaveBeenCalledWith(uri, {
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    dialogTitle: 'Smart-Reports-2026-12.xlsx',
+  });
+  expect(strFromU8(unzipSync(files.get(uri)!)['xl/worksheets/sheet1.xml'])).toContain('Наем');
+});
+
 test('the same report can be shared again', async () => {
   for (let times = 1; times <= 2; times++) {
     await press(text.button);

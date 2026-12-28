@@ -5,12 +5,13 @@ import { Button } from '@/components/button';
 import { CategoryField } from '@/components/category-field';
 import { DateField } from '@/components/date-field';
 import { DeleteButton } from '@/components/delete-button';
+import { DescriptionField } from '@/components/description-field';
 import { Field, TextField } from '@/components/field';
 import { FormScreen } from '@/components/form-screen';
 import { SplitField } from '@/components/split-field';
 import { Spacing, Typography } from '@/constants/theme';
 import type { Category, NewCategory } from '@/db/categories';
-import type { Expense, NewExpense } from '@/db/expenses';
+import type { Expense, KnownExpense, NewExpense } from '@/db/expenses';
 import { useFormAction } from '@/hooks/use-form-action';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
@@ -59,6 +60,15 @@ export function ExpenseForm({
   const currency = known.currency ?? DEFAULT_CURRENCY;
   const isSplitTooMuch = amount !== null && getRest(amount, parts) <= 0;
 
+  /** Takes over a suggestion. An amount that the user typed stays. */
+  function fillIn(known: KnownExpense) {
+    setDescription(known.description);
+    setCategoryId(known.categoryId);
+    if (amountText.trim() === '') {
+      setAmountText(toAmountText(known.amount));
+    }
+  }
+
   function getAmountError() {
     if (amount === null) {
       return strings.expenses.amountError;
@@ -96,18 +106,12 @@ export function ExpenseForm({
         // With an amount already there, the keyboard would only hide the rest of the form.
         autoFocus={!known.amount}
         inputMode="decimal"
-        placeholder="0.00"
+        placeholder={strings.expenses.amountHint}
         value={amountText}
         onChangeText={setAmountText}
         maxLength={10}
       />
-      <TextField
-        label={strings.expenses.description}
-        placeholder={strings.expenses.descriptionHint}
-        value={description}
-        onChangeText={setDescription}
-        maxLength={80}
-      />
+      <DescriptionField value={description} onChange={setDescription} onPick={fillIn} />
       <Field label={strings.expenses.date}>
         <DateField label={strings.expenses.date} value={date} onChange={setDate} />
       </Field>

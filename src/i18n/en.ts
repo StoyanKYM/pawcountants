@@ -1,10 +1,34 @@
 const countExpenses = (count: number) => (count === 1 ? '1 expense' : `${count} expenses`);
 
 /**
- * Every text the user can see lives here, never inside a screen.
- * To add a language, copy this file (for example bg.ts) and translate the values.
+ * Every text the user can see lives here, never inside a screen. bg.ts has the same texts in
+ * Bulgarian, and TypeScript complains when one of the two files misses a text.
+ * The pictures and the name of the app are the same in every language.
  */
 export const en = {
+  /** How amounts look, for example "€1,234.50". */
+  locale: 'en-IE',
+  /** Between euro and cents, when the user types an amount. */
+  decimal: '.',
+  dates: {
+    months: [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ],
+    shortMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    /** Sunday is first, as in JavaScript. */
+    shortDays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  },
   save: 'Save',
   cancel: 'Cancel',
   delete: 'Delete',
@@ -17,6 +41,33 @@ export const en = {
     retry: 'Try again',
     details: (message: string) => `Details: ${message}`,
   },
+  /** The two screens that a new user sees once. */
+  welcome: {
+    language: 'Choose your language',
+    // The space inside the name keeps its two words on one line.
+    hello: 'Welcome to Smart\u00a0Reports!',
+    about: 'We are three small accountants, and we keep your expenses in order.',
+    free: 'Completely free',
+    freeDetails: 'No payments and no subscriptions.',
+    noAds: 'No ads',
+    noAdsDetails: 'Nowhere in the app.',
+    noAccount: 'No registration',
+    noAccountDetails: 'One less password to remember.',
+    private: 'Your spending is yours',
+    privateDetails: 'We do not collect names, receipts or spending habits.',
+    next: 'Next',
+    onlyHere: 'Your expenses are only on this phone',
+    onlyHereDetails:
+      'We cannot see them, and we cannot bring them back. So make a backup from time to time.',
+    where: 'Settings, then Backup',
+    whereDetails: 'One file with everything. Keep it outside this phone.',
+    when: 'Once a month is enough',
+    whenDetails: 'Home reminds you when it is time.',
+    newPhone: 'Have a backup already?',
+    newPhoneDetails: 'Restore it from the same place.',
+    back: 'Back',
+    start: 'Start',
+  },
   home: {
     title: 'Home',
     previousMonth: 'Previous month',
@@ -28,6 +79,14 @@ export const en = {
     all: 'Expenses',
     hint: 'Tap an expense to change or delete it.',
     empty: (month: string) => `No expenses in ${month}.`,
+  },
+  search: {
+    open: 'Search expenses',
+    field: 'Name, category or amount',
+    hint: 'Finds expenses from all months.',
+    nothing: (query: string) => `Nothing found for “${query}”.`,
+    found: countExpenses,
+    close: 'Close',
   },
   reminders: {
     title: 'Waiting for an amount',
@@ -89,9 +148,11 @@ export const en = {
   share: {
     button: 'Share report',
     title: 'Share report',
-    description: 'As a PDF to read or print, or as a Word file that you can change.',
+    description:
+      'As a PDF to read or print, as a Word file that you can change, or as an Excel table that calculates.',
     pdf: 'PDF',
     docx: 'Word',
+    xlsx: 'Excel',
     preparing: 'Preparing the file…',
     failed: 'The file could not be shared. Please try again.',
   },
@@ -108,10 +169,26 @@ export const en = {
     savings: 'Savings (separate)',
     byMonth: 'Spent each month',
     yearly: 'Yearly payments coming up',
+    /** The Excel file: its sheets, the titles of its columns, and what stands in "Kind". */
+    expensesSheet: 'Expenses',
+    summarySheet: 'Summary',
+    monthsSheet: 'Months',
+    date: 'Date',
+    description: 'Description',
+    category: 'Category',
+    kind: 'Kind',
+    amount: 'Amount (€)',
+    month: 'Month',
+    spending: 'Spending',
+    saving: 'Savings',
   },
   settings: {
     title: 'Settings',
     logo: 'Smart Reports: scan, track, organize',
+  },
+  language: {
+    title: 'Language',
+    hint: 'For the whole app and your reports. Categories that you have not renamed follow it too.',
   },
   appearance: {
     title: 'Appearance',
@@ -126,9 +203,11 @@ export const en = {
     editTitle: 'Edit expense',
     editHint: 'Opens the expense, to change or delete it',
     amount: 'Amount (€)',
+    amountHint: '0.00',
     amountError: 'Enter an amount, for example 12.50.',
     description: 'Description (optional)',
     descriptionHint: 'For example Barber',
+    suggestionHint: 'Fills in this description with its category, and the amount if it is empty',
     date: 'Date',
     today: 'Today',
     previousDay: 'Previous day',
@@ -174,7 +253,7 @@ export const en = {
     varies: 'Varies',
     askedFor: 'Home asks you for it every time.',
     repeats: 'Repeats',
-    every: (months: number) => (months === 12 ? 'Every year' : 'Every month'),
+    every: (months: number): string => (months === 12 ? 'Every year' : 'Every month'),
     nextDate: 'Next payment',
     next: (date: string) => `next ${date}`,
     waiting: 'waiting',
@@ -202,8 +281,18 @@ export const en = {
   backup: {
     title: 'Backup',
     hint: 'One file with everything in the app, also for a new phone. Anyone who has it can read it, so keep it in a private place like your Google Drive.',
+    last: (date: string) => `Last backup: ${date}.`,
+    never: 'No backup yet.',
     save: 'Save backup',
     saveFailed: 'The backup could not be saved. Please try again.',
+    /** The share menu does not tell the app what the user did there. */
+    isSaved: 'Is the backup in a safe place?',
+    isSavedDetails: 'The app cannot see where the file went. If you say no, it reminds you again.',
+    yes: 'Yes',
+    no: 'No',
+    remindTitle: 'Time for a backup',
+    remindHint: 'If this phone gets lost, a backup brings all your expenses back.',
+    later: 'Remind me in a week',
     restore: 'Restore a backup',
     readFailed: 'The file could not be read. Please try again.',
     notBackup: 'This file is not a backup of Smart Reports, or it is damaged. Nothing was changed.',

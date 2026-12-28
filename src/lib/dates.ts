@@ -1,3 +1,5 @@
+import { strings } from '@/i18n';
+
 /**
  * Expense dates are plain text, "2026-12-26": a day on the calendar with no
  * time or time zone, so it stays the same day when the phone travels.
@@ -24,25 +26,19 @@ export function addDays(text: string, days: number) {
   return toDateText(date);
 }
 
+// The names of the months and days are our own. The phone would write "26.12" in Bulgarian.
+
 /** "2026-12-26" gives "Sat, 26 Dec 2026". */
 export function formatDate(text: string) {
-  return fromDateText(text).toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  const date = fromDateText(text);
+  return `${strings.dates.shortDays[date.getDay()]}, ${formatShortDate(text, '')}`;
 }
 
 /** "26 Dec", or "26 Dec 2025" when `today` is in another year. For lists with little room. */
 export function formatShortDate(text: string, today: string) {
-  const isThisYear = text.slice(0, 4) === today.slice(0, 4);
-
-  return fromDateText(text).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: isThisYear ? undefined : 'numeric',
-  });
+  const [year, month, day] = text.split('-');
+  const short = `${Number(day)} ${strings.dates.shortMonths[Number(month) - 1]}`;
+  return year === today.slice(0, 4) ? short : `${short} ${year}`;
 }
 
 /** A month is text too: "2026-12-26" gives "2026-12". */
@@ -65,17 +61,10 @@ export function dateInMonth(month: string, day: number) {
 }
 
 /** "2026-12" gives "December 2026". */
-export function formatMonth(month: string) {
-  return fromDateText(`${month}-01`).toLocaleDateString('en-GB', {
-    month: 'long',
-    year: 'numeric',
-  });
-}
+export const formatMonth = (month: string) => `${formatMonthName(month)} ${month.slice(0, 4)}`;
 
 /** "2026-12" gives "December". */
-export function formatMonthName(month: string) {
-  return fromDateText(`${month}-01`).toLocaleDateString('en-GB', { month: 'long' });
-}
+export const formatMonthName = (month: string) => strings.dates.months[Number(month.slice(5, 7)) - 1];
 
 /** A period is a month like "2026-12" or a whole year like "2026". */
 export function formatPeriod(period: string) {

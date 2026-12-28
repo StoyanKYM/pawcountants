@@ -1,6 +1,7 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type IconButtonProps = {
@@ -8,10 +9,18 @@ type IconButtonProps = {
   /** Read aloud by screen readers, because the button shows no text. */
   label: string;
   disabled?: boolean;
+  /** With an edge, next to another button. */
+  isOutlined?: boolean;
   onPress: () => void;
 };
 
-export function IconButton({ icon, label, disabled = false, onPress }: IconButtonProps) {
+export function IconButton({
+  icon,
+  label,
+  disabled = false,
+  isOutlined = false,
+  onPress,
+}: IconButtonProps) {
   const theme = useTheme();
 
   return (
@@ -22,6 +31,10 @@ export function IconButton({ icon, label, disabled = false, onPress }: IconButto
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        isOutlined && [
+          styles.outlined,
+          { borderColor: theme.fieldBorder, backgroundColor: theme.card },
+        ],
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}>
@@ -36,6 +49,10 @@ const styles = StyleSheet.create({
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  outlined: {
+    borderWidth: 1,
+    borderRadius: Radius.pill,
   },
   pressed: {
     opacity: 0.6,

@@ -42,9 +42,14 @@ export async function tapOnly(label: string, times = 1) {
 /** Two taps so quick that the screen has no time to change in between. */
 export const doubleTap = (label: string) => tapOnly(label, 2);
 
-/** The back button of an Android phone, for the window that is on top. */
-export const goBackOnPhone = () =>
-  fireEvent(screen.getAllByRole('header').at(-1)!, 'requestClose');
+/** The back button of an Android phone, for the window on top. `inside` is something in it. */
+export async function goBackOnPhone(inside = screen.getAllByRole('header').at(-1)!) {
+  let window = inside.parent;
+  while (window && !window.props.onRequestClose) {
+    window = window.parent;
+  }
+  await fireEvent(window!, 'requestClose');
+}
 
 /** Stops the clock at this moment. The database of the tests still needs setImmediate. */
 export const setClock = (now: Date) =>

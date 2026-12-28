@@ -3,6 +3,8 @@
 - Personal expense app: scan Bulgarian receipts, sort expenses into categories, export monthly and yearly reports. Android first.
 - Work feature by feature: write the code, test it, fix it if needed, then commit. One feature per branch. Do not start the next feature before the current one is tested on a phone.
 - `npm run check` must pass before every commit.
+- Every text exists in English (`src/i18n/en.ts`) and in Bulgarian (`bg.ts`). Address the user with "ти". The logo, the mascots and the name of the app are the same in every language.
+- Names of months and days come from `strings.dates`, never from `toLocaleDateString`. After a change of the language the screens start again (`useRestart`), so a component may keep a text.
 - User-facing texts live in `src/i18n`, colors and spacing in `src/constants/theme.ts`. Never hard-code them in a screen.
 - Store money as whole cents (12.50 EUR is `1250`) together with its currency.
 - Every change to the database goes through `inTransaction` (`src/db/transaction.ts`), and never one inside another.
@@ -10,8 +12,10 @@
 - A backup holds every table and is restored through the migrations, so a new step needs no extra code. When a table gets new values that the app relies on, add them to `checkValues` in `src/db/backup.ts`.
 - After an `await` the user can be on another screen, or may have closed the form. Check that before opening or closing anything.
 - The QR code of a receipt (Ordinance N-18) is read in `src/lib/receipt.ts`. In tests use invented codes only, never one from a real receipt.
-- Never commit `receipts/`, `.env` files or API keys. The repository will be public.
+- Never commit `receipts/`, `ideas/`, `.env` files or API keys. The repository will be public.
 - Design documents go in `design/`. Follow `design/design.md`, and keep `src/constants/theme.ts` in step with it.
+- A new user sees the two welcome screens once (`src/components/welcome.tsx`). They and the README promise that we collect nothing, so a package that sends data anywhere needs the owner's yes and an honest line in README under Privacy. The tests skip these screens (`jest.setup.ts`).
+- The license is GPL-3.0 with the additions in `LICENSE-ADDITIONS.md`. Before you add a package, check that its license fits.
 - The fox stands for expenses, the kiwi for scanning, the hedgehog for reports.
 
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.

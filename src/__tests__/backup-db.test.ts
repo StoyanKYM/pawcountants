@@ -20,6 +20,7 @@ import { DATABASE_VERSION, getVersion, prepareDatabase } from '@/db/database';
 import { addExpense, getExpenses, getReceiptExpense } from '@/db/expenses';
 import { addDueExpenses, addRecurring, getRecurring } from '@/db/recurring';
 import { getSetting, saveSetting } from '@/db/settings';
+import { finishWelcome, needsWelcome } from '@/db/welcome';
 
 const { openTestDatabase } = jest.requireMock('expo-sqlite');
 
@@ -58,6 +59,7 @@ async function openUsedPhone() {
   await addRecurring(db, rent, DAY);
   await addRecurring(db, { ...rent, name: 'Water', amount: null }, DAY);
   await saveSetting(db, 'appearance', 'dark');
+  await finishWelcome(db);
   return db;
 }
 
@@ -129,7 +131,22 @@ test('the same backup can be restored again', async () => {
   await restoreBackup(phone, backup);
 
   expect(await readAll(phone)).toEqual(before);
-  expect(await createBackup(phone, DAY)).toEqual(backup);
+  const { settings, ...others } = (await createBackup(phone, DAY)).tables;
+  expect({ ...others, settings: settings.filter(({ key }) => key !== 'lastBackup') }).toEqual(
+    backup.tables
+  );
+});
+
+test('a backup from before the welcome screens does not bring them back', async () => {
+  jest.mocked(needsWelcome).mockRestore(); // See jest.setup.ts.
+  const old = await openPhone();
+  await addExpense(old, expense);
+  const backup = throughFile(await createBackup(old, DAY));
+
+  const phone = await openPhone();
+  expect(await needsWelcome(phone)).toBe(true);
+  await restoreBackup(phone, backup);
+  expect(await needsWelcome(phone)).toBe(false);
 });
 
 test.each([1, 2, 3, 4, 5, 6])('a backup from version %i is updated', async (version) => {

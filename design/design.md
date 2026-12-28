@@ -14,6 +14,9 @@ the mint sky from the logo. Everything you read or tap lies on a calm cream page
 | Kiwi, with a phone | Scanning | Scan |
 | Hedgehog, with folders | Reports | Reports |
 
+A new user meets all three together, on the first welcome screen. The hedgehog, who keeps the
+folders, explains the backup on the second one.
+
 ## Colors
 
 All text has a contrast of at least 4.5 to 1, and field borders at least 3 to 1.
@@ -56,8 +59,10 @@ under the SIL Open Font License.
 
 ## Rules
 
-- One main (filled) button on a screen.
-- One mascot on a screen, and only on the sky. Never on forms or in errors.
+- One main (filled) button on a screen. An action next to it is a round button with an edge and an icon.
+- One mascot on a screen, and only on the sky. Never on forms or in errors. Only the first
+  welcome screen has all three.
+- The pictures, with the words on them, are the same in every language.
 - A title never stands between two buttons, or it looks like a button itself.
 - The user chooses light, dark or the phone's own theme in Settings. Every screen must work in both.
 - Red is only for errors and deleting. A Delete button has a red edge, is never filled, stands

@@ -1,18 +1,36 @@
 import { createContext, Fragment, useContext, useState, type ReactNode } from 'react';
 
-const RestartContext = createContext(() => {});
+/** A tab, by the address of its file in src/app. */
+export type Tab = '/' | '/settings';
 
-/** Gives a function that starts all screens again, so that they load everything from the start. */
-export const useRestart = () => useContext(RestartContext);
+const RestartContext = createContext<{ restart: (tab?: Tab) => void; firstTab: Tab }>({
+  restart: () => {},
+  firstTab: '/',
+});
 
-/** What is inside starts again when all of its data was replaced. */
+/**
+ * Gives a function that starts all screens again, so that they load and draw everything from the
+ * start. Then it opens Home, or the given tab.
+ */
+export const useRestart = () => useContext(RestartContext).restart;
+
+/** The tab to open when the screens start. */
+export const useFirstTab = () => useContext(RestartContext).firstTab;
+
+/** What is inside starts again after a change that touches everything, like another language. */
 export function RestartProvider({ children }: { children: ReactNode }) {
-  const [restarts, setRestarts] = useState(0);
+  const [{ count, firstTab }, setStart] = useState<{ count: number; firstTab: Tab }>({
+    count: 0,
+    firstTab: '/',
+  });
+
+  const restart = (tab: Tab = '/') =>
+    setStart((before) => ({ count: before.count + 1, firstTab: tab }));
 
   return (
-    <RestartContext.Provider value={() => setRestarts((count) => count + 1)}>
+    <RestartContext.Provider value={{ restart, firstTab }}>
       {/* React throws away everything under an old key. */}
-      <Fragment key={restarts}>{children}</Fragment>
+      <Fragment key={count}>{children}</Fragment>
     </RestartContext.Provider>
   );
 }

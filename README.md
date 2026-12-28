@@ -2,7 +2,20 @@
 
 Personal expense app for Android: scan receipts, sort expenses, export monthly and yearly reports.
 
-**Status:** early development. Scan the QR code of a Bulgarian receipt and the amount and date are filled in. Home shows what you spent and saved each month, and Reports sums up a month or a whole year, which you can share as a PDF or a Word file. You can add, change and delete expenses there, and split one receipt into several categories. Recurring expenses add themselves, or Home asks for the amount when it is different every time. They, your categories and the light or dark theme are in Settings, where you can also save everything to a backup file and restore it.
+**Status:** early development, in English and Bulgarian.
+
+- **Scan** the QR code of a Bulgarian receipt, and the amount and the date are filled in.
+- **Home** shows what you spent and saved each month. Add, change, delete and search expenses, and split one receipt into several categories. While you type a description, it suggests what you used before.
+- **Reports** sums up a month or a whole year. Share it as a PDF, a Word file or an Excel table.
+- **Settings** has your categories, the recurring expenses, the language, the light or dark theme, and a backup of everything in one file.
+
+It is completely free, without ads and without registration.
+
+## Privacy
+
+We do not collect anything: no names, no receipts, no spending habits. The expenses stay in a database on your phone, and a backup file goes only where you send it.
+
+One part comes from Google: the reader of the QR codes (ML Kit). It reads them on the phone and does not send the receipts anywhere, but it reports to Google how the reader works, together with technical data about the phone and the app. See [the terms of ML Kit](https://developers.google.com/ml-kit/terms).
 
 ## Run it on your phone
 
@@ -33,29 +46,16 @@ This runs the type check, the linter and the tests.
 | `src/db/` | The database on the phone (SQLite): tables and queries |
 | `src/hooks/` | Shared React hooks |
 | `src/lib/` | Small helpers for money, dates, totals, receipts, recurring payments and files |
-| `src/i18n/` | All texts the user sees |
+| `src/i18n/` | All texts the user sees, in English and Bulgarian |
 | `src/__tests__/` | Tests |
 | `__mocks__/` | Stand-ins for the parts of the phone, like its database and camera, used only by the tests |
 | `design/` | Design documents |
 | `receipts/` | Sample receipts for testing. Local only, ignored by Git |
-
-## Roadmap
-
-- [x] 0. Skeleton
-- [x] 1. Categories: add, rename, reorder, delete
-- [x] 2. Add an expense by hand
-- [x] 3. Edit and delete an expense
-- [x] 4. Current month on Home, with savings apart from spending
-- [x] 5. Recurring expenses: monthly or yearly, added automatically or with a reminder
-- [x] 6. Scan the receipt QR code: total, date, duplicates, last category and description of the cash register
-- [x] 7. Split one expense into several categories
-- [x] 8. Monthly and yearly reports
-- [x] 9. Share a report as a PDF or a Word file
-- [x] 10. Backup: save everything to a file, and restore it on this or another phone
-- [ ] 11. Last of all: read the store and items from a photo with AI, using your own API key
 
 ## License
 
 Copyright (C) 2026 Stoyan
 
 Smart Reports is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it. If you share a changed version, you must share its source code under the same license.
+
+The [additions to the license](LICENSE-ADDITIONS.md) allow the QR reader of Google and the app stores. The name, the logo and the mascots are not under the GPL.

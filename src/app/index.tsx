@@ -1,17 +1,21 @@
 import { useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
+import { BackupReminder } from '@/components/backup-reminder';
 import { Button } from '@/components/button';
 import { CategoryTotals, getFullBar } from '@/components/category-totals';
 import { ExpenseForm } from '@/components/expense-form';
 import { ExpenseRow } from '@/components/expense-row';
+import { IconButton } from '@/components/icon-button';
 import { Page } from '@/components/page';
 import { PeriodSwitcher } from '@/components/period-switcher';
 import { Reminders } from '@/components/reminders';
+import { SearchScreen } from '@/components/search-screen';
 import { Totals } from '@/components/totals';
 import { Spacing, Typography } from '@/constants/theme';
 import type { Expense } from '@/db/expenses';
 import type { Recurring } from '@/db/recurring';
+import { useBackup } from '@/hooks/use-backup';
 import { useCategories } from '@/hooks/use-categories';
 import { useExpenses } from '@/hooks/use-expenses';
 import { useTheme } from '@/hooks/use-theme';
@@ -25,10 +29,12 @@ export default function HomeScreen() {
   const { categories, add: addCategory } = useCategories();
   const { month, expenses, reminders, moveMonth, add, update, remove, answer, skip } =
     useExpenses();
+  const backup = useBackup();
   /** The expense being changed, 'new' while adding one, or null when the form is closed. */
   const [editing, setEditing] = useState<Expense | 'new' | null>(null);
   /** The reminder whose amount is being entered. */
   const [answering, setAnswering] = useState<Recurring | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
 
   const changing = editing === 'new' ? null : editing;
   const { spendingTotals, savingsTotals, spent, saved } = summarize(expenses ?? []);
@@ -55,8 +61,15 @@ export default function HomeScreen() {
           renderItem={({ item }) => <ExpenseRow expense={item} onPress={() => setEditing(item)} />}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
-            reminders.length > 0 || expenses?.length ? (
+            backup.isDue || reminders.length > 0 || expenses?.length ? (
               <View style={styles.sections}>
+                {backup.isDue && (
+                  <BackupReminder
+                    isBusy={backup.isBusy}
+                    onSave={backup.save}
+                    onPostpone={backup.postpone}
+                  />
+                )}
                 {reminders.length > 0 && (
                   <Reminders reminders={reminders} onAnswer={setAnswering} />
                 )}
@@ -97,8 +110,16 @@ export default function HomeScreen() {
             ) : undefined
           }
         />
-        <View style={styles.add}>
-          <Button label={strings.expenses.add} onPress={() => setEditing('new')} />
+        <View style={styles.actions}>
+          <View style={styles.add}>
+            <Button label={strings.expenses.add} onPress={() => setEditing('new')} />
+          </View>
+          <IconButton
+            icon={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
+            label={strings.search.open}
+            isOutlined
+            onPress={() => setIsSearching(true)}
+          />
         </View>
       </Page>
 
@@ -110,6 +131,15 @@ export default function HomeScreen() {
           onDelete={changing ? () => remove(changing) : undefined}
           onAddCategory={addCategory}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {isSearching && (
+        <SearchScreen
+          categories={categories}
+          onUpdate={update}
+          onDelete={remove}
+          onAddCategory={addCategory}
+          onClose={() => setIsSearching(false)}
         />
       )}
       {answering && (
@@ -144,8 +174,13 @@ const styles = StyleSheet.create({
     margin: 'auto',
     textAlign: 'center',
   },
-  add: {
+  actions: {
+    flexDirection: 'row',
     paddingHorizontal: Spacing.large,
     paddingVertical: Spacing.medium,
+    gap: Spacing.small,
+  },
+  add: {
+    flex: 1,
   },
 });

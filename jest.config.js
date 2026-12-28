@@ -10,6 +10,7 @@ for (const transformer of Object.values(preset.transform)) {
 /** @type {import('jest').Config} */
 module.exports = {
   ...preset,
+  setupFilesAfterEnv: [...(preset.setupFilesAfterEnv ?? []), '<rootDir>/jest.setup.ts'],
   modulePathIgnorePatterns: ['<rootDir>/dist/'],
   // The very first run also compiles everything, which takes longer than the usual 5 seconds.
   testTimeout: 30_000,
