@@ -42,7 +42,7 @@ export const bg: typeof en = {
   },
   welcome: {
     language: 'Избери език',
-    hello: 'Здравей от Smart\u00a0Reports!',
+    hello: 'Здравей от Pawcountants!',
     about: 'Ние сме трима малки счетоводители и пазим разходите ти в ред.',
     free: 'Напълно безплатно',
     freeDetails: 'Без плащания и без абонаменти.',
@@ -179,7 +179,7 @@ export const bg: typeof en = {
   },
   settings: {
     title: 'Настройки',
-    logo: 'Лого на Smart Reports',
+    logo: 'Лого на Pawcountants',
   },
   language: {
     title: 'Език',
@@ -289,7 +289,7 @@ export const bg: typeof en = {
     later: 'Напомни след седмица',
     restore: 'Възстанови от копие',
     readFailed: 'Файлът не можа да се прочете. Опитай пак.',
-    notBackup: 'Този файл не е копие от Smart Reports или е повреден. Нищо не е променено.',
+    notBackup: 'Този файл не е копие от Pawcountants или е повреден. Нищо не е променено.',
     tooNew: 'Копието е от по-нова версия на приложението. Първо обнови приложението. Нищо не е променено.',
     question: 'Да се възстанови ли това копие?',
     found: (date: string, count: number) => `То е от ${date} и в него има ${countExpenses(count)}.`,

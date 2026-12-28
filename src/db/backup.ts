@@ -5,7 +5,10 @@ import { insertSetting } from '@/db/settings';
 import { inTransaction } from '@/db/transaction';
 import { isDateText } from '@/lib/dates';
 
-/** Tells a backup apart from any other JSON file. Never change it, or old backups stop working. */
+/**
+ * Tells a backup apart from any other JSON file. It is the first name of the app. Never change it, or
+ * old backups stop working.
+ */
 const APP = 'smart-reports';
 
 type Row = Record<string, unknown>;

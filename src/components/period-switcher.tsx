@@ -20,7 +20,7 @@ export function PeriodSwitcher({ label, previousLabel, nextLabel, onMove }: Peri
   return (
     <View style={styles.row}>
       <IconButton
-        icon={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }}
+        icon={{ android: 'chevron_left', web: 'chevron_left' }}
         label={previousLabel}
         onPress={() => onMove(-1)}
       />
@@ -32,7 +32,7 @@ export function PeriodSwitcher({ label, previousLabel, nextLabel, onMove }: Peri
         {label}
       </Text>
       <IconButton
-        icon={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+        icon={{ android: 'chevron_right', web: 'chevron_right' }}
         label={nextLabel}
         onPress={() => onMove(1)}
       />

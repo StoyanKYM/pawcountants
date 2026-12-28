@@ -105,7 +105,7 @@ function AppTabs() {
         options={{
           title: strings.home.title,
           tabBarAccessibilityLabel: strings.home.title,
-          tabBarIcon: tabIcon({ ios: 'house', android: 'home', web: 'home' }),
+          tabBarIcon: tabIcon({ android: 'home', web: 'home' }),
         }}
       />
       <Tabs.Screen
@@ -113,11 +113,7 @@ function AppTabs() {
         options={{
           title: strings.scan.title,
           tabBarAccessibilityLabel: strings.scan.title,
-          tabBarIcon: tabIcon({
-            ios: 'qrcode.viewfinder',
-            android: 'qr_code_scanner',
-            web: 'qr_code_scanner',
-          }),
+          tabBarIcon: tabIcon({ android: 'qr_code_scanner', web: 'qr_code_scanner' }),
         }}
       />
       <Tabs.Screen
@@ -125,7 +121,7 @@ function AppTabs() {
         options={{
           title: strings.reports.title,
           tabBarAccessibilityLabel: strings.reports.title,
-          tabBarIcon: tabIcon({ ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' }),
+          tabBarIcon: tabIcon({ android: 'bar_chart', web: 'bar_chart' }),
         }}
       />
       <Tabs.Screen
@@ -133,7 +129,7 @@ function AppTabs() {
         options={{
           title: strings.settings.title,
           tabBarAccessibilityLabel: strings.settings.title,
-          tabBarIcon: tabIcon({ ios: 'gearshape', android: 'settings', web: 'settings' }),
+          tabBarIcon: tabIcon({ android: 'settings', web: 'settings' }),
         }}
       />
     </Tabs>

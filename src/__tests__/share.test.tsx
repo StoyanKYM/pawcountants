@@ -47,10 +47,10 @@ test('a month goes to the share menu as a Word file', async () => {
   await press(text.docx);
   await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
 
-  const uri = 'file:///cache/Smart-Reports-2026-12.docx';
+  const uri = 'file:///cache/Pawcountants-2026-12.docx';
   expect(share).toHaveBeenCalledWith(uri, {
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    dialogTitle: 'Smart-Reports-2026-12.docx',
+    dialogTitle: 'Pawcountants-2026-12.docx',
   });
   const xml = strFromU8(unzipSync(files.get(uri)!)['word/document.xml']);
   expect(xml).toContain('Expenses December 2026');
@@ -68,7 +68,7 @@ test('a year goes to the share menu as a PDF with a good name', async () => {
   expect(print).toHaveBeenCalledWith(
     expect.objectContaining({ html: expect.stringContaining('Expenses 2026') })
   );
-  const uri = 'file:///cache/Smart-Reports-2026.pdf';
+  const uri = 'file:///cache/Pawcountants-2026.pdf';
   expect(share).toHaveBeenCalledWith(uri, expect.objectContaining({ mimeType: 'application/pdf' }));
   expect(strFromU8(files.get(uri)!)).toBe('%PDF');
 });
@@ -78,10 +78,10 @@ test('a month goes to the share menu as an Excel table', async () => {
   await press(text.xlsx);
   await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
 
-  const uri = 'file:///cache/Smart-Reports-2026-12.xlsx';
+  const uri = 'file:///cache/Pawcountants-2026-12.xlsx';
   expect(share).toHaveBeenCalledWith(uri, {
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    dialogTitle: 'Smart-Reports-2026-12.xlsx',
+    dialogTitle: 'Pawcountants-2026-12.xlsx',
   });
   expect(strFromU8(unzipSync(files.get(uri)!)['xl/worksheets/sheet1.xml'])).toContain('Наем');
 });
@@ -137,7 +137,7 @@ test('a dialog that stays open over the new year shares the report it was opened
   await press(text.docx);
 
   await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
-  expect([...files.keys()]).toEqual(['file:///cache/Smart-Reports-2026-12.docx']);
+  expect([...files.keys()]).toEqual(['file:///cache/Pawcountants-2026-12.docx']);
 });
 
 test('when it fails, the app says so and it can be tried again', async () => {

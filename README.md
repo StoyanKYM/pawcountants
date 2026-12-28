@@ -1,4 +1,4 @@
-# Smart Reports
+# Pawcountants
 
 Personal expense app for Android: scan receipts, sort expenses, export monthly and yearly reports.
 
@@ -56,6 +56,6 @@ This runs the type check, the linter and the tests.
 
 Copyright (C) 2026 Stoyan
 
-Smart Reports is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it. If you share a changed version, you must share its source code under the same license.
+Pawcountants is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it. If you share a changed version, you must share its source code under the same license.
 
-The [additions to the license](LICENSE-ADDITIONS.md) allow the QR reader of Google and the app stores. The name, the logo and the mascots are not under the GPL.
+The [additions to the license](LICENSE-ADDITIONS.md) allow the QR reader of Google. The name, the logo and the mascots are not under the GPL.

@@ -37,13 +37,13 @@ export function CategoryRow({ category, isFirst, isLast, onEdit, onMove }: Categ
         </View>
       </Pressable>
       <IconButton
-        icon={{ ios: 'chevron.up', android: 'keyboard_arrow_up', web: 'keyboard_arrow_up' }}
+        icon={{ android: 'keyboard_arrow_up', web: 'keyboard_arrow_up' }}
         label={strings.categories.moveUp(category.name)}
         disabled={isFirst}
         onPress={() => onMove(-1)}
       />
       <IconButton
-        icon={{ ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' }}
+        icon={{ android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' }}
         label={strings.categories.moveDown(category.name)}
         disabled={isLast}
         onPress={() => onMove(1)}

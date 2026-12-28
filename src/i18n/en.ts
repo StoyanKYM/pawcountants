@@ -44,8 +44,7 @@ export const en = {
   /** The two screens that a new user sees once. */
   welcome: {
     language: 'Choose your language',
-    // The space inside the name keeps its two words on one line.
-    hello: 'Welcome to Smart\u00a0Reports!',
+    hello: 'Welcome to Pawcountants!',
     about: 'We are three small accountants, and we keep your expenses in order.',
     free: 'Completely free',
     freeDetails: 'No payments and no subscriptions.',
@@ -184,7 +183,7 @@ export const en = {
   },
   settings: {
     title: 'Settings',
-    logo: 'Smart Reports: scan, track, organize',
+    logo: 'Pawcountants: scan, track, organize',
   },
   language: {
     title: 'Language',
@@ -295,7 +294,7 @@ export const en = {
     later: 'Remind me in a week',
     restore: 'Restore a backup',
     readFailed: 'The file could not be read. Please try again.',
-    notBackup: 'This file is not a backup of Smart Reports, or it is damaged. Nothing was changed.',
+    notBackup: 'This file is not a backup of Pawcountants, or it is damaged. Nothing was changed.',
     tooNew: 'This backup is from a newer version of the app. Update the app first. Nothing was changed.',
     question: 'Restore this backup?',
     found: (date: string, count: number) => `It is from ${date} and has ${countExpenses(count)}.`,

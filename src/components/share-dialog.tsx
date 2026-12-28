@@ -34,7 +34,7 @@ export function ShareDialog({ period, onClose }: ShareDialogProps) {
       categories: await getCategories(db),
       recurring: await getRecurring(db),
     };
-    const file = await makeReportFile(content, `Smart-Reports-${period}`, format);
+    const file = await makeReportFile(content, `Pawcountants-${period}`, format);
     // The user can press Cancel while the file is being made.
     if (isOpen()) {
       await openShareMenu(file, format);

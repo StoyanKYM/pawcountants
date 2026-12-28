@@ -34,7 +34,7 @@ export function DateField({ label, value, onChange }: DateFieldProps) {
   return (
     <View style={[styles.field, { borderColor: theme.fieldBorder, backgroundColor: theme.card }]}>
       <IconButton
-        icon={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }}
+        icon={{ android: 'chevron_left', web: 'chevron_left' }}
         label={strings.expenses.previousDay}
         onPress={() => onChange(addDays(value, -1))}
       />
@@ -47,7 +47,7 @@ export function DateField({ label, value, onChange }: DateFieldProps) {
         <Text style={[Typography.label, { color: theme.text }]}>{shownDate}</Text>
       </Pressable>
       <IconButton
-        icon={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+        icon={{ android: 'chevron_right', web: 'chevron_right' }}
         label={strings.expenses.nextDay}
         onPress={() => onChange(addDays(value, 1))}
       />

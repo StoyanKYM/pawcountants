@@ -42,17 +42,17 @@ export function Welcome({ onDone }: { onDone: () => void }) {
         description={text.onlyHereDetails}
         points={[
           {
-            icon: { ios: 'gearshape', android: 'settings', web: 'settings' },
+            icon: { android: 'settings', web: 'settings' },
             title: text.where,
             details: text.whereDetails,
           },
           {
-            icon: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
+            icon: { android: 'calendar_month', web: 'calendar_month' },
             title: text.when,
             details: text.whenDetails,
           },
           {
-            icon: { ios: 'arrow.counterclockwise', android: 'restore', web: 'restore' },
+            icon: { android: 'restore', web: 'restore' },
             title: text.newPhone,
             details: text.newPhoneDetails,
           },
@@ -75,22 +75,22 @@ export function Welcome({ onDone }: { onDone: () => void }) {
       description={text.about}
       points={[
         {
-          icon: { ios: 'gift', android: 'redeem', web: 'redeem' },
+          icon: { android: 'redeem', web: 'redeem' },
           title: text.free,
           details: text.freeDetails,
         },
         {
-          icon: { ios: 'nosign', android: 'block', web: 'block' },
+          icon: { android: 'block', web: 'block' },
           title: text.noAds,
           details: text.noAdsDetails,
         },
         {
-          icon: { ios: 'person', android: 'no_accounts', web: 'no_accounts' },
+          icon: { android: 'no_accounts', web: 'no_accounts' },
           title: text.noAccount,
           details: text.noAccountDetails,
         },
         {
-          icon: { ios: 'lock', android: 'lock', web: 'lock' },
+          icon: { android: 'lock', web: 'lock' },
           title: text.private,
           details: text.privateDetails,
         },

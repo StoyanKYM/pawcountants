@@ -52,7 +52,7 @@ export function useBackup() {
 
   async function save() {
     const backup = await createBackup(db, today);
-    const name = `Smart-Reports-Backup-${today}.json`;
+    const name = `Pawcountants-Backup-${today}.json`;
     await openShareMenu(await makeFile(name, JSON.stringify(backup)), 'json');
 
     // The user can leave the share menu without choosing anything, and the app cannot tell.

@@ -31,7 +31,7 @@ const { files, chooseFile } = expoFileSystem as unknown as {
   chooseFile: (uri: string | null) => void;
 };
 const share = jest.mocked(shareAsync);
-const saved = 'file:///cache/Smart-Reports-Backup-2026-12-28.json';
+const saved = 'file:///cache/Pawcountants-Backup-2026-12-28.json';
 
 let alert: jest.SpyInstance;
 let openAgainOn: (date: Date) => Promise<void>;
@@ -75,7 +75,7 @@ test('a backup goes to the share menu, with the day in its name', async () => {
 
   expect(share).toHaveBeenCalledWith(saved, {
     mimeType: 'application/json',
-    dialogTitle: 'Smart-Reports-Backup-2026-12-28.json',
+    dialogTitle: 'Pawcountants-Backup-2026-12-28.json',
   });
   expect(backupDb.parseBackup(files.get(saved)!)!.tables.expenses).toMatchObject([
     { description: 'Barber', amount: 5500 },

@@ -1,6 +1,6 @@
-# Smart Reports: project rules
+# Pawcountants: project rules
 
-- Personal expense app: scan Bulgarian receipts, sort expenses into categories, export monthly and yearly reports. Android first.
+- Personal expense app: scan Bulgarian receipts, sort expenses into categories, export monthly and yearly reports. Only for Android. The web version is there for tests, and there is no version for iPhone.
 - Work feature by feature: write the code, test it, fix it if needed, then commit. One feature per branch. Do not start the next feature before the current one is tested on a phone.
 - `npm run check` must pass before every commit.
 - Every text exists in English (`src/i18n/en.ts`) and in Bulgarian (`bg.ts`). Address the user with "ти". The logo, the mascots and the name of the app are the same in every language.
@@ -16,6 +16,7 @@
 - Design documents go in `design/`. Follow `design/design.md`, and keep `src/constants/theme.ts` in step with it.
 - A new user sees the two welcome screens once (`src/components/welcome.tsx`). They and the README promise that we collect nothing, so a package that sends data anywhere needs the owner's yes and an honest line in README under Privacy. The tests skip these screens (`jest.setup.ts`).
 - The license is GPL-3.0 with the additions in `LICENSE-ADDITIONS.md`. Before you add a package, check that its license fits.
+- The app was first called Smart Reports. Three hidden places keep `smart-reports`, so that nobody loses expenses: `DATABASE_NAME`, the mark inside a backup (`APP` in `src/db/backup.ts`) and `slug` in `app.json`. Expo Go keeps the data by `slug`, so change that one only after a backup, together with the first APK.
 - The fox stands for expenses, the kiwi for scanning, the hedgehog for reports.
 
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.

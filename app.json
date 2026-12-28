@@ -1,11 +1,12 @@
 {
   "expo": {
-    "name": "Smart Reports",
+    "name": "Pawcountants",
     "slug": "smart-reports",
     "version": "1.0.0",
+    "platforms": ["android", "web"],
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "smartreports",
+    "scheme": "pawcountants",
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
@@ -37,7 +38,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Smart Reports uses the camera to read the QR code on your receipts.",
+          "cameraPermission": "Pawcountants uses the camera to read the QR code on your receipts.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

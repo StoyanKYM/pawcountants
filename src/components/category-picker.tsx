@@ -41,7 +41,7 @@ export function CategoryPicker({ categories, selectedId, onSelect, onAdd }: Cate
             pressed && styles.pressed,
           ]}>
           <SymbolView
-            name={{ ios: 'plus', android: 'add', web: 'add' }}
+            name={{ android: 'add', web: 'add' }}
             tintColor={theme.primary}
             size={20}
           />

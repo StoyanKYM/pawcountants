@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { inTransaction } from '@/db/transaction';
 import { en } from '@/i18n/en';
 
+/** The first name of the app. Never change it, or the app opens an empty database. */
 export const DATABASE_NAME = 'smart-reports.db';
 
 /**

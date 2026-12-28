@@ -115,7 +115,7 @@ export default function HomeScreen() {
             <Button label={strings.expenses.add} onPress={() => setEditing('new')} />
           </View>
           <IconButton
-            icon={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
+            icon={{ android: 'search', web: 'search' }}
             label={strings.search.open}
             isOutlined
             onPress={() => setIsSearching(true)}

@@ -1,4 +1,4 @@
-# Smart Reports design
+# Pawcountants design
 
 An original look, built from the app's own logo and mascots. Nothing here is
 taken from another product. `src/constants/theme.ts` holds the same values in code.

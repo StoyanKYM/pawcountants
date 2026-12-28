@@ -16,7 +16,7 @@ import {
   saveCategoryOrder,
   updateCategory,
 } from '@/db/categories';
-import { DATABASE_VERSION, getVersion, prepareDatabase } from '@/db/database';
+import { DATABASE_NAME, DATABASE_VERSION, getVersion, prepareDatabase } from '@/db/database';
 import { addExpense, getExpenses, getReceiptExpense } from '@/db/expenses';
 import { addDueExpenses, addRecurring, getRecurring } from '@/db/recurring';
 import { getSetting, saveSetting } from '@/db/settings';
@@ -135,6 +135,10 @@ test('the same backup can be restored again', async () => {
   expect({ ...others, settings: settings.filter(({ key }) => key !== 'lastBackup') }).toEqual(
     backup.tables
   );
+});
+
+test('the new name of the app does not hide the expenses that are already there', () => {
+  expect(DATABASE_NAME).toBe('smart-reports.db');
 });
 
 test('a backup from before the welcome screens does not bring them back', async () => {
