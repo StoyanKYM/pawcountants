@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Pawcountants",
-    "slug": "smart-reports",
+    "slug": "pawcountants",
     "version": "1.0.0",
     "platforms": ["android", "web"],
     "orientation": "portrait",
