@@ -304,6 +304,15 @@ export const bg: typeof en = {
     restoredDetails: (count: number) => `От него дойдоха ${countExpenses(count)}.`,
     restoreFailed: 'Копието не можа да се възстанови. Може да е повредено. Нищо не е променено.',
   },
+  feedback: {
+    title: 'Обратна връзка',
+    hint: 'Намери грешка или имаш идея? Виждаш съобщението и ти го изпращаш. В GitHub всеки може да го прочете и ти трябва профил там.',
+    email: 'Пиши ни имейл',
+    github: 'Пиши в GitHub',
+    subject: 'Pawcountants: обратна връзка',
+    failed: 'Няма приложение, което да отвори това',
+    failedDetails: (address: string) => `Можеш да ни пишеш тук: ${address}`,
+  },
   categories: {
     title: 'Категории',
     hint: 'Всеки разход е в една от тях. Докосни име, за да го промениш или да отбележиш, че е за спестявания.',

@@ -309,6 +309,15 @@ export const en = {
     restoredDetails: (count: number) => `The app has ${countExpenses(count)} from the backup.`,
     restoreFailed: 'The backup could not be restored. It may be damaged. Nothing was changed.',
   },
+  feedback: {
+    title: 'Feedback',
+    hint: 'Found a problem, or have an idea? You see the message and send it yourself. On GitHub everybody can read it, and you need an account there.',
+    email: 'Write an email',
+    github: 'Write on GitHub',
+    subject: 'Pawcountants: feedback',
+    failed: 'No app could open this',
+    failedDetails: (address: string) => `You can write to us here: ${address}`,
+  },
   categories: {
     title: 'Categories',
     hint: 'Every expense belongs to one of these. Tap a name to change it or mark it as savings.',

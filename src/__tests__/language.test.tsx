@@ -70,7 +70,7 @@ describe('the texts', () => {
   });
 
   test('in Bulgarian have no Latin letters, except in names', () => {
-    const names = /Pawcountants|Google Drive|PDF|Word|Excel|QR|bg-BG/g;
+    const names = /Pawcountants|Google Drive|GitHub|PDF|Word|Excel|QR|bg-BG/g;
     for (const [place, text] of list(bg)) {
       for (const example of [0, 1, 2]) {
         expect([place, say(text, example).replace(names, '')]).toEqual([

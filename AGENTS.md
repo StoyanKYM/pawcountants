@@ -6,6 +6,7 @@
 - Every text exists in English (`src/i18n/en.ts`) and in Bulgarian (`bg.ts`). Address the user with "ти". The logo, the mascots and the name of the app are the same in every language.
 - Names of months and days come from `strings.dates`, never from `toLocaleDateString`. After a change of the language the screens start again (`useRestart`), so a component may keep a text.
 - User-facing texts live in `src/i18n`, colors and spacing in `src/constants/theme.ts`. Never hard-code them in a screen.
+- The email for feedback is in `src/constants/links.ts`, in `README.md` and in the privacy policy on the website, in both languages. Change it everywhere together.
 - Store money as whole cents (12.50 EUR is `1250`) together with its currency.
 - Every change to the database goes through `inTransaction` (`src/db/transaction.ts`), and never one inside another.
 - Read today's date with `useToday()` when it is shown. React Compiler keeps the result of `new Date()` in a component, so it goes out of date.

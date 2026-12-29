@@ -9,7 +9,7 @@ Personal expense app for Android: scan receipts, sort expenses, export monthly a
 - **Scan** the QR code of a Bulgarian receipt, and the amount and the date are filled in.
 - **Home** shows what you spent and saved each month. Add, change, delete and search expenses, and split one receipt into several categories. While you type a description, it suggests what you used before.
 - **Reports** sums up a month or a whole year. Share it as a PDF, a Word file or an Excel table.
-- **Settings** has your categories, the recurring expenses, the language, the light or dark theme, and a backup of everything in one file.
+- **Settings** has your categories, the recurring expenses, the language, the light or dark theme, a backup of everything in one file, and two ways to write to us.
 
 It is completely free, without ads and without registration.
 
@@ -21,6 +21,12 @@ One part comes from Google: the reader of the QR codes (ML Kit). It reads them o
 
 The only thing that the app asks for is the camera. The whole [privacy policy](https://stoyankym.github.io/pawcountants-site/privacy.html) is on the [website](https://stoyankym.github.io/pawcountants-site/).
 
+## Feedback
+
+Found a problem, or have an idea? Open **Settings → Feedback** in the app, [write here on GitHub](https://github.com/StoyanKYM/pawcountants/issues/new/choose) or send an email to [thunder_game@abv.bg](mailto:thunder_game@abv.bg).
+
+Everybody can read what is on GitHub, so leave out receipts, backup files and personal details.
+
 ## Run it on your phone
 
 You need [Node.js](https://nodejs.org) 24 LTS (or 22.13+) and the **Expo Go** app from Google Play. The phone and the computer must be on the same Wi-Fi.
@@ -30,7 +36,7 @@ npm install
 npm start
 ```
 
-Open Expo Go and scan the QR code from the terminal. If the phone cannot connect, stop it and run `npx expo start --tunnel`.
+Open Expo Go and scan the QR code from the terminal. If the phone cannot connect, stop it and run `npx expo start --tunnel ngrok`.
 
 ## Check the code
 
@@ -46,12 +52,13 @@ This runs the type check, the linter and the tests.
 | --- | --- |
 | `src/app/` | Screens. Every file is one screen, `_layout.tsx` holds the bottom tabs |
 | `src/components/` | Reusable interface parts |
-| `src/constants/theme.ts` | Colors, fonts, spacing and corner sizes |
+| `src/constants/` | Colors, fonts, spacing and corner sizes, and where people can write to us |
 | `src/db/` | The database on the phone (SQLite): tables and queries |
 | `src/hooks/` | Shared React hooks |
 | `src/lib/` | Small helpers for money, dates, totals, receipts, recurring payments and files |
 | `src/i18n/` | All texts the user sees, in English and Bulgarian |
 | `src/__tests__/` | Tests |
+| `.github/` | The forms for a problem and for an idea on GitHub |
 | `__mocks__/` | Stand-ins for the parts of the phone, like its database and camera, used only by the tests |
 | `design/` | Design documents |
 | `receipts/` | Sample receipts for testing. Local only, ignored by Git |

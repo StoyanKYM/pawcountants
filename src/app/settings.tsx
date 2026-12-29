@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CategoryDialog } from '@/components/category-dialog';
 import { CategoryRow } from '@/components/category-row';
+import { FeedbackCard } from '@/components/feedback-card';
 import { LanguageCard } from '@/components/language-card';
 import { OptionGroup } from '@/components/option-group';
 import { RecurringCard } from '@/components/recurring-card';
@@ -71,6 +72,8 @@ export default function SettingsScreen() {
         </Card>
 
         <BackupCard />
+
+        <FeedbackCard />
 
         <Image
           source={require('@/assets/images/logo.webp')}

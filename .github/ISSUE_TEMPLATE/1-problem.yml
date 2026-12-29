@@ -1,0 +1,38 @@
+name: Something does not work / Нещо не работи
+description: Tell us what went wrong. / Кажи ни какво се обърка.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everybody can read this.** Leave out receipts, backup files, amounts and names.
+
+        **Всеки може да прочете това.** Не слагай касови бележки, резервни копия, суми и имена.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Какво стана?
+      description: Also say what you expected. / Кажи и какво очакваше да стане.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too? / Как да го видим и ние?
+      placeholder: |
+        1. I open Reports / Отварям Отчети
+        2. I tap … / Докосвам …
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version / Телефон и версия на Android
+      placeholder: Pixel 8, Android 16
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send it / Преди да изпратиш
+      options:
+        - label: There is nothing personal in the text and the pictures. / В текста и снимките няма нищо лично.
+          required: true

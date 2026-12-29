@@ -160,7 +160,7 @@ test('without a yes nothing changes', async () => {
 
   await press(text.restore);
   await screen.findByText(text.question);
-  await goBackOnPhone();
+  await goBackOnPhone(screen.getByText(text.question));
   expect(screen.queryByText(text.question)).toBeNull();
 
   alert.mockClear();
@@ -244,7 +244,7 @@ test('a double tap saves one backup and restores once, and a restore cannot be l
   await press(text.restore);
   await screen.findByText(text.question);
   await tapOnly(text.replace, 2);
-  await goBackOnPhone();
+  await goBackOnPhone(screen.getByText(text.question));
   expect(restore).toHaveBeenCalledTimes(1);
   expect(screen.getByText(text.question)).toBeVisible();
 
