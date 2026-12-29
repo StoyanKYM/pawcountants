@@ -17,8 +17,8 @@ type PartFormProps = {
   part?: NewPart;
   /** The part must be less than this, or null when the whole amount is not known yet. */
   limit: number | null;
-  /** The name of the category that gets the rest, when it is already chosen. */
-  mainCategory?: string;
+  /** The category that gets the rest, when it is already chosen. */
+  mainCategory?: Category;
   currency: string;
   categories: Category[];
   onSave: (part: NewPart) => void;
@@ -68,7 +68,7 @@ export function PartForm({
       return strings.expenses.amountError;
     }
     return limit > 1
-      ? text.amountError(formatAmount(limit, currency), mainCategory)
+      ? text.amountError(formatAmount(limit, currency), mainCategory?.name)
       : text.noRoom;
   }
 
@@ -92,6 +92,8 @@ export function PartForm({
       <CategoryField
         categories={categories}
         selectedId={categoryId}
+        // It gets the rest anyway. It stays when this part is already in it.
+        hiddenId={mainCategory?.id === part?.categoryId ? undefined : mainCategory?.id}
         error={showErrors && categoryId === null ? strings.expenses.categoryError : undefined}
         onSelect={setCategoryId}
         onAdd={onAddCategory}

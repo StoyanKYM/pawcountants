@@ -71,6 +71,43 @@ test('the rest goes to the category of the expense, also when that one changes',
   expect(await total(transport, '€20.00')).toBeVisible();
 });
 
+test('a part opens with a tap, and the rest only shows its amount', async () => {
+  await addPart('10', gifts);
+  expect(part(gifts, '€10.00')).toHaveProp('accessibilityRole', 'button');
+  expect(part(gifts, '€10.00')).toHaveProp('accessibilityHint', text.editHint);
+
+  // A screen reader reads it as one line, and again when the amount changes.
+  expect(rest('€13.40')).toHaveProp('accessible', true);
+  expect(rest('€13.40')).not.toHaveProp('accessibilityRole', 'button');
+  expect(rest('€13.40')!.parent).toHaveProp('accessibilityLiveRegion', 'polite');
+});
+
+test('a part cannot go to the category that gets the rest', async () => {
+  const buttons = (category: string) => screen.getAllByRole('radio', { name: category });
+  await press(text.start);
+  expect(buttons(gifts)).toHaveLength(2); // In the form of the expense and in the one of the part.
+  expect(buttons(bills)).toHaveLength(1);
+
+  // Its name is still taken.
+  await fireEvent.press(screen.getAllByLabelText(strings.categories.addTitle).at(-1)!);
+  await type(strings.categories.nameLabel, bills);
+  await fireEvent.press(screen.getAllByText(strings.save).at(-1)!);
+  expect(screen.getByText(strings.categories.nameTaken)).toBeVisible();
+});
+
+test('a part stays in its category when the expense moves to the same one', async () => {
+  await addPart('10', gifts);
+  await fireEvent.press(screen.getByLabelText(gifts));
+  expect(rest('€13.40', gifts)).toBeVisible();
+
+  await fireEvent.press(part(gifts, '€10.00')!);
+  const buttons = screen.getAllByRole('radio', { name: gifts });
+  expect(buttons.map(({ props }) => props.accessibilityState.checked)).toEqual([true, true]);
+  await press(text.done);
+  await press(strings.save);
+  expect(await total(gifts, '€23.40')).toBeVisible();
+});
+
 test('before a category is chosen, the form says where the rest goes', async () => {
   await press(strings.cancel);
   await press(form.add);
@@ -169,7 +206,9 @@ test('when the whole amount gets smaller than the parts, it is not saved', async
 
 test('there is no other part when only the last cent is left', async () => {
   await addPart('23.38', gifts);
-  expect(screen.getByText(text.add)).toBeVisible();
+  await addPart('0.02', fun, text.add);
+  expect(screen.getByText(text.amountError('€0.02', bills))).toBeVisible();
+  await fireEvent.press(screen.getAllByText(strings.cancel).at(-1)!);
   await fireEvent.press(part(gifts, '€23.38')!);
   await type(text.amount, '23.39');
   await press(text.done);
@@ -203,6 +242,7 @@ test('it can be split before the amount is known', async () => {
   await type(form.amount, '');
   await addPart('10', gifts);
   expect(part(gifts, '€10.00')).toBeVisible();
+  expect(screen.queryByText(text.rest)).toBeNull();
   await press(strings.save);
   expect(screen.getByText(form.amountError)).toBeVisible();
 });

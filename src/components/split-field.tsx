@@ -104,7 +104,7 @@ export function SplitField({
         <PartForm
           part={changing}
           limit={amount === null ? null : getRest(amount, others)}
-          mainCategory={mainCategory?.name}
+          mainCategory={mainCategory}
           currency={currency}
           categories={categories}
           onSave={(part) =>

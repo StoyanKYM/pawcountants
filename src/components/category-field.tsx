@@ -9,6 +9,8 @@ import { strings } from '@/i18n';
 type CategoryFieldProps = {
   categories: Category[];
   selectedId: number | null;
+  /** A category that cannot be chosen here. Its name is still taken for a new one. */
+  hiddenId?: number;
   error?: string;
   onSelect: (id: number) => void;
   /** Gives the id of the new category, or undefined if it could not be saved. */
@@ -19,6 +21,7 @@ type CategoryFieldProps = {
 export function CategoryField({
   categories,
   selectedId,
+  hiddenId,
   error,
   onSelect,
   onAdd,
@@ -36,7 +39,7 @@ export function CategoryField({
   return (
     <Field label={strings.expenses.category} error={error}>
       <CategoryPicker
-        categories={categories}
+        categories={categories.filter(({ id }) => id !== hiddenId)}
         selectedId={selectedId}
         onSelect={onSelect}
         onAdd={() => setIsAdding(true)}
