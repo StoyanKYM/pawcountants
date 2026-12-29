@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 9 to 11. Older versions cannot encrypt a copy, so requireFlags stops it there. -->
+<full-backup-content>
+  <include domain="file" path="SQLite" requireFlags="clientSideEncryption" />
+</full-backup-content>

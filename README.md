@@ -15,11 +15,13 @@ It is completely free, without ads, subscriptions, registration or notifications
 
 ## Privacy
 
-We do not collect anything: no names, no receipts, no spending habits. The expenses stay in a database on your phone, and a backup file goes only where you send it.
+We do not collect anything: no names, no receipts, no spending habits. The expenses stay in a database on your phone, and a backup file goes only where you send it. Android can also keep a copy in your own Google account, and only one that the screen lock of your phone encrypts.
 
-One part comes from Google: the reader of the QR codes (ML Kit). It reads them on the phone and does not send the receipts anywhere, but it reports to Google how the reader works, together with technical data about the phone and the app. See [the terms of ML Kit](https://developers.google.com/ml-kit/terms).
+The installed app has no access to the internet. The camera is the only thing that it asks for.
 
-The only thing that the app asks for is the camera. The whole [privacy policy](https://stoyankym.github.io/pawcountants-site/en/privacy.html) is on the [website](https://stoyankym.github.io/pawcountants-site/en/).
+One part comes from Google: the reader of the QR codes (ML Kit). It reads them on the phone, also without internet. It can tell the Google Play services on the phone when a scan happened and whether it worked, but not what the receipt says. See [the terms of ML Kit](https://developers.google.com/ml-kit/terms).
+
+The whole [privacy policy](https://stoyankym.github.io/pawcountants-site/en/privacy.html) is on the [website](https://stoyankym.github.io/pawcountants-site/en/).
 
 ## Feedback
 

@@ -2,16 +2,19 @@
   "expo": {
     "name": "Pawcountants",
     "slug": "pawcountants",
-    "version": "1.0.0",
-    "platforms": ["android", "web"],
+    "version": "1.1.0",
+    "platforms": [
+      "android",
+      "web"
+    ],
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pawcountants",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "io.github.stoyankym.pawcountants",
-      "versionCode": 1,
-      "allowBackup": false,
+      "versionCode": 2,
+      "allowBackup": true,
       "adaptiveIcon": {
         "backgroundColor": "#BCE4D1",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -27,6 +30,9 @@
         "android.permission.VIBRATE",
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE"
+      ],
+      "permissions": [
+        "android.permission.CAMERA"
       ]
     },
     "web": {
@@ -34,7 +40,12 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      ["expo-router", { "sitemap": false }],
+      [
+        "expo-router",
+        {
+          "sitemap": false
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -55,11 +66,24 @@
           "recordAudioAndroid": false
         }
       ],
-      "./plugins/without-unused-scanners"
+      "./plugins/without-unused-scanners",
+      "./plugins/with-encrypted-backup"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "sitemap": false,
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b01a98a2-c5b2-4c07-8ec6-df50a5cbfa16"
+      }
+    },
+    "owner": "stoyankym"
   }
 }

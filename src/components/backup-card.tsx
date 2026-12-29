@@ -35,6 +35,9 @@ export function BackupCard() {
           onPress={pick}
         />
       </View>
+      <Text style={[Typography.small, styles.auto, { color: theme.textSecondary }]}>
+        {strings.backup.auto}
+      </Text>
       {picked && <RestoreDialog {...picked} onClose={leave} />}
     </Card>
   );
@@ -44,5 +47,8 @@ const styles = StyleSheet.create({
   buttons: {
     marginTop: Spacing.small,
     gap: Spacing.small,
+  },
+  auto: {
+    marginTop: Spacing.medium,
   },
 });

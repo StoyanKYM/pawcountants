@@ -46,6 +46,11 @@
       "text": 8
     },
     {
+      "name": "Dagger",
+      "license": "Apache-2.0",
+      "text": 2
+    },
+    {
       "name": "double-conversion",
       "license": "BSD-3-Clause",
       "text": 9
@@ -249,6 +254,11 @@
       "name": "invariant",
       "license": "MIT",
       "text": 21
+    },
+    {
+      "name": "javax.inject",
+      "license": "Apache-2.0",
+      "text": 2
     },
     {
       "name": "JSON for Modern C++",

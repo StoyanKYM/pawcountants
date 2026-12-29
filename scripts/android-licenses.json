@@ -22,6 +22,14 @@
       "license": "Apache-2.0"
     },
     {
+      "name": "Dagger",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "javax.inject",
+      "license": "Apache-2.0"
+    },
+    {
       "name": "Gson",
       "license": "Apache-2.0"
     },

@@ -1,6 +1,10 @@
 import { getConfig } from 'expo/config';
 
-const { android } = getConfig(process.cwd()).exp;
+const { android, plugins } = getConfig(process.cwd()).exp;
+
+const { readFileSync } = jest.requireActual<{
+  readFileSync: (path: string, encoding: string) => string;
+}>('fs');
 
 test('Android knows the app by this id for ever, so it never changes', () => {
   expect(android?.package).toBe('io.github.stoyankym.pawcountants');
@@ -15,4 +19,21 @@ test('the app asks for the camera and cannot use the internet', () => {
       'android.permission.RECORD_AUDIO',
     ])
   );
+});
+
+test('Android copies only the database, and only when the screen lock encrypts the copy', () => {
+  const read = (name: string) =>
+    readFileSync(`plugins/backup/${name}.xml`, 'utf8').replace(/<!--.*-->/g, '');
+  const older = read('backup_rules');
+  const newer = read('data_extraction_rules');
+
+  expect(android?.allowBackup).toBe(true);
+  expect(plugins).toContain('./plugins/with-encrypted-backup');
+
+  expect(newer).toContain('<cloud-backup disableIfNoEncryptionCapabilities="true">');
+  expect(older.match(/<include/g)).toHaveLength(1);
+  expect(older).toContain('requireFlags="clientSideEncryption"');
+  for (const [include] of `${older}${newer}`.matchAll(/<include[^>]*>/g)) {
+    expect(include).toContain('domain="file" path="SQLite"');
+  }
 });

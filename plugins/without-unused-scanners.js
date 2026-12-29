@@ -7,6 +7,9 @@ const MODULES_TO_DOWNLOAD = 'com.google.mlkit.vision.DEPENDENCIES';
  * expo-camera brings two scanners of Google that the app does not use. This leaves out the one for
  * documents, and stops Google Play services from downloading the window of the other one.
  * The camera of the app and its own QR reader stay as they are.
+ *
+ * The property works only when expo-camera is built from its source, so package.json lists it under
+ * `buildFromSource`. The ready package of Expo always has both scanners inside.
  */
 module.exports = function withoutUnusedScanners(config) {
   config = withGradleProperties(config, (properties) => {

@@ -52,6 +52,11 @@ export function Welcome({ onDone }: { onDone: () => void }) {
             details: text.whenDetails,
           },
           {
+            icon: { android: 'cloud_done', web: 'cloud_done' },
+            title: text.auto,
+            details: text.autoDetails,
+          },
+          {
             icon: { android: 'restore', web: 'restore' },
             title: text.newPhone,
             details: text.newPhoneDetails,
