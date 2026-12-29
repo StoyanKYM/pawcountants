@@ -35,7 +35,8 @@ const rent = {
   everyMonths: 1,
   day: 31,
   nextDate: '2027-01-31',
-};
+  paidWith: 'card',
+} as const;
 
 async function openPhone(version?: number): Promise<SQLiteDatabase> {
   const db = openTestDatabase();
@@ -54,7 +55,8 @@ async function openUsedPhone() {
     { amount: 1000, categoryId: 5 },
     { amount: 40, categoryId: travel },
   ];
-  await addExpense(db, { ...expense, amount: 2340, description: 'Billa 💊', parts }, receipt);
+  const billa = { ...expense, amount: 2340, description: 'Billa 💊', paidWith: 'cash' } as const;
+  await addExpense(db, { ...billa, parts }, receipt);
   await addExpense(db, expense);
   await addRecurring(db, rent, DAY);
   await addRecurring(db, { ...rent, name: 'Water', amount: null }, DAY);
@@ -112,6 +114,7 @@ test('every table of the database is in the backup, with every column', async ()
     category_id: 1,
     description: 'Billa 💊',
     receipt,
+    paid_with: 'cash',
   });
 });
 
@@ -198,6 +201,8 @@ describe('a file that is wrong changes nothing', () => {
     ['a payment on the 32nd', ({ recurring }) => (recurring[0].day = 32)],
     ['a payment on no day', ({ recurring }) => (recurring[0].next_date = 'soon')],
     ['a payment of zero', ({ recurring }) => (recurring[0].amount = 0)],
+    ['an expense paid with a cheque', ({ expenses }) => (expenses[1].paid_with = 'cheque')],
+    ['a payment by nothing', ({ recurring }) => (recurring[0].paid_with = '')],
   ];
 
   test.each(wrong)('%s', async (_, damage) => {

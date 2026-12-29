@@ -35,7 +35,7 @@ export default function ReportsScreen() {
 
   const { kind, period, report, previous, isOngoing } = loaded;
   const isYear = kind === 'year';
-  const { spendingTotals, savingsTotals, spent, saved, months, count } = report;
+  const { spendingTotals, savingsTotals, paymentTotals, spent, saved, months, count } = report;
   const fullBar = getFullBar(spendingTotals, savingsTotals);
   const usedMonths = months.filter((month) => month !== null).length;
   /** With one month, the average would only repeat the total. */
@@ -103,6 +103,18 @@ export default function ReportsScreen() {
                 totals={savingsTotals}
                 fullBar={fullBar}
                 averageOver={averageOver}
+              />
+            )}
+            {paymentTotals.length > 0 && (
+              <CategoryTotals
+                title={strings.payment.title}
+                totals={paymentTotals.map(({ payment, total }, id) => ({
+                  id,
+                  name: strings.payment[payment ?? 'unknown'],
+                  color: null,
+                  total,
+                }))}
+                fullBar={getFullBar(paymentTotals)}
               />
             )}
           </>

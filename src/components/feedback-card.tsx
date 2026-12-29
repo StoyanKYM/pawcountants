@@ -3,7 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
-import { CONTACT_EMAIL, NEW_ISSUE_URL } from '@/constants/links';
+import { CONTACT_EMAIL } from '@/constants/links';
 import { Spacing } from '@/constants/theme';
 import { strings } from '@/i18n';
 import { openLink } from '@/lib/open-link';
@@ -19,27 +19,25 @@ function getMailLink() {
   );
 }
 
-/** Opens the email app or the browser. The user sends the message from there. */
+/** Opens the email app. The user sends the message from there. */
 export function FeedbackCard() {
   const text = strings.feedback;
 
   return (
     <Card title={text.title} hint={text.hint}>
-      <View style={styles.buttons}>
+      <View style={styles.button}>
         <Button
           label={text.email}
           variant="secondary"
           onPress={() => openLink(getMailLink(), CONTACT_EMAIL)}
         />
-        <Button label={text.github} variant="secondary" onPress={() => openLink(NEW_ISSUE_URL)} />
       </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  buttons: {
+  button: {
     marginTop: Spacing.small,
-    gap: Spacing.small,
   },
 });

@@ -44,11 +44,11 @@ export const bg: typeof en = {
   welcome: {
     language: 'Избери език',
     hello: 'Здравей от Pawcountants!',
-    about: 'Ние сме трима малки счетоводители и пазим разходите ти в ред.',
+    about: 'Лисицата записва, кивито сканира, таралежът прави отчета.',
     free: 'Напълно безплатно',
     freeDetails: 'Без плащания и без абонаменти.',
-    noAds: 'Без реклами',
-    noAdsDetails: 'Никъде в приложението.',
+    noAds: 'Без реклами и известия',
+    noAdsDetails: 'Нищо не те прекъсва.',
     noAccount: 'Без регистрация',
     noAccountDetails: 'Една парола по-малко за помнене.',
     private: 'Разходите са си твои',
@@ -77,6 +77,9 @@ export const bg: typeof en = {
     all: 'Разходи',
     hint: 'Докосни разход, за да го промениш или изтриеш.',
     empty: (month: string) => `Няма разходи за ${inside(month)}.`,
+    first: (month: string) => `Лисицата чака първия разход за ${inside(month)}.`,
+    firstHint: 'Сканирай касова бележка или запиши разхода на ръка.',
+    scan: 'Сканирай бележка',
   },
   search: {
     open: 'Търси в разходите',
@@ -153,6 +156,13 @@ export const bg: typeof en = {
     xlsx: 'Excel',
     preparing: 'Файлът се подготвя…',
     failed: 'Файлът не можа да се сподели. Опитай пак.',
+  },
+  payment: {
+    title: 'Начин на плащане',
+    cash: 'В брой',
+    card: 'Карта или банка',
+    crypto: 'Крипто',
+    unknown: 'Не е посочено',
   },
   document: {
     title: (period: string) => `Разходи ${period}`,
@@ -307,9 +317,8 @@ export const bg: typeof en = {
   },
   feedback: {
     title: 'Обратна връзка',
-    hint: 'Намери грешка или имаш идея? Виждаш съобщението и ти го изпращаш. В GitHub всеки може да го прочете и ти трябва профил там.',
+    hint: 'Намери грешка или имаш идея? Виждаш съобщението и ти го изпращаш.',
     email: 'Пиши ни имейл',
-    github: 'Пиши в GitHub',
     subject: 'Pawcountants: обратна връзка',
   },
   about: {

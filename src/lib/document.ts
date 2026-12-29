@@ -76,7 +76,8 @@ export function getDocument({
   categories,
   recurring,
 }: ReportContent): ReportDocument {
-  const { spendingTotals, savingsTotals, spent, saved, months } = getReport(expenses);
+  const { spendingTotals, savingsTotals, paymentTotals, spent, saved, months } =
+    getReport(expenses);
   const totals = new Map([...spendingTotals, ...savingsTotals].map(({ id, total }) => [id, total]));
   const used = categories.filter(({ id }) => totals.has(id));
   const spending = used.filter(({ isSaving }) => !isSaving);
@@ -95,6 +96,14 @@ export function getDocument({
       toTotal(text.totalSpent, spent),
       ...(saved > 0 ? [{ label: text.savings, value: toAmountText(saved) }] : []),
     ],
+  };
+
+  const byPayment = {
+    title: strings.payment.title,
+    lines: paymentTotals.map(({ payment, total }) => ({
+      label: strings.payment[payment ?? 'unknown'],
+      value: toAmountText(total),
+    })),
   };
 
   const byMonth = {
@@ -123,7 +132,7 @@ export function getDocument({
   return {
     title: text.title(formatPeriod(period)),
     subtitle: text.subtitle,
-    sections: [...byCategory, summary, ...(isYear ? [byMonth] : []), yearly].filter(
+    sections: [...byCategory, summary, byPayment, ...(isYear ? [byMonth] : []), yearly].filter(
       ({ lines }) => lines.length > 0
     ),
   };

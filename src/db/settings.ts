@@ -7,6 +7,7 @@ export type SettingKey =
   | 'appearance'
   | 'language'
   | 'lastBackup'
+  | 'lastPayment'
   | 'nextBackupReminder'
   | 'welcome';
 

@@ -45,6 +45,7 @@ const expense = (
   currency: 'EUR',
   date,
   description,
+  paidWith: null,
   parts,
 });
 
@@ -106,6 +107,21 @@ test('without savings, the summary does not mention them', () => {
     [false, true],
     [false, true],
   ]);
+});
+
+test('the ways of paying follow the summary, without the savings', () => {
+  const [billa, , , silverCoin, rent] = december;
+  const expenses = [
+    { ...billa, paidWith: 'cash' as const },
+    { ...silverCoin, paidWith: 'crypto' as const },
+    { ...rent, paidWith: 'card' as const },
+    december[5],
+  ];
+  const document = getDocument({ period: '2026-12', expenses, categories, recurring: [] });
+
+  expect(read(document).at(-1)).toBe(
+    `${strings.payment.title}\nCash - 23.40\nCard or bank - 400.00\nNot said - 0.05`
+  );
 });
 
 test('a year puts the same expenses on one line, and adds the months', () => {

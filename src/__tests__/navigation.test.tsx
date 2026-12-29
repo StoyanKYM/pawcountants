@@ -3,9 +3,9 @@ import Constants from 'expo-constants';
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import { strings } from '@/i18n';
-import { formatMonth, toDateText, toMonthText } from '@/lib/dates';
+import { formatMonthName, toDateText, toMonthText } from '@/lib/dates';
 
-const emptyMonth = strings.home.empty(formatMonth(toMonthText(toDateText(new Date()))));
+const emptyMonth = strings.home.first(formatMonthName(toMonthText(toDateText(new Date()))));
 
 const tabs = [
   { title: strings.scan.title, text: strings.scan.heading },

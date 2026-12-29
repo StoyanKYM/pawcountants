@@ -91,6 +91,12 @@ const migrations: ((db: SQLiteDatabase) => Promise<void>)[] = [
       CREATE INDEX expense_parts_category ON expense_parts (category_id);
     `);
   },
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE expenses ADD COLUMN paid_with TEXT; -- cash, card, crypto, or NULL if not said
+      ALTER TABLE recurring ADD COLUMN paid_with TEXT;
+    `);
+  },
 ];
 
 /** The version of the database that this app works with. */

@@ -8,15 +8,18 @@ import { DeleteButton } from '@/components/delete-button';
 import { DescriptionField } from '@/components/description-field';
 import { Field, TextField } from '@/components/field';
 import { FormScreen } from '@/components/form-screen';
+import { PaymentField } from '@/components/payment-field';
 import { SplitField } from '@/components/split-field';
 import { Spacing, Typography } from '@/constants/theme';
 import type { Category, NewCategory } from '@/db/categories';
 import type { Expense, KnownExpense, NewExpense } from '@/db/expenses';
 import { useFormAction } from '@/hooks/use-form-action';
+import { useLastPayment } from '@/hooks/use-last-payment';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 import { formatDate, toDateText } from '@/lib/dates';
 import { DEFAULT_CURRENCY, formatAmount, parseAmount, toAmountText } from '@/lib/money';
+import type { Payment } from '@/lib/payment';
 import { getRest } from '@/lib/split';
 
 type ExpenseFormProps = {
@@ -52,6 +55,11 @@ export function ExpenseForm({
   const [date, setDate] = useState(() => known.date ?? toDateText(new Date()));
   const [categoryId, setCategoryId] = useState(known.categoryId ?? null);
   const [parts, setParts] = useState(known.parts ?? []);
+  const lastPayment = useLastPayment();
+  /** Null until the user picks one in this form. */
+  const [pickedPayment, setPickedPayment] = useState<Payment | null>(null);
+  // An old expense that does not say how it was paid stays so. Nobody knows it but the user.
+  const paidWith = pickedPayment ?? known.paidWith ?? (expense ? null : lastPayment);
   /** Errors stay hidden until the first try to save. */
   const [showErrors, setShowErrors] = useState(false);
   const { isBusy, run } = useFormAction(onClose);
@@ -88,6 +96,7 @@ export function ExpenseForm({
       date,
       categoryId,
       description: description.trim(),
+      paidWith,
       parts,
     };
     run(() => onSave(changed), strings.expenses.saveFailed);
@@ -115,6 +124,7 @@ export function ExpenseForm({
       <Field label={strings.expenses.date}>
         <DateField label={strings.expenses.date} value={date} onChange={setDate} />
       </Field>
+      <PaymentField value={paidWith} onChange={setPickedPayment} />
       <CategoryField
         categories={categories}
         selectedId={categoryId}

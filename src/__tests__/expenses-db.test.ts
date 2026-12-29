@@ -2,16 +2,8 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { deleteCategory, getCategories, type Category } from '@/db/categories';
 import { DATABASE_VERSION, getVersion, prepareDatabase } from '@/db/database';
-import {
-  addExpense,
-  deleteExpense,
-  getAllExpenses,
-  getLastFromRegister,
-  getExpenses,
-  getReceiptExpense,
-  updateExpense,
-} from '@/db/expenses';
-import { addRecurring } from '@/db/recurring';
+import { addExpense, deleteExpense, getAllExpenses, getExpenses, getLastFromRegister, getLastPayment, getReceiptExpense, updateExpense } from '@/db/expenses';
+import { addDueExpenses, addRecurring } from '@/db/recurring';
 import { getSetting, saveSetting } from '@/db/settings';
 
 const { openTestDatabase } = jest.requireMock('expo-sqlite');
@@ -42,6 +34,7 @@ test('a saved expense comes back with its category', async () => {
       categoryName: categories[0].name,
       categoryColor: categories[0].color,
       isSaving: false,
+      paidWith: null,
       parts: [],
     },
   ]);
@@ -149,6 +142,59 @@ test('an older version of the app leaves a newer database as it is', async () =>
   expect(await getExpenses(db, '2026-12')).toHaveLength(1);
 });
 
+test('the way of paying is saved, changed and removed with the expense', async () => {
+  const cinema = { amount: 900, currency: 'EUR', date: '2026-12-26', description: 'Cinema' };
+  const expense = { ...cinema, categoryId: categories[0].id };
+  await addExpense(db, { ...expense, paidWith: 'crypto' });
+  const paidWith = async () => (await getExpenses(db, '2026-12'))[0].paidWith;
+  expect(await paidWith()).toBe('crypto');
+
+  await updateExpense(db, 1, { ...expense, paidWith: 'cash' });
+  expect(await paidWith()).toBe('cash');
+  await updateExpense(db, 1, expense);
+  expect(await paidWith()).toBeNull();
+});
+
+test('the last way of paying is remembered, but not from a change of an old expense', async () => {
+  const expense = {
+    amount: 900,
+    currency: 'EUR',
+    date: '2026-12-26',
+    description: 'Cinema',
+    categoryId: categories[0].id,
+  };
+  expect(await getLastPayment(db)).toBeNull();
+  await addExpense(db, { ...expense, paidWith: 'cash' });
+  await addExpense(db, expense);
+  await updateExpense(db, 1, { ...expense, paidWith: 'crypto' });
+  expect(await getLastPayment(db)).toBe('cash');
+
+  // A backup that somebody changed could hold anything.
+  await saveSetting(db, 'lastPayment', 'cheque');
+  expect(await getLastPayment(db)).toBeNull();
+});
+
+test('a phone from before the ways of paying keeps its expenses', async () => {
+  const old: SQLiteDatabase = openTestDatabase();
+  await prepareDatabase(old, 7);
+  await old.runAsync(
+    `INSERT INTO expenses (amount, currency, date, category_id, description)
+     VALUES (1250, 'EUR', '2026-12-26', 1, 'Barber')`
+  );
+  await old.runAsync(
+    `INSERT INTO recurring (name, amount, currency, category_id, every_months, day, next_date)
+     VALUES ('Rent', 40000, 'EUR', 1, 1, 5, '2027-01-05')`
+  );
+
+  await prepareDatabase(old);
+  await addDueExpenses(old, '2027-01-05');
+  const saved = await getExpenses(old, '2027');
+  expect([...saved, ...(await getExpenses(old, '2026'))]).toMatchObject([
+    { description: 'Rent', amount: 40000, paidWith: null },
+    { description: 'Barber', amount: 1250, paidWith: null },
+  ]);
+});
+
 test('a setting is remembered, and the last choice wins', async () => {
   await saveSetting(db, 'appearance', 'dark');
   await saveSetting(db, 'appearance', 'light');
@@ -182,6 +228,7 @@ test('a change or a delete touches only that expense', async () => {
       categoryName: categories[1].name,
       categoryColor: categories[1].color,
       isSaving: false,
+      paidWith: null,
       parts: [],
     },
     third,

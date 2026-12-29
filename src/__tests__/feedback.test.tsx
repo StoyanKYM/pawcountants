@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert, Linking, Platform } from 'react-native';
 
-import { CONTACT_EMAIL, NEW_ISSUE_URL } from '@/constants/links';
+import { CONTACT_EMAIL } from '@/constants/links';
 import { getLanguage, languageNames, languages, setLanguage, strings, type Language } from '@/i18n';
 
 import { openTab, press } from './helpers';
@@ -50,22 +50,16 @@ test.each(['en', 'bg'] as const)(
   }
 );
 
-test('nothing opens before a tap, and GitHub opens its forms', async () => {
+test('nothing opens before a tap, and there is no other way to write', async () => {
   await start();
-  await screen.findByText(strings.feedback.github);
+  await screen.findByText(strings.feedback.email);
   expect(openURL).not.toHaveBeenCalled();
-
-  await press(strings.feedback.github);
-  expect(openURL.mock.calls).toEqual([[NEW_ISSUE_URL]]);
+  expect(screen.queryByText(/issue/i)).toBeNull();
 });
 
-test.each([
-  ['email', CONTACT_EMAIL],
-  ['github', NEW_ISSUE_URL],
-] as const)('when nothing can open the %s, it shows where to write', async (button, address) => {
+test('without an email app it shows the address', async () => {
   openURL.mockRejectedValue(new Error('No Activity found to handle Intent'));
   await start();
-  await press(strings.feedback[button]);
-
-  await waitFor(() => expect(alert).toHaveBeenCalledWith(strings.openFailed, address));
+  await press(strings.feedback.email);
+  await waitFor(() => expect(alert).toHaveBeenCalledWith(strings.openFailed, CONTACT_EMAIL));
 });

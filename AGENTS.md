@@ -6,7 +6,7 @@
 - Every text exists in English (`src/i18n/en.ts`) and in Bulgarian (`bg.ts`). Address the user with "ти". The logo, the mascots and the name of the app are the same in every language.
 - Names of months and days come from `strings.dates`, never from `toLocaleDateString`. After a change of the language the screens start again (`useRestart`), so a component may keep a text.
 - User-facing texts live in `src/i18n`, colors and spacing in `src/constants/theme.ts`. Never hard-code them in a screen.
-- The email for feedback is in `src/constants/links.ts`, in `README.md` and in the privacy policy on the website, in both languages. Change it everywhere together.
+- The email for feedback is in `src/constants/links.ts`, in `README.md`, and on the website in the footer and in the privacy policy, in both languages. Change it everywhere together. It is the only way to write to us: no GitHub Issues, because most users are not technical.
 - Store money as whole cents (12.50 EUR is `1250`) together with its currency.
 - Every change to the database goes through `inTransaction` (`src/db/transaction.ts`), and never one inside another.
 - Read today's date with `useToday()` when it is shown. React Compiler keeps the result of `new Date()` in a component, so it goes out of date.
@@ -15,7 +15,7 @@
 - The QR code of a receipt (Ordinance N-18) is read in `src/lib/receipt.ts`. In tests use invented codes only, never one from a real receipt.
 - Never commit `receipts/`, `ideas/`, `store/`, a backup file, `.env` files, signing keys or API keys. The repository is public.
 - Design documents go in `design/`. Follow `design/design.md`, and keep `src/constants/theme.ts` in step with it.
-- A new user sees the two welcome screens once (`src/components/welcome.tsx`). They and the README promise that we collect nothing, so a package that sends data anywhere needs the owner's yes and an honest line in README under Privacy. The tests skip these screens (`jest.setup.ts`).
+- A new user sees the two welcome screens once (`src/components/welcome.tsx`). They, the README and the website promise no notifications, so never add any. They also promise that we collect nothing, so a package that sends data anywhere needs the owner's yes and an honest line in README under Privacy. The tests skip these screens (`jest.setup.ts`).
 - The privacy policy is in the repository `pawcountants-site`. When the app starts to keep, send or ask for anything new, change the policy first, in both languages.
 - The app needs one permission, the camera. Packages bring others, and `blockedPermissions` in `app.json` keeps them out. The internet is blocked too, so that nothing can leave the phone: never add a feature that needs it. Links open in the browser through `openLink`. After a new package, check the permissions again (`npx expo prebuild --platform android` in a copy of the project).
 - The license is GPL-3.0 with the additions in `LICENSE-ADDITIONS.md`. Before you add a package, check that its license fits. After a change of the packages or of the license run `npm run licenses`. It writes `src/constants/licenses.json`, which the app shows. A library that comes only through Gradle goes in `scripts/android-licenses.json` by hand.

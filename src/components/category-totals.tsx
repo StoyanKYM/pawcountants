@@ -6,9 +6,12 @@ import { strings } from '@/i18n';
 import { DEFAULT_CURRENCY, formatAmount } from '@/lib/money';
 import type { CategoryTotal } from '@/lib/summary';
 
+/** Without a color of its own, the bar gets the color of the buttons. */
+type Total = Omit<CategoryTotal, 'color'> & { color: number | null };
+
 type CategoryTotalsProps = {
   title: string;
-  totals: CategoryTotal[];
+  totals: Total[];
   /** The amount of a full bar. Lists on the same screen share it, so their bars compare. */
   fullBar: number;
   /** Also shows how much that is for each of so many months. */
@@ -16,7 +19,7 @@ type CategoryTotalsProps = {
 };
 
 /** The biggest of all totals on a screen. */
-export const getFullBar = (...lists: CategoryTotal[][]) =>
+export const getFullBar = (...lists: { total: number }[][]) =>
   Math.max(...lists.flat().map(({ total }) => total));
 
 /** How much went to each category, with a bar for comparing them at a glance. */
@@ -48,7 +51,10 @@ export function CategoryTotals({ title, totals, fullBar, averageOver }: Category
               <View
                 style={[
                   styles.bar,
-                  { backgroundColor: CategoryColors[color], width: `${(total / fullBar) * 100}%` },
+                  {
+                    backgroundColor: color === null ? theme.primary : CategoryColors[color],
+                    width: `${(total / fullBar) * 100}%`,
+                  },
                 ]}
               />
             </View>

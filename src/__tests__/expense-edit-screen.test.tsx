@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 
 import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
-import { formatDate, formatMonth, toDateText, toMonthText } from '@/lib/dates';
+import { formatDate, formatMonthName, toDateText, toMonthText } from '@/lib/dates';
 
 import { goBackOnPhone, press, row, type } from './helpers';
 
@@ -12,7 +12,7 @@ const [bills, fun] = strings.categories.defaults;
 
 const valueOf = (label: string) => screen.getByLabelText(label).props.value;
 
-const emptyMonth = strings.home.empty(formatMonth(toMonthText(toDateText(new Date()))));
+const emptyMonth = strings.home.first(formatMonthName(toMonthText(toDateText(new Date()))));
 
 /** Starts with one saved expense, opened for a change. */
 beforeEach(async () => {

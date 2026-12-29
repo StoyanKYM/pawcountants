@@ -40,6 +40,7 @@ const expense = (
   currency: 'EUR',
   date,
   description,
+  paidWith: null,
   parts,
 });
 
@@ -75,19 +76,20 @@ afterEach(() => setLanguage('en'));
 test('the first sheet has a row for every part of every expense, oldest first', () => {
   const [header, ...rows] = readSheet(make('2026'), 1);
 
-  expect(header).toEqual(['Date', 'Description', 'Category', 'Kind', 'Amount (€)']);
+  const paid = strings.payment.title;
+  expect(header).toEqual(['Date', 'Description', 'Category', 'Kind', paid, 'Amount (€)']);
   expect(rows.map(([date, ...others]) => [toDay(date), ...others])).toEqual([
-    ['2026-03-29', '', 'Investments', 'Savings', 112.63],
-    ['2026-12-05', '&lt;Rent&gt;', 'Bills &amp; &quot;rent&quot;', 'Spending', 400],
-    ['2026-12-27', '=1+1', 'Bills &amp; &quot;rent&quot;', 'Spending', 13],
-    ['2026-12-27', '=1+1', 'Gifts*', 'Spending', 10],
-    ['2026-12-27', '=1+1', 'Investments', 'Savings', 0.4],
+    ['2026-03-29', '', 'Investments', 'Savings', '', 112.63],
+    ['2026-12-05', '&lt;Rent&gt;', 'Bills &amp; &quot;rent&quot;', 'Spending', '', 400],
+    ['2026-12-27', '=1+1', 'Bills &amp; &quot;rent&quot;', 'Spending', '', 13],
+    ['2026-12-27', '=1+1', 'Gifts*', 'Spending', '', 10],
+    ['2026-12-27', '=1+1', 'Investments', 'Savings', '', 0.4],
   ]);
 });
 
 test('the summary adds up the categories of the user with formulas, savings apart', () => {
   const sum = (row: number) =>
-    `=SUMPRODUCT(--('Expenses'!$C$2:$C$1005=A${row}),'Expenses'!$E$2:$E$1005)`;
+    `=SUMPRODUCT(--('Expenses'!$C$2:$C$1005=A${row}),'Expenses'!$F$2:$F$1005)`;
 
   expect(readSheet(make('2026'), 2)).toEqual([
     ['Expenses 2026'],
@@ -117,12 +119,47 @@ test('the formulas find their rows also with one category of each kind', () => {
   ]);
 });
 
+test('the ways of paying add up to what was spent, also when some are not known', () => {
+  const [split, rentPaid, saved] = expenses;
+  const paid = [
+    { ...split, paidWith: 'cash' as const },
+    rentPaid,
+    { ...saved, paidWith: 'card' as const },
+  ];
+  const file = make('2026', paid);
+  expect(readSheet(file, 1).map((row) => row[4])).toEqual([
+    strings.payment.title,
+    'Card or bank',
+    '',
+    'Cash',
+    'Cash',
+    'Cash',
+  ]);
+
+  const sum = (wanted: string) =>
+    `=SUMPRODUCT(('Expenses'!$E$2:$E$1005=${wanted})*` +
+    `('Expenses'!$D$2:$D$1005=&quot;Spending&quot;),'Expenses'!$F$2:$F$1005)`;
+  // Only savings were paid by card, so it is not here.
+  expect(readSheet(file, 2).slice(11)).toEqual([
+    [],
+    [strings.payment.title, 'Amount (€)'],
+    ['Cash', `${sum('A14')} → 23`],
+    ['Not said', `${sum('&quot;&quot;')} → 400`],
+    [text.totalSpent, '=SUM(B14:B15) → 423'],
+  ]);
+
+  // Without savings the list moves up.
+  const [, , ...rows] = readSheet(make('2026-12', [{ ...rentPaid, paidWith: 'crypto' }]), 2);
+  expect(rows.at(-2)).toEqual(['Crypto', expect.stringContaining('=A9)*(')]);
+  expect(rows.at(-1)).toEqual([text.totalSpent, '=SUM(B9:B9) → 400']);
+});
+
 test('a year has a sheet with its months, and a month does not', () => {
   const months = readSheet(make('2026'), 3);
   expect(months[0]).toEqual(['Month', 'Spending', 'Savings']);
   expect(months.map(([name]) => name)).toEqual(['Month', 'March', 'December', 'Total']);
   expect(months[2][1]).toBe(
-    "=SUMPRODUCT((MONTH('Expenses'!$A$2:$A$1005)=12)*('Expenses'!$D$2:$D$1005=B$1),'Expenses'!$E$2:$E$1005) → 423"
+    "=SUMPRODUCT((MONTH('Expenses'!$A$2:$A$1005)=12)*('Expenses'!$D$2:$D$1005=B$1),'Expenses'!$F$2:$F$1005) → 423"
   );
   expect(months[2][2]).toContain('=C$1)');
   expect(months[1].slice(1).map((cell) => String(cell).split(' → ')[1])).toEqual(['0', '112.63']);
@@ -174,7 +211,7 @@ test('every cell and every column is where Excel expects it, or it refuses the f
   const file = make('2026');
 
   for (const [number, columns] of [
-    [1, 'ABCDE'],
+    [1, 'ABCDEF'],
     [2, 'AB'],
     [3, 'ABC'],
   ] as const) {
@@ -197,7 +234,7 @@ test('the file opens on the first sheet, whose header stays in view and has filt
 
   expect(all).toContain('tabSelected="1"');
   expect(all).toContain('state="frozen"');
-  expect(all).toContain('<autoFilter ref="A1:E6"/>');
+  expect(all).toContain('<autoFilter ref="A1:F6"/>');
   for (const sheet of others) {
     expect(sheet).not.toMatch(/tabSelected|<pane|<autoFilter/);
   }

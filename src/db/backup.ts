@@ -4,6 +4,7 @@ import { DATABASE_VERSION, getVersion, migrate } from '@/db/database';
 import { insertSetting } from '@/db/settings';
 import { inTransaction } from '@/db/transaction';
 import { isDateText } from '@/lib/dates';
+import { payments } from '@/lib/payment';
 
 /**
  * Tells a backup apart from any other JSON file. It is the first name of the app. Never change it, or
@@ -108,6 +109,7 @@ async function replaceRows(db: SQLiteDatabase, table: string, rows: Row[] | unde
  * app at every start, for example with a payment that repeats every 0 months.
  */
 async function checkValues(db: SQLiteDatabase) {
+  const allowedPayments = payments.map((payment) => `'${payment}'`).join(', ');
   const wrong = await db.getFirstAsync(`
     SELECT id FROM expenses
     WHERE date(date) IS NOT date
@@ -115,6 +117,7 @@ async function checkValues(db: SQLiteDatabase) {
       OR amount <= (
         SELECT COALESCE(SUM(amount), 0) FROM expense_parts WHERE expense_id = expenses.id
       )
+      OR paid_with NOT IN (${allowedPayments})
     UNION ALL
     SELECT id FROM expense_parts WHERE amount <= 0
     UNION ALL
@@ -124,6 +127,7 @@ async function checkValues(db: SQLiteDatabase) {
       OR amount <= 0
       OR every_months NOT IN (1, 12)
       OR day NOT BETWEEN 1 AND 31
+      OR paid_with NOT IN (${allowedPayments})
   `);
   if (wrong) {
     throw new Error('Some values in the backup are wrong.');

@@ -75,7 +75,7 @@ const toDate = (date: string): Cell => ({
 });
 
 function toCell({ value, formula, style }: Cell, column: number, row: number) {
-  const place = `r="${'ABCDE'[column]}${row}" s="${style}"`;
+  const place = `r="${'ABCDEF'[column]}${row}" s="${style}"`;
   if (typeof value === 'string') {
     // As plain text, so that a description like "=1+1" never runs as a formula.
     return `<c ${place} t="inlineStr"><is><t xml:space="preserve">${escapeMarkup(value)}</t></is></c>`;
@@ -110,7 +110,7 @@ function toSheet({ widths, isTable, rows }: Sheet, index: number) {
 <sheetData>
 ${lines.join('\n')}
 </sheetData>
-${isTable ? `<autoFilter ref="A1:${'ABCDE'[widths.length - 1]}${rows.length}"/>` : ''}
+${isTable ? `<autoFilter ref="A1:${'ABCDEF'[widths.length - 1]}${rows.length}"/>` : ''}
 <pageSetup paperSize="9" fitToHeight="0"/>
 </worksheet>`;
 }
@@ -131,7 +131,8 @@ const toTotal = (label: string, cents: number, column: string, first: number, la
  * a split one. The other sheets add them up with formulas, so a change in the first one counts.
  */
 export function toXlsx({ period, expenses, categories }: ReportContent) {
-  const { spendingTotals, savingsTotals, spent, saved, months, monthsSaved } = getReport(expenses);
+  const { spendingTotals, savingsTotals, paymentTotals, spent, saved, months, monthsSaved } =
+    getReport(expenses);
   const isYear = period.length === 4;
 
   const rows = [...expenses].reverse().flatMap((expense) =>
@@ -140,6 +141,7 @@ export function toXlsx({ period, expenses, categories }: ReportContent) {
       toText(expense.description),
       toText(share.categoryName),
       toText(share.isSaving ? text.saving : text.spending),
+      toText(expense.paidWith ? strings.payment[expense.paidWith] : ''),
       toAmount(share.amount),
     ])
   );
@@ -149,10 +151,13 @@ export function toXlsx({ period, expenses, categories }: ReportContent) {
 
   const all: Sheet = {
     name: text.expensesSheet,
-    widths: [13, 34, 26, 14, 14],
+    widths: [13, 34, 26, 14, 20, 14],
     isTable: true,
     rows: [
-      toHeader([text.date, text.description, text.category, text.kind], [text.amount]),
+      toHeader(
+        [text.date, text.description, text.category, text.kind, strings.payment.title],
+        [text.amount]
+      ),
       ...rows,
     ],
   };
@@ -164,13 +169,26 @@ export function toXlsx({ period, expenses, categories }: ReportContent) {
       .map(({ name, total }, index) => [
         toText(name),
         // Unlike SUMIF, this finds a category called "Gifts*" too.
-        toAmount(total, `SUMPRODUCT(--(${column('C')}=A${row + index}),${column('E')})`),
+        toAmount(total, `SUMPRODUCT(--(${column('C')}=A${row + index}),${column('F')})`),
       ]);
   }
   const header = toHeader([text.category], [text.amount]);
   const spending = getCategories(spendingTotals, 5);
   const savingsRow = spending.length > 0 ? 5 + spending.length + 3 : 5;
   const savings = getCategories(savingsTotals, savingsRow);
+
+  const paymentsRow = savings.length > 0 ? savingsRow + savings.length + 3 : savingsRow;
+  const byPayment = paymentTotals.map(({ payment, total }, index) => {
+    // An expense that does not say how it was paid has an empty cell.
+    const wanted = payment ? `A${paymentsRow + index}` : '""';
+    return [
+      toText(strings.payment[payment ?? 'unknown']),
+      toAmount(
+        total,
+        `SUMPRODUCT((${column('E')}=${wanted})*(${column('D')}="${text.spending}"),${column('F')})`
+      ),
+    ];
+  });
 
   const summary: Sheet = {
     name: text.summarySheet,
@@ -190,6 +208,20 @@ export function toXlsx({ period, expenses, categories }: ReportContent) {
             toTotal(text.savings, saved, 'B', savingsRow, savingsRow + savings.length - 1),
           ]
         : []),
+      ...(byPayment.length > 0
+        ? [
+            [],
+            toHeader([strings.payment.title], [text.amount]),
+            ...byPayment,
+            toTotal(
+              text.totalSpent,
+              spent,
+              'B',
+              paymentsRow,
+              paymentsRow + byPayment.length - 1
+            ),
+          ]
+        : []),
     ],
   };
 
@@ -198,7 +230,7 @@ export function toXlsx({ period, expenses, categories }: ReportContent) {
   );
   /** What was spent (column B) or saved (column C) in a month. */
   const inMonth = (index: number, letter: 'B' | 'C') =>
-    `SUMPRODUCT((MONTH(${column('A')})=${index + 1})*(${column('D')}=${letter}$1),${column('E')})`;
+    `SUMPRODUCT((MONTH(${column('A')})=${index + 1})*(${column('D')}=${letter}$1),${column('F')})`;
   const byMonth: Sheet = {
     name: text.monthsSheet,
     widths: [20, 14, 14],

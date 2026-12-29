@@ -37,7 +37,7 @@ beforeEach(async () => {
   setClock(new Date(2026, 11, 27, 20));
   openAgainOn = watchAppState();
   await renderRouter('./src/app');
-  await screen.findByText(strings.home.empty('December 2026'));
+  await screen.findByText(strings.home.first('December'));
 });
 
 afterEach(() => {

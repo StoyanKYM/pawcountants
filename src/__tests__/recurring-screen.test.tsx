@@ -44,7 +44,7 @@ beforeEach(async () => {
   setClock(new Date(2026, 11, 27, 20));
   openAgainOn = watchAppState();
   await renderRouter('./src/app');
-  await screen.findByText(strings.home.empty('December 2026'));
+  await screen.findByText(strings.home.first('December'));
   await openTab(strings.settings.title);
   await screen.findByLabelText(strings.categories.edit(bills));
 });
@@ -60,7 +60,7 @@ test('a fixed payment is listed, and adds itself when its day comes', async () =
   expect(screen.getByText('Every month · next 5 Jan 2027')).toBeVisible();
 
   await openTab(strings.home.title);
-  expect(await screen.findByText(strings.home.empty('December 2026'))).toBeVisible();
+  expect(await screen.findByText(strings.home.first('December'))).toBeVisible();
 
   await openAgainOn(new Date(2027, 0, 5, 9));
   expect(await screen.findByText('January 2027')).toBeVisible();
@@ -189,7 +189,7 @@ test('a reminder can be skipped, and comes back the next month', async () => {
   await press(reminders.skip);
 
   await waitFor(() => expect(screen.queryByText(reminders.title)).toBeNull());
-  expect(screen.getByText(strings.home.empty('December 2026'))).toBeVisible();
+  expect(screen.getByText(strings.home.first('December'))).toBeVisible();
 
   await openAgainOn(new Date(2027, 0, 27, 9));
   expect(await row('Water', reminders.enter)).toBeVisible();
@@ -327,7 +327,7 @@ test('if due payments cannot be added, the app still works and tries again', asy
   jest.spyOn(recurringDb, 'addDueExpenses').mockRejectedValueOnce(new Error('disk full'));
   await openAgainOn(new Date(2026, 11, 28, 9));
   expect(alert).toHaveBeenCalledWith(text.addDueFailed);
-  expect(screen.getByText(strings.home.empty('December 2026'))).toBeVisible();
+  expect(screen.getByText(strings.home.first('December'))).toBeVisible();
 
   await openAgainOn(new Date(2026, 11, 29, 9));
   expect(await row('Rent', '€400.00')).toBeVisible();

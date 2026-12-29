@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { insertExpense, type NewExpense } from '@/db/expenses';
 import { inTransaction } from '@/db/transaction';
+import type { Payment } from '@/lib/payment';
 import { getDue, getFollowingDate, type Schedule } from '@/lib/recurring';
 
 export type NewRecurring = Schedule & {
@@ -11,6 +12,8 @@ export type NewRecurring = Schedule & {
   amount: number | null;
   currency: string;
   categoryId: number;
+  /** Null, or left out, when the user did not say it. */
+  paidWith?: Payment | null;
 };
 
 /** A payment that comes back every month or every year. */
@@ -31,6 +34,7 @@ const select = `
     recurring.every_months AS everyMonths,
     recurring.day,
     recurring.next_date AS nextDate,
+    recurring.paid_with AS paidWith,
     categories.name AS categoryName,
     categories.color AS categoryColor
   FROM recurring
@@ -59,11 +63,11 @@ async function addDue(db: SQLiteDatabase, today: string) {
   );
 
   for (const recurring of fixed) {
-    const { id, name: description, amount, currency, categoryId } = recurring;
+    const { id, name: description, amount, currency, categoryId, paidWith } = recurring;
     const { due, nextDate } = getDue(recurring, today);
 
     for (const date of due) {
-      await insertExpense(db, { amount, currency, date, categoryId, description });
+      await insertExpense(db, { amount, currency, date, categoryId, description, paidWith });
     }
     await db.runAsync('UPDATE recurring SET next_date = ? WHERE id = ?', nextDate, id);
   }
@@ -78,15 +82,17 @@ export function addDueExpenses(db: SQLiteDatabase, today: string) {
 export function addRecurring(db: SQLiteDatabase, recurring: NewRecurring, today: string) {
   return inTransaction(db, async () => {
     await db.runAsync(
-      `INSERT INTO recurring (name, amount, currency, category_id, every_months, day, next_date)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO recurring
+         (name, amount, currency, category_id, every_months, day, next_date, paid_with)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       recurring.name,
       recurring.amount,
       recurring.currency,
       recurring.categoryId,
       recurring.everyMonths,
       recurring.day,
-      recurring.nextDate
+      recurring.nextDate,
+      recurring.paidWith ?? null
     );
     await addDue(db, today);
   });
@@ -103,7 +109,7 @@ export function updateRecurring(
     await db.runAsync(
       `UPDATE recurring
        SET name = ?, amount = ?, currency = ?, category_id = ?, every_months = ?, day = ?,
-         next_date = ?
+         next_date = ?, paid_with = ?
        WHERE id = ?`,
       recurring.name,
       recurring.amount,
@@ -112,6 +118,7 @@ export function updateRecurring(
       recurring.everyMonths,
       recurring.day,
       recurring.nextDate,
+      recurring.paidWith ?? null,
       id
     );
     await addDue(db, today);

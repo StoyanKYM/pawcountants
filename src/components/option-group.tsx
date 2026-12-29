@@ -5,11 +5,12 @@ import { Spacing } from '@/constants/theme';
 
 type OptionGroupProps<Value> = {
   options: { label: string; value: Value }[];
-  selected: Value;
+  /** Null while nothing is selected. */
+  selected: Value | null;
   onSelect: (value: Value) => void;
 };
 
-/** A few choices next to each other, of which one is always selected. */
+/** A few choices next to each other, of which one can be selected. */
 export function OptionGroup<Value extends string | number | boolean>({
   options,
   selected,

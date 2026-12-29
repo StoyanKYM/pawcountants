@@ -7,6 +7,7 @@ import { DeleteButton } from '@/components/delete-button';
 import { Field, TextField } from '@/components/field';
 import { FormScreen } from '@/components/form-screen';
 import { OptionGroup } from '@/components/option-group';
+import { PaymentField } from '@/components/payment-field';
 import { Typography } from '@/constants/theme';
 import type { Category, NewCategory } from '@/db/categories';
 import type { NewRecurring, Recurring } from '@/db/recurring';
@@ -16,6 +17,7 @@ import { useToday } from '@/hooks/use-today';
 import { strings } from '@/i18n';
 import { formatDate, fromDateText } from '@/lib/dates';
 import { DEFAULT_CURRENCY, parseAmount, toAmountText } from '@/lib/money';
+import type { Payment } from '@/lib/payment';
 import { getDue } from '@/lib/recurring';
 
 type RecurringFormProps = {
@@ -51,6 +53,10 @@ export function RecurringForm({
   /** Null until the user picks one. The saved date can move on while the form is open. */
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState(recurring?.categoryId ?? null);
+  /** Rent and bills mostly go through a bank, so a new one starts with that. */
+  const [paidWith, setPaidWith] = useState<Payment | null>(
+    recurring ? (recurring.paidWith ?? null) : 'card'
+  );
   /** Errors stay hidden until the first try to save. */
   const [showErrors, setShowErrors] = useState(false);
   const { isBusy, run } = useFormAction(onClose);
@@ -88,6 +94,7 @@ export function RecurringForm({
       amount,
       currency: recurring?.currency ?? DEFAULT_CURRENCY,
       categoryId,
+      paidWith,
     };
     run(() => onSave(changed), strings.saveFailed);
   }
@@ -153,6 +160,7 @@ export function RecurringForm({
           {getPlan()}
         </Text>
       </Field>
+      <PaymentField value={paidWith} onChange={setPaidWith} />
       <CategoryField
         categories={categories}
         selectedId={categoryId}

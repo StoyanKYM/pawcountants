@@ -140,6 +140,7 @@ const expense = (categoryId: number, amount: number, isSaving = false): Expense 
   currency: 'EUR',
   date: '2026-12-26',
   description: '',
+  paidWith: null,
   categoryId,
   categoryName: `Category ${categoryId}`,
   categoryColor: categoryId,

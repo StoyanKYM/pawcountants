@@ -46,11 +46,11 @@ export const en = {
   welcome: {
     language: 'Choose your language',
     hello: 'Welcome to Pawcountants!',
-    about: 'We are three small accountants, and we keep your expenses in order.',
+    about: 'The fox writes it down, the kiwi scans, the hedgehog reports.',
     free: 'Completely free',
     freeDetails: 'No payments and no subscriptions.',
-    noAds: 'No ads',
-    noAdsDetails: 'Nowhere in the app.',
+    noAds: 'No ads, no notifications',
+    noAdsDetails: 'Nothing interrupts you.',
     noAccount: 'No registration',
     noAccountDetails: 'One less password to remember.',
     private: 'Your spending is yours',
@@ -79,6 +79,10 @@ export const en = {
     all: 'Expenses',
     hint: 'Tap an expense to change or delete it.',
     empty: (month: string) => `No expenses in ${month}.`,
+    /** In the current month, where the expenses are still to come. */
+    first: (month: string) => `The fox is waiting for the first expense of ${month}.`,
+    firstHint: 'Scan a Bulgarian receipt, or write the expense down yourself.',
+    scan: 'Scan a receipt',
   },
   search: {
     open: 'Search expenses',
@@ -157,6 +161,13 @@ export const en = {
     failed: 'The file could not be shared. Please try again.',
   },
   /** The texts inside the shared file. */
+  payment: {
+    title: 'How it was paid',
+    cash: 'Cash',
+    card: 'Card or bank',
+    crypto: 'Crypto',
+    unknown: 'Not said',
+  },
   document: {
     title: (period: string) => `Expenses ${period}`,
     subtitle: 'All amounts are in euro.',
@@ -312,9 +323,8 @@ export const en = {
   },
   feedback: {
     title: 'Feedback',
-    hint: 'Found a problem, or have an idea? You see the message and send it yourself. On GitHub everybody can read it, and you need an account there.',
+    hint: 'Found a problem, or have an idea? You see the message and send it yourself.',
     email: 'Write an email',
-    github: 'Write on GitHub',
     subject: 'Pawcountants: feedback',
   },
   about: {

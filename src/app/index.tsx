@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
@@ -19,13 +20,16 @@ import { useBackup } from '@/hooks/use-backup';
 import { useCategories } from '@/hooks/use-categories';
 import { useExpenses } from '@/hooks/use-expenses';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 import { strings } from '@/i18n';
-import { formatMonth } from '@/lib/dates';
+import { formatMonth, formatMonthName, toMonthText } from '@/lib/dates';
 import { getFollowingDate } from '@/lib/recurring';
 import { summarize } from '@/lib/summary';
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const router = useRouter();
+  const today = useToday();
   const { categories, add: addCategory } = useCategories();
   const { month, expenses, reminders, moveMonth, add, update, remove, answer, skip } =
     useExpenses();
@@ -39,6 +43,32 @@ export default function HomeScreen() {
   const changing = editing === 'new' ? null : editing;
   const { spendingTotals, savingsTotals, spent, saved } = summarize(expenses ?? []);
   const fullBar = getFullBar(spendingTotals, savingsTotals);
+
+  /** The current month says how to start. In any other month nothing is missing. */
+  function getEmptyMonth() {
+    if (month !== toMonthText(today)) {
+      return (
+        <Text style={[Typography.body, styles.empty, { color: theme.textSecondary }]}>
+          {strings.home.empty(formatMonth(month))}
+        </Text>
+      );
+    }
+    return (
+      <View style={styles.first}>
+        <Text style={[Typography.heading, styles.centered, { color: theme.text }]}>
+          {strings.home.first(formatMonthName(month))}
+        </Text>
+        <Text style={[Typography.body, styles.centered, { color: theme.textSecondary }]}>
+          {strings.home.firstHint}
+        </Text>
+        <Button
+          label={strings.home.scan}
+          variant="secondary"
+          onPress={() => router.navigate('/scan')}
+        />
+      </View>
+    );
+  }
 
   return (
     <>
@@ -102,13 +132,7 @@ export default function HomeScreen() {
               </View>
             ) : undefined
           }
-          ListEmptyComponent={
-            expenses ? (
-              <Text style={[Typography.body, styles.empty, { color: theme.textSecondary }]}>
-                {strings.home.empty(formatMonth(month))}
-              </Text>
-            ) : undefined
-          }
+          ListEmptyComponent={expenses && getEmptyMonth()}
         />
         <View style={styles.actions}>
           <View style={styles.add}>
@@ -149,6 +173,7 @@ export default function HomeScreen() {
             currency: answering.currency,
             date: answering.nextDate,
             categoryId: answering.categoryId,
+            paidWith: answering.paidWith,
           }}
           categories={categories}
           onSave={(expense) => answer(answering, expense)}
@@ -172,6 +197,15 @@ const styles = StyleSheet.create({
   },
   empty: {
     margin: 'auto',
+    textAlign: 'center',
+  },
+  first: {
+    margin: 'auto',
+    paddingVertical: Spacing.large,
+    alignItems: 'center',
+    gap: Spacing.medium,
+  },
+  centered: {
     textAlign: 'center',
   },
   actions: {

@@ -5,7 +5,7 @@ import { Alert, BackHandler } from 'react-native';
 import * as settingsDb from '@/db/settings';
 import * as welcomeDb from '@/db/welcome';
 import { languages, setLanguage, strings } from '@/i18n';
-import { formatMonth, toDateText, toMonthText } from '@/lib/dates';
+import { formatMonthName, toDateText, toMonthText } from '@/lib/dates';
 
 import { openTab, press } from './helpers';
 
@@ -19,7 +19,8 @@ const { prepareDatabase } = jest.requireActual('@/db/database');
 const { en, bg } = languages;
 const text = strings.welcome;
 
-const emptyMonth = () => strings.home.empty(formatMonth(toMonthText(toDateText(new Date()))));
+const emptyMonth = () =>
+  strings.home.first(formatMonthName(toMonthText(toDateText(new Date()))));
 const start = () => renderRouter('./src/app');
 
 /** The back button of the phone. The listener that came last is asked first. */
@@ -124,7 +125,7 @@ test('the language changes at once, on the same screen', async () => {
   await press(bg.welcome.next);
   await press(bg.welcome.start);
   expect(await screen.findByText(emptyMonth())).toBeVisible();
-  expect(emptyMonth()).toContain('Няма разходи');
+  expect(emptyMonth()).toContain('Лисицата чака');
 });
 
 test('there is a way back to the first screen, also with the button of the phone', async () => {

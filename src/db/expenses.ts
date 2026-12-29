@@ -1,6 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { getSetting, insertSetting } from '@/db/settings';
 import { inTransaction } from '@/db/transaction';
+import { isPayment, type Payment } from '@/lib/payment';
 import { getRest } from '@/lib/split';
 
 /** A part of an expense that belongs to another category. */
@@ -20,6 +22,8 @@ export type NewExpense = {
   categoryId: number;
   /** May be empty. */
   description: string;
+  /** Null, or left out, when the user did not say it. */
+  paidWith?: Payment | null;
   /** Leave out when nothing is split. Together they are less than the whole amount. */
   parts?: NewPart[];
 };
@@ -34,7 +38,8 @@ type CategoryDetails = {
 
 export type Part = NewPart & CategoryDetails;
 
-export type Expense = NewExpense & CategoryDetails & { id: number; parts: Part[] };
+export type Expense = NewExpense &
+  CategoryDetails & { id: number; paidWith: Payment | null; parts: Part[] };
 
 async function insertParts(
   db: SQLiteDatabase,
@@ -63,13 +68,14 @@ export async function insertExpense(
   receipt: string | null = null
 ) {
   const { lastInsertRowId } = await db.runAsync(
-    `INSERT INTO expenses (amount, currency, date, category_id, description, receipt)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO expenses (amount, currency, date, category_id, description, paid_with, receipt)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
     expense.amount,
     expense.currency,
     expense.date,
     expense.categoryId,
     expense.description,
+    expense.paidWith ?? null,
     receipt
   );
   await insertParts(db, lastInsertRowId, expense);
@@ -77,7 +83,18 @@ export async function insertExpense(
 
 /** `receipt` is the text of the QR code, if there is one. The same receipt cannot be added twice. */
 export function addExpense(db: SQLiteDatabase, expense: NewExpense, receipt?: string) {
-  return inTransaction(db, () => insertExpense(db, expense, receipt));
+  return inTransaction(db, async () => {
+    await insertExpense(db, expense, receipt);
+    if (expense.paidWith) {
+      await insertSetting(db, 'lastPayment', expense.paidWith);
+    }
+  });
+}
+
+/** What the user chose last. Rent that adds itself does not count, so it is not read from there. */
+export async function getLastPayment(db: SQLiteDatabase) {
+  const last = await getSetting(db, 'lastPayment');
+  return isPayment(last) ? last : null;
 }
 
 /** Replaces everything in the expense except its id. */
@@ -85,13 +102,14 @@ export function updateExpense(db: SQLiteDatabase, id: number, expense: NewExpens
   return inTransaction(db, async () => {
     await db.runAsync(
       `UPDATE expenses
-       SET amount = ?, currency = ?, date = ?, category_id = ?, description = ?
+       SET amount = ?, currency = ?, date = ?, category_id = ?, description = ?, paid_with = ?
        WHERE id = ?`,
       expense.amount,
       expense.currency,
       expense.date,
       expense.categoryId,
       expense.description,
+      expense.paidWith ?? null,
       id
     );
     await db.runAsync('DELETE FROM expense_parts WHERE expense_id = ?', id);
@@ -113,6 +131,7 @@ const select = `
     expenses.date,
     expenses.category_id AS categoryId,
     expenses.description,
+    expenses.paid_with AS paidWith,
     categories.name AS categoryName,
     categories.color AS categoryColor,
     categories.is_saving AS isSaving,

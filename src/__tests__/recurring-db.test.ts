@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { deleteCategory, getCategories, type Category } from '@/db/categories';
+import { getLastPayment } from '@/db/expenses';
 import { prepareDatabase } from '@/db/database';
 import * as expensesDb from '@/db/expenses';
 import {
@@ -43,8 +44,16 @@ beforeEach(async () => {
     everyMonths: 1,
     day: 5,
     nextDate: '2027-01-05',
+    paidWith: 'card',
   };
-  electricity = { ...rent, name: 'Electricity', amount: null, day: 10, nextDate: '2027-01-10' };
+  electricity = {
+    ...rent,
+    name: 'Electricity',
+    amount: null,
+    day: 10,
+    nextDate: '2027-01-10',
+    paidWith: null,
+  };
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -71,6 +80,15 @@ test('a fixed payment adds itself on its day, and only once', async () => {
   await addDueExpenses(db, '2027-01-31');
   expect(await saved()).toEqual(['2027-01-05 Rent 40000']);
   expect(await nextDates()).toEqual(['2027-02-05']);
+});
+
+test('its expenses are paid in its own way, and are not what the user chose last', async () => {
+  await addRecurring(db, rent, '2027-01-05');
+  await updateRecurring(db, 1, { ...rent, nextDate: '2027-02-05', paidWith: 'cash' }, '2027-02-05');
+
+  const paid = await db.getAllAsync<{ paid_with: string }>('SELECT paid_with FROM expenses');
+  expect(paid.map(({ paid_with }) => paid_with)).toEqual(['card', 'cash']);
+  expect(await getLastPayment(db)).toBeNull();
 });
 
 test('after months without the app, every payment gets its own date', async () => {

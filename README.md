@@ -1,17 +1,17 @@
-Live: https://stoyankym.github.io/pawcountants-site/
+Website: https://stoyankym.github.io/pawcountants-site/
 
 # Pawcountants
 
-Personal expense app for Android: scan receipts, sort expenses, export monthly and yearly reports.
+Three small accountants for your bills and receipts: a simple expense app for Android. Write down what you spend or scan a Bulgarian receipt, and share the report as a PDF, a Word file or an Excel table.
 
 **Status:** early development, in English and Bulgarian.
 
 - **Scan** the QR code of a Bulgarian receipt, and the amount and the date are filled in.
-- **Home** shows what you spent and saved each month. Add, change, delete and search expenses, and split one receipt into several categories. While you type a description, it suggests what you used before.
+- **Home** shows what you spent and saved each month. Add, change, delete and search expenses, split one receipt into several categories, and say whether you paid in cash, by card or bank, or with crypto. While you type a description, it suggests what you used before.
 - **Reports** sums up a month or a whole year. Share it as a PDF, a Word file or an Excel table.
-- **Settings** has your categories, the recurring expenses, the language, the light or dark theme, a backup of everything in one file, and two ways to write to us.
+- **Settings** has your categories, the recurring expenses, the language, the light or dark theme, a backup of everything in one file, and a way to write to us.
 
-It is completely free, without ads and without registration.
+It is completely free, without ads, subscriptions, registration or notifications.
 
 ## Privacy
 
@@ -19,13 +19,11 @@ We do not collect anything: no names, no receipts, no spending habits. The expen
 
 One part comes from Google: the reader of the QR codes (ML Kit). It reads them on the phone and does not send the receipts anywhere, but it reports to Google how the reader works, together with technical data about the phone and the app. See [the terms of ML Kit](https://developers.google.com/ml-kit/terms).
 
-The only thing that the app asks for is the camera. The whole [privacy policy](https://stoyankym.github.io/pawcountants-site/privacy.html) is on the [website](https://stoyankym.github.io/pawcountants-site/).
+The only thing that the app asks for is the camera. The whole [privacy policy](https://stoyankym.github.io/pawcountants-site/en/privacy.html) is on the [website](https://stoyankym.github.io/pawcountants-site/en/).
 
 ## Feedback
 
-Found a problem, or have an idea? Open **Settings → Feedback** in the app, [write here on GitHub](https://github.com/StoyanKYM/pawcountants/issues/new/choose) or send an email to [thunder_game@abv.bg](mailto:thunder_game@abv.bg).
-
-Everybody can read what is on GitHub, so leave out receipts, backup files and personal details.
+Found a problem, or have an idea? Open **Settings → Feedback** in the app, or send an email to [tqnatabulgaria@gmail.com](mailto:tqnatabulgaria@gmail.com).
 
 ## Run it on your phone
 
@@ -58,7 +56,6 @@ This runs the type check, the linter and the tests.
 | `src/lib/` | Small helpers for money, dates, totals, receipts, recurring payments and files |
 | `src/i18n/` | All texts the user sees, in English and Bulgarian |
 | `src/__tests__/` | Tests |
-| `.github/` | The forms for a problem and for an idea on GitHub |
 | `plugins/` | What is left out of the Android app |
 | `scripts/` | Writes the list of licenses that the app shows |
 | `__mocks__/` | Stand-ins for the parts of the phone, like its database and camera, used only by the tests |

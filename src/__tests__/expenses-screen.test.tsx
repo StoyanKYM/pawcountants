@@ -4,21 +4,14 @@ import { Alert } from 'react-native';
 import * as categoriesDb from '@/db/categories';
 import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
-import {
-  addDays,
-  formatDate,
-  formatMonth,
-  formatShortDate,
-  toDateText,
-  toMonthText,
-} from '@/lib/dates';
+import { addDays, formatDate, formatMonthName, formatShortDate, toDateText, toMonthText } from '@/lib/dates';
 
 import { doubleTap, openTab, pickNext, press, row, type } from './helpers';
 
 const text = strings.expenses;
 const [bills, fun] = strings.categories.defaults;
 
-const emptyMonth = strings.home.empty(formatMonth(toMonthText(toDateText(new Date()))));
+const emptyMonth = strings.home.first(formatMonthName(toMonthText(toDateText(new Date()))));
 
 afterEach(() => jest.restoreAllMocks());
 

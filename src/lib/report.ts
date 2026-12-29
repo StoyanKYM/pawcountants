@@ -1,4 +1,5 @@
 import type { Expense } from '@/db/expenses';
+import { getPaymentTotals } from '@/lib/payment';
 import { getSpent } from '@/lib/split';
 import { summarize } from '@/lib/summary';
 
@@ -22,6 +23,7 @@ export function getReport(expenses: Expense[]) {
 
   return {
     ...summarize(expenses),
+    paymentTotals: getPaymentTotals(expenses),
     count: expenses.length,
     months,
     monthsSaved,
