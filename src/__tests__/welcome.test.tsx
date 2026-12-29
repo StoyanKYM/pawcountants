@@ -72,6 +72,15 @@ test('a new user reads both screens, and then the app opens', async () => {
   expect(screen.queryByText(text.onlyHere)).toBeNull();
 });
 
+test('for everybody else the logo goes away as soon as the tabs are ready', async () => {
+  jest.spyOn(welcomeDb, 'needsWelcome').mockResolvedValue(false);
+  jest.mocked(hideAsync).mockClear();
+  await start();
+
+  expect(await screen.findByText(emptyMonth())).toBeVisible();
+  expect(hideAsync).toHaveBeenCalled();
+});
+
 test('nothing shows until it is clear who the user is', async () => {
   let answer = (_: boolean) => {};
   jest

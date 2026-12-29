@@ -1,5 +1,5 @@
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
@@ -52,6 +52,17 @@ test('shows spending by category, with savings apart', async () => {
   expect(screen.getByLabelText(`${bills}: €400.00`)).toBeVisible();
   expect(screen.getByLabelText(`${fun}: €20.00`)).toBeVisible();
   expect(screen.getByLabelText(`${investments}: €150.00`)).toBeVisible();
+
+  /** The length of the bar under a category. */
+  const width = (label: string) => {
+    const [, track] = screen.getByLabelText(label).children;
+    const [bar] = typeof track === 'string' ? [] : track.children;
+    return typeof bar === 'object' ? StyleSheet.flatten(bar.props.style).width : undefined;
+  };
+  expect(width(`${bills}: €400.00`)).toBe('100%');
+  expect(width(`${fun}: €20.00`)).toBe('5%');
+  // Savings stand in a list of their own, but their bars compare too.
+  expect(width(`${investments}: €150.00`)).toBe('37.5%');
 });
 
 test('without savings there is no savings total', async () => {

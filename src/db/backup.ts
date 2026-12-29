@@ -88,7 +88,7 @@ async function replaceRows(db: SQLiteDatabase, table: string, rows: Row[] | unde
   );
   // SQLite would accept text as an amount, and every total after that would be wrong.
   const isRight = (value: unknown, type: string) =>
-    value === null || (type === 'INTEGER' ? Number.isInteger(value) : typeof value === 'string');
+    value === null || (type === 'INTEGER' ? Number.isSafeInteger(value) : typeof value === 'string');
   if (!rows?.every((row) => columns.every(({ name, type }) => isRight(row[name], type)))) {
     throw new Error(`The table ${table} is damaged.`);
   }
@@ -122,7 +122,7 @@ async function checkValues(db: SQLiteDatabase) {
     WHERE date(next_date) IS NOT next_date
       OR currency NOT GLOB '[A-Z][A-Z][A-Z]'
       OR amount <= 0
-      OR every_months < 1
+      OR every_months NOT IN (1, 12)
       OR day NOT BETWEEN 1 AND 31
   `);
   if (wrong) {

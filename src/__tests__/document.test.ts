@@ -96,6 +96,18 @@ test('a month lists savings first, then every category with its lines, then a su
   ]);
 });
 
+test('without savings, the summary does not mention them', () => {
+  const expenses = [expense('2026-12-05', 'Rent', 40000, bills)];
+  const { sections } = getDocument({ period: '2026-12', expenses, categories, recurring: [] });
+
+  expect(sections.at(-1)!.lines.map(({ label }) => label)).toEqual(['Bills', 'Total spent']);
+  // Only the totals get the color of a total.
+  expect(sections.map(({ lines }) => lines.map(({ isTotal = false }) => isTotal))).toEqual([
+    [false, true],
+    [false, true],
+  ]);
+});
+
 test('a year puts the same expenses on one line, and adds the months', () => {
   const expenses = [...december, expense('2026-03-05', 'Rent', 40000, bills)];
   const [title, , billsLines, , ...rest] = read(
@@ -181,6 +193,8 @@ describe('the files', () => {
     const xml = strFromU8(files['word/document.xml']);
     expect(count(xml, safe)).toBe(4);
     expect(xml).toContain('<w:rStyle w:val="Total"/></w:rPr><w:t xml:space="preserve">Total:</w:t>');
+    // Every line stays on the page of the next one, but nothing comes after the last.
+    expect(count(xml, '<w:keepNext/>')).toBe(1);
     // Every tag that opens also closes.
     expect(count(xml, '<w:p>')).toBe(count(xml, '</w:p>'));
     expect(count(xml, '<w:r>')).toBe(count(xml, '</w:r>'));

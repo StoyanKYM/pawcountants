@@ -13,6 +13,10 @@ expo-env.d.ts
 .kotlin/
 *.orig.*
 *.jks
+*.keystore
+credentials.json
+*.apk
+*.aab
 *.p8
 *.p12
 *.key
@@ -45,9 +49,13 @@ yarn-error.*
 .env.*
 !.env.example
 /receipts/
+# A backup file has all expenses in it
+Pawcountants-*.json
 
 # Plans for later, only on this computer
 /ideas/
+# Pictures and texts for Google Play
+/store/
 
 # Another company's design, kept only as an old reference
 /design/sketch.design.md

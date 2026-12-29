@@ -54,6 +54,17 @@ test('the saved order is used, and a new category goes last', async () => {
   expect(await names()).toEqual([...[...defaults].reverse(), 'Travel']);
 });
 
+test('a new category gets the color that the fewest others have', async () => {
+  const [first, second] = await getCategories(db);
+  await deleteCategory(db, second.id);
+  await addCategory(db, travel);
+  await addCategory(db, { ...travel, name: 'Sport' });
+
+  const colors = (await getCategories(db)).map(({ color }) => color);
+  expect(colors.at(-2)).toBe(second.color); // Nobody else has it now.
+  expect(colors.at(-1)).toBe(first.color); // Now all have been used, so it begins again.
+});
+
 test('a delete removes only that category, and its id is never used again', async () => {
   const last = (await getCategories(db)).at(-1)!;
   await deleteCategory(db, last.id);

@@ -254,7 +254,7 @@ export const bg: typeof en = {
     waiting: 'чака сума',
     fixedPlan: (due: number, next: string) => {
       if (due === 0) {
-        return `Ще се добави само към разходите ти на ${next}.`;
+        return `Ще се добави автоматично към разходите ти на ${next}.`;
       }
       const added = due === 1 ? 'се добавя 1 разход' : `се добавят ${countExpenses(due)}`;
       return `Като запазиш, ${added}. Следващият ще се добави сам на ${next}.`;

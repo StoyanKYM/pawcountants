@@ -90,7 +90,7 @@ describe('the texts', () => {
     expect(bg.recurring.fixedPlan(3, 'X')).toContain('се добавят 3 разхода');
     expect(bg.recurring.variesPlan(1, 'X')).toContain('за сумата');
     expect(bg.recurring.variesPlan(2, 'X')).toContain('за 2 суми');
-    expect(bg.recurring.fixedPlan(0, 'X')).toBe('Ще се добави само към разходите ти на X.');
+    expect(bg.recurring.fixedPlan(0, 'X')).toBe('Ще се добави автоматично към разходите ти на X.');
     expect(bg.recurring.variesPlan(0, 'X')).toBe('Начало ще те попита за сумата на X.');
   });
 });

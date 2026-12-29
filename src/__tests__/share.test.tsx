@@ -65,9 +65,12 @@ test('a year goes to the share menu as a PDF with a good name', async () => {
   await press(text.pdf);
   await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
 
-  expect(print).toHaveBeenCalledWith(
-    expect.objectContaining({ html: expect.stringContaining('Expenses 2026') })
-  );
+  expect(print).toHaveBeenCalledWith({
+    html: expect.stringContaining('Expenses 2026'),
+    base64: true, // Otherwise the phone gives back no content.
+    width: 595,
+    height: 842,
+  });
   const uri = 'file:///cache/Pawcountants-2026.pdf';
   expect(share).toHaveBeenCalledWith(uri, expect.objectContaining({ mimeType: 'application/pdf' }));
   expect(strFromU8(files.get(uri)!)).toBe('%PDF');

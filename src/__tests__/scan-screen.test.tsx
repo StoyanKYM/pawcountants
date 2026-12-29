@@ -210,6 +210,16 @@ test('the next visit starts with the camera, not with the last message', async (
   expect(screen.queryByText(text.added)).toBeNull();
 });
 
+test('the next visit does not complain about the last code', async () => {
+  await start();
+  await show(survey);
+  expect(await screen.findByText(text.otherCode)).toBeVisible();
+
+  await openTab(strings.home.title);
+  await openTab(text.title);
+  expect(await screen.findByText(text.hint)).toBeVisible();
+});
+
 test('the light can be turned on and off', async () => {
   await start();
   await screen.findByTestId('camera');

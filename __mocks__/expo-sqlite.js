@@ -6,7 +6,8 @@ const { createContext, createElement, useContext, useEffect, useState } = requir
 const { DatabaseSync } = require('node:sqlite');
 
 function openTestDatabase() {
-  const sqlite = new DatabaseSync(':memory:');
+  // On the phone SQLite checks these only after the app asks for it. Node.js does it by itself.
+  const sqlite = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
 
   return {
     execAsync: async (sql) => sqlite.exec(sql),

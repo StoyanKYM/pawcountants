@@ -64,7 +64,7 @@ function PhoneBar() {
   return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
 }
 
-/** The bottom tabs. Each tab is a file in this folder. */
+/** The bottom tabs. Each file in this folder is one of them, except +not-found. */
 function AppTabs() {
   const firstTab = useFirstTab();
   const theme = useTheme();
@@ -132,6 +132,7 @@ function AppTabs() {
           tabBarIcon: tabIcon({ android: 'settings', web: 'settings' }),
         }}
       />
+      <Tabs.Screen name="+not-found" options={{ href: null }} />
     </Tabs>
   );
 }

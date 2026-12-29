@@ -104,6 +104,19 @@ test('the summary adds up the categories of the user with formulas, savings apar
   ]);
 });
 
+test('the formulas find their rows also with one category of each kind', () => {
+  const rows = readSheet(make('2026', expenses.slice(1)), 2);
+
+  expect(rows.slice(4).map(([name, amount]) => `${name} ${amount}`)).toStrictEqual([
+    expect.stringMatching(/^Bills .*\$1002=A5\).* → 400$/),
+    `${text.totalSpent} =SUM(B5:B5) → 400`,
+    'undefined undefined', // An empty row between the two.
+    'Category Amount (€)',
+    expect.stringMatching(/^Investments .*\$1002=A9\).* → 112.63$/),
+    `${text.savings} =SUM(B9:B9) → 112.63`,
+  ]);
+});
+
 test('a year has a sheet with its months, and a month does not', () => {
   const months = readSheet(make('2026'), 3);
   expect(months[0]).toEqual(['Month', 'Spending', 'Savings']);
@@ -155,6 +168,39 @@ test('every part of the file is named where Excel looks for it', () => {
     expect(workbook).toContain(`sheetId="${number}" r:id="rId${number}"`);
   }
   expect(links).toContain('Target="styles.xml"');
+});
+
+test('every cell and every column is where Excel expects it, or it refuses the file', () => {
+  const file = make('2026');
+
+  for (const [number, columns] of [
+    [1, 'ABCDE'],
+    [2, 'AB'],
+    [3, 'ABC'],
+  ] as const) {
+    const sheet = read(file, `xl/worksheets/sheet${number}.xml`);
+    const rows = [...sheet.matchAll(/<row r="(\d+)">(.*?)<\/row>/g)];
+    expect(rows.map(([, row]) => Number(row))).toEqual(rows.map((_, index) => index + 1));
+    for (const [, row, cells] of rows) {
+      const places = [...cells.matchAll(/<c r="([^"]+)"/g)].map(([, place]) => place);
+      expect(places).toEqual([...columns].slice(0, places.length).map((letter) => letter + row));
+    }
+    expect([...sheet.matchAll(/<col min="(\d+)" max="(\d+)"/g)].map(([, ...places]) => places)).toEqual(
+      [...columns].map((_, index) => [String(index + 1), String(index + 1)])
+    );
+  }
+});
+
+test('the file opens on the first sheet, whose header stays in view and has filters', () => {
+  const file = make('2026');
+  const [all, ...others] = [1, 2, 3].map((number) => read(file, `xl/worksheets/sheet${number}.xml`));
+
+  expect(all).toContain('tabSelected="1"');
+  expect(all).toContain('state="frozen"');
+  expect(all).toContain('<autoFilter ref="A1:E6"/>');
+  for (const sheet of others) {
+    expect(sheet).not.toMatch(/tabSelected|<pane|<autoFilter/);
+  }
 });
 
 test('in Bulgarian the sheets and the formulas have Bulgarian names', () => {

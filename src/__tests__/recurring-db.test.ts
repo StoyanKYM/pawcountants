@@ -136,6 +136,15 @@ test('a changed amount counts only from the next payment', async () => {
   expect(await saved()).toEqual(['2026-12-05 Rent 40000', '2027-01-05 Rent 45000']);
 });
 
+test('a payment moved to a day that has passed is added at once', async () => {
+  await addRecurring(db, rent, '2026-12-27');
+  const [{ id }] = await getRecurring(db);
+  await updateRecurring(db, id, { ...rent, day: 20, nextDate: '2026-12-20' }, '2026-12-27');
+
+  expect(await saved()).toEqual(['2026-12-20 Rent 40000']);
+  expect(await nextDates()).toEqual(['2027-01-20']);
+});
+
 test('after a delete nothing more is added, and the old expenses stay', async () => {
   await addRecurring(db, { ...rent, nextDate: '2026-12-05' }, '2026-12-27');
   const [{ id }] = await getRecurring(db);

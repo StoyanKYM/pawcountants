@@ -17,6 +17,8 @@ We do not collect anything: no names, no receipts, no spending habits. The expen
 
 One part comes from Google: the reader of the QR codes (ML Kit). It reads them on the phone and does not send the receipts anywhere, but it reports to Google how the reader works, together with technical data about the phone and the app. See [the terms of ML Kit](https://developers.google.com/ml-kit/terms).
 
+The only thing that the app asks for is the camera. The whole [privacy policy](https://stoyankym.github.io/pawcountants-site/privacy.html) is on the [website](https://stoyankym.github.io/pawcountants-site/).
+
 ## Run it on your phone
 
 You need [Node.js](https://nodejs.org) 24 LTS (or 22.13+) and the **Expo Go** app from Google Play. The phone and the computer must be on the same Wi-Fi.
@@ -59,3 +61,5 @@ Copyright (C) 2026 Stoyan
 Pawcountants is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it. If you share a changed version, you must share its source code under the same license.
 
 The [additions to the license](LICENSE-ADDITIONS.md) allow the QR reader of Google. The name, the logo and the mascots are not under the GPL.
+
+Android is a trademark of Google LLC. QR Code is a registered trademark of DENSO WAVE INCORPORATED.

@@ -42,6 +42,7 @@ test('a split expense is one row, and every category gets its part', async () =>
   expect(screen.getByText(text.rest('€13.40'))).toBeVisible();
   await addPart('3.40', investments, text.add);
   expect(screen.getByText(text.rest('€10.00'))).toBeVisible();
+  expect(screen.queryByText(text.tooMuch('€23.40'))).toBeNull();
   await press(strings.save);
 
   expect(await row('Billa', '€23.40')).toBeVisible();
@@ -63,6 +64,7 @@ test('a saved split opens again, and a part can be changed or removed', async ()
   await screen.findByText(form.editTitle);
 
   await fireEvent.press(part(gifts, '€10.00')!);
+  expect(screen.getByText(text.editTitle)).toBeVisible();
   expect(valueOf(text.amount)).toBe('10.00');
   await type(text.amount, '12,5');
   await chooseOnTop(transport);
@@ -70,6 +72,7 @@ test('a saved split opens again, and a part can be changed or removed', async ()
   await fireEvent.press(part(fun, '€2.00')!);
   await press(text.remove);
 
+  expect(screen.queryByLabelText(text.amount)).toBeNull(); // The form of the part is closed.
   expect(part(gifts, '€10.00')).toBeNull();
   expect(part(fun, '€2.00')).toBeNull();
   expect(part(transport, '€12.50')).toBeVisible();
@@ -95,6 +98,8 @@ test('leaving the part, or the whole form, changes nothing', async () => {
 test('a part must be less than what is left', async () => {
   await addPart('20', gifts);
   await press(text.add);
+  expect(screen.queryByText(text.amountError('€3.40'))).toBeNull(); // Not before the first try.
+  expect(screen.queryByText(form.categoryError)).toBeNull();
   await press(text.done);
   expect(screen.getByText(text.amountError('€3.40'))).toBeVisible();
   expect(screen.getByText(form.categoryError)).toBeVisible();

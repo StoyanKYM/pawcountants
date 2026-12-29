@@ -1,4 +1,5 @@
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { StyleSheet } from 'react-native';
 
 import { strings } from '@/i18n';
 
@@ -117,6 +118,22 @@ describe('with expenses in three months', () => {
     expect(screen.queryByText(/^Compared/)).toBeNull();
   });
 
+  test('the bars are as high as what was spent, and an empty month has none', async () => {
+    await fireEvent.press(screen.getByLabelText(text.year));
+    await screen.findByText('Your Year in Review 2026');
+
+    /** The height of the bar inside a button, or nothing without a bar. */
+    const height = (label: string) => {
+      const [space] = screen.getByLabelText(label).children;
+      const [bar] = typeof space === 'string' ? [] : space.children;
+      return typeof bar === 'object' ? StyleSheet.flatten(bar.props.style).height : undefined;
+    };
+    const highest = height('October: €500.00');
+    expect(highest).toBe(140); // All the room there is.
+    expect(height('November: €60.00')).toBeCloseTo(highest * (60 / 500));
+    expect(height('January: €0.00')).toBeUndefined();
+  });
+
   test('a tap on a bar opens the month, and Year goes back to the year', async () => {
     await fireEvent.press(screen.getByLabelText(text.year));
     await fireEvent.press(await screen.findByLabelText('October: €500.00'));
@@ -164,11 +181,14 @@ describe('with expenses in three months', () => {
 test('a change on Home is in the report on the next visit', async () => {
   await openReports();
   expect(screen.getByText(strings.home.empty('December 2026'))).toBeVisible();
+  expect(screen.queryByText(strings.share.button)).toBeNull(); // There is nothing to share.
 
   await openTab(strings.home.title);
   await add('30', 'Cinema', fun, new Date(2026, 11, 1));
   await openTab(text.title);
   await waitFor(() => expect(spent()).toHaveTextContent('€30.00'));
+  expect(screen.getByText(strings.home.byCategory)).toBeVisible();
+  expect(screen.queryByText(strings.home.savings)).toBeNull();
 });
 
 test('a month with only savings has no spending to show', async () => {
@@ -178,6 +198,8 @@ test('a month with only savings has no spending to show', async () => {
   expect(spent()).toHaveTextContent('€0.00');
   expect(screen.queryByText(text.top)).toBeNull();
   expect(screen.queryByText(text.biggest)).toBeNull();
+  expect(screen.queryByText(strings.home.byCategory)).toBeNull();
+  expect(screen.getByText(strings.home.savings)).toBeVisible();
   await fireEvent.press(screen.getByLabelText(text.year));
   await screen.findByText('Your Year in Review 2026');
   expect(screen.queryByText(text.bars)).toBeNull();

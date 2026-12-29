@@ -12,9 +12,11 @@
 - A backup holds every table and is restored through the migrations, so a new step needs no extra code. When a table gets new values that the app relies on, add them to `checkValues` in `src/db/backup.ts`.
 - After an `await` the user can be on another screen, or may have closed the form. Check that before opening or closing anything.
 - The QR code of a receipt (Ordinance N-18) is read in `src/lib/receipt.ts`. In tests use invented codes only, never one from a real receipt.
-- Never commit `receipts/`, `ideas/`, `.env` files or API keys. The repository will be public.
+- Never commit `receipts/`, `ideas/`, `store/`, a backup file, `.env` files, signing keys or API keys. The repository is public.
 - Design documents go in `design/`. Follow `design/design.md`, and keep `src/constants/theme.ts` in step with it.
 - A new user sees the two welcome screens once (`src/components/welcome.tsx`). They and the README promise that we collect nothing, so a package that sends data anywhere needs the owner's yes and an honest line in README under Privacy. The tests skip these screens (`jest.setup.ts`).
+- The privacy policy is in the repository `pawcountants-site`. When the app starts to keep, send or ask for anything new, change the policy first, in both languages.
+- The app needs one permission, the camera. Packages bring others, and `blockedPermissions` in `app.json` keeps them out. After a new package, check the permissions again (`npx expo prebuild --platform android` in a copy of the project).
 - The license is GPL-3.0 with the additions in `LICENSE-ADDITIONS.md`. Before you add a package, check that its license fits.
 - The app was first called Smart Reports. Three hidden places keep `smart-reports`, so that nobody loses expenses: `DATABASE_NAME`, the mark inside a backup (`APP` in `src/db/backup.ts`) and `slug` in `app.json`. Expo Go keeps the data by `slug`, so change that one only after a backup, together with the first APK.
 - The fox stands for expenses, the kiwi for scanning, the hedgehog for reports.

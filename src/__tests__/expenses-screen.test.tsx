@@ -42,6 +42,8 @@ test('adds an expense for today', async () => {
 
 test('explains what is missing and keeps the form open', async () => {
   await type(text.amount, '12.345');
+  expect(screen.queryByText(text.amountError)).toBeNull(); // Not before the first try.
+  expect(screen.queryByText(text.categoryError)).toBeNull();
   await press(strings.save);
 
   expect(screen.getByText(text.amountError)).toBeVisible();

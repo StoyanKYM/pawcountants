@@ -90,13 +90,61 @@ test('the form says what will happen', async () => {
   expect(plan()).toHaveTextContent(text.variesPlan(1, formatDate('2027-10-31')));
 });
 
-test('explains what is missing', async () => {
+test('every choice in the form can be taken back', async () => {
   await press(text.add);
+  await type(text.name, 'Rent');
+  await choose(text.notFixed);
+  await choose(text.fixed);
+  await type(form.amount, '400');
+  await choose(text.every(12));
+  await choose(text.every(1));
+
+  // Every month has a 28th, but not a 29th.
+  await pickDate(new Date(2027, 0, 28));
+  expect(plan()).toHaveTextContent(text.fixedPlan(0, formatDate('2027-01-28')));
+  await pickDate(new Date(2027, 0, 29));
+  expect(plan()).toHaveTextContent(
+    `${text.fixedPlan(0, formatDate('2027-01-29'))} ${text.shortMonths}`
+  );
+
+  await choose(bills);
+  await press(strings.save);
+  expect(await row('Rent', '€400.00')).toBeVisible();
+  await openAgainOn(new Date(2027, 1, 1, 9));
+  await openTab(strings.home.title);
+  await openTab(strings.settings.title);
+  expect(await screen.findByText('Every month · next 28 Feb')).toBeVisible();
+});
+
+test('explains what is missing, but not before the first try', async () => {
+  await press(text.add);
+  for (const error of [text.nameError, form.amountError, form.categoryError]) {
+    expect(screen.queryByText(error)).toBeNull();
+  }
   await press(strings.save);
 
   expect(screen.getByText(text.nameError)).toBeVisible();
   expect(screen.getByText(form.amountError)).toBeVisible();
   expect(screen.getByText(form.categoryError)).toBeVisible();
+});
+
+test('one missing thing is enough to keep the form open', async () => {
+  await press(text.add);
+  await type(form.amount, '400');
+  await choose(bills);
+  await press(strings.save);
+  expect(screen.getByText(text.nameError)).toBeVisible();
+
+  await type(text.name, 'Rent');
+  await type(form.amount, '');
+  await press(strings.save);
+  expect(screen.queryByText(text.nameError)).toBeNull();
+  expect(screen.getByText(form.amountError)).toBeVisible();
+});
+
+test('a changing amount waits from the day itself', async () => {
+  await addRecurring('Water', null);
+  expect(await screen.findByText(`Every month · ${text.waiting}`)).toBeVisible();
 });
 
 test('Home asks for a changing amount, and the answer becomes an expense', async () => {
@@ -168,6 +216,7 @@ test('a change keeps the 31st, although a shorter month is next', async () => {
 test('a form that stays open until the payment is due does not add it twice', async () => {
   await addRecurring('Rent', '400', new Date(2027, 0, 5));
   await fireEvent.press(await row('Rent', '€400.00'));
+  expect(screen.getByText(text.editTitle)).toBeVisible();
   expect(plan()).toHaveTextContent(text.fixedPlan(0, formatDate('2027-01-05')));
 
   await openAgainOn(new Date(2027, 0, 5, 9));

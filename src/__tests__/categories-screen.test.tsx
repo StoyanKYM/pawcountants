@@ -29,6 +29,7 @@ beforeEach(async () => {
 
 test('adds a category at the end', async () => {
   await fireEvent.press(screen.getByText(text.add));
+  expect(screen.getByRole('switch')).not.toBeChecked(); // Not for savings, unless the user says so.
   await enterName('  Travel ');
 
   await waitFor(() => expect(shownNames()).toEqual([...text.defaults, 'Travel']));
@@ -76,6 +77,19 @@ test('deletes a category only after a confirmation', async () => {
   await fireEvent.press(screen.getByText(strings.delete));
   await fireEvent.press(screen.getByText(strings.delete));
   await waitFor(() => expect(shownNames()).toEqual([first, ...text.defaults.slice(2)]));
+});
+
+test('the last category offers no delete, because every expense needs one', async () => {
+  for (const name of text.defaults.slice(1)) {
+    await fireEvent.press(screen.getByLabelText(text.edit(name)));
+    await fireEvent.press(screen.getByText(strings.delete));
+    await fireEvent.press(screen.getByText(strings.delete));
+    await waitFor(() => expect(screen.queryByLabelText(text.edit(name))).toBeNull());
+  }
+
+  await fireEvent.press(screen.getByLabelText(text.edit(first)));
+  expect(screen.getByText(text.editTitle)).toBeVisible();
+  expect(screen.queryByText(strings.delete)).toBeNull();
 });
 
 test('offers no delete while adding a category', async () => {
