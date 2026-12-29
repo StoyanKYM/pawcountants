@@ -147,6 +147,22 @@ test('a changing amount waits from the day itself', async () => {
   expect(await screen.findByText(`Every month · ${text.waiting}`)).toBeVisible();
 });
 
+test('the answer to a reminder can be split', async () => {
+  await addRecurring('Electricity', null, new Date(2026, 11, 10));
+  await openTab(strings.home.title);
+  await fireEvent.press(await row('Electricity', reminders.enter));
+  await type(form.amount, '30');
+  await press(strings.split.start);
+  await type(strings.split.amount, '12');
+  await fireEvent.press(screen.getAllByLabelText(strings.categories.defaults[1]).at(-1)!);
+  await press(strings.split.done);
+  await press(strings.save);
+
+  expect(await row('Electricity', '€30.00')).toBeVisible();
+  expect(screen.getByLabelText(`${bills}: €18.00`)).toBeVisible();
+  expect(screen.getByLabelText(`${strings.categories.defaults[1]}: €12.00`)).toBeVisible();
+});
+
 test('Home asks for a changing amount, and the answer becomes an expense', async () => {
   await addRecurring('Electricity', null, new Date(2026, 11, 10));
   expect(await row('Electricity', text.varies)).toBeVisible();

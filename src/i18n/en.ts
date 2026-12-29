@@ -224,13 +224,17 @@ export const en = {
     title: 'Split',
     start: 'Split into categories',
     add: 'Split off another part',
-    rest: (amount: string) => `The rest, ${amount}, stays in the category above.`,
+    rest: 'The rest, worked out for you',
+    restWithoutCategory: (amount: string) =>
+      `The rest, ${amount}, goes to the category that you choose above.`,
     tooMuch: (amount: string) => `The parts together must be less than ${amount}.`,
     addTitle: 'New part',
     editTitle: 'Edit part',
     editHint: 'Opens the part, to change or remove it',
     amount: 'Amount of this part (€)',
-    amountError: (limit: string) => `Enter an amount below ${limit}.`,
+    amountError: (limit: string, mainCategory?: string) =>
+      `Enter an amount below ${limit}.` +
+      (mainCategory ? ` The rest goes to “${mainCategory}” by itself.` : ''),
     noRoom: 'Nothing is left for this part. Remove it, or change the other amounts.',
     done: 'Done',
     remove: 'Remove this part',

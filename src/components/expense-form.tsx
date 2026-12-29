@@ -126,6 +126,7 @@ export function ExpenseForm({
         amount={amount}
         currency={currency}
         parts={parts}
+        mainCategoryId={categoryId}
         categories={categories}
         onChange={setParts}
         onAddCategory={onAddCategory}

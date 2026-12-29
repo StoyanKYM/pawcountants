@@ -15,8 +15,9 @@ type ListRowProps = {
   isAction?: boolean;
   /** Leaves out the line below, when nothing follows. */
   isLast?: boolean;
-  accessibilityHint: string;
-  onPress: () => void;
+  accessibilityHint?: string;
+  /** Leave out for a row that only shows something. */
+  onPress?: () => void;
 };
 
 /** One line in a list, with the color of its category. A tap opens it. */
@@ -31,18 +32,11 @@ export function ListRow({
   onPress,
 }: ListRowProps) {
   const theme = useTheme();
+  const accessibilityLabel = [title, value, details].filter(Boolean).join(', ');
+  const rowStyle = [styles.row, !isLast && [styles.line, { borderBottomColor: theme.border }]];
 
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[title, value, details].filter(Boolean).join(', ')}
-      accessibilityHint={accessibilityHint}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.row,
-        !isLast && [styles.line, { borderBottomColor: theme.border }],
-        pressed && styles.pressed,
-      ]}>
+  const content = (
+    <>
       <View style={[styles.dot, { backgroundColor: CategoryColors[color] }]} />
       <View style={styles.text}>
         <Text style={[Typography.label, { color: theme.text }]}>{title}</Text>
@@ -58,6 +52,24 @@ export function ListRow({
         ]}>
         {value}
       </Text>
+    </>
+  );
+
+  if (!onPress) {
+    return (
+      <View accessible accessibilityLabel={accessibilityLabel} style={rowStyle}>
+        {content}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
+      style={({ pressed }) => [rowStyle, pressed && styles.pressed]}>
+      {content}
     </Pressable>
   );
 }

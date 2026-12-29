@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Field } from '@/components/field';
 import { ListRow } from '@/components/list-row';
 import { PartForm } from '@/components/part-form';
-import { Spacing, Typography } from '@/constants/theme';
+import { Typography } from '@/constants/theme';
 import type { Category, NewCategory } from '@/db/categories';
 import type { NewPart } from '@/db/expenses';
 import { useTheme } from '@/hooks/use-theme';
@@ -18,6 +18,8 @@ type SplitFieldProps = {
   amount: number | null;
   currency: string;
   parts: NewPart[];
+  /** The category of the expense itself, or null before one is chosen. It gets the rest. */
+  mainCategoryId: number | null;
   categories: Category[];
   onChange: (parts: NewPart[]) => void;
   onAddCategory: (category: NewCategory) => Promise<number | undefined>;
@@ -30,6 +32,7 @@ export function SplitField({
   amount,
   currency,
   parts,
+  mainCategoryId,
   categories,
   onChange,
   onAddCategory,
@@ -39,6 +42,7 @@ export function SplitField({
   const [editing, setEditing] = useState<number | null>(null);
 
   const changing = editing === null ? undefined : parts[editing];
+  const mainCategory = categories.find(({ id }) => id === mainCategoryId);
   const others = parts.filter((part) => part !== changing);
   const rest = amount === null ? null : getRest(amount, parts);
   const isTooMuch = rest !== null && rest <= 0;
@@ -55,6 +59,22 @@ export function SplitField({
       error={isTooMuch && amount ? text.tooMuch(formatAmount(amount, currency)) : undefined}>
       {parts.length > 0 && (
         <View>
+          {rest !== null && !isTooMuch && (
+            <View accessibilityLiveRegion="polite">
+              {mainCategory ? (
+                <ListRow
+                  color={mainCategory.color}
+                  title={mainCategory.name}
+                  details={text.rest}
+                  value={formatAmount(rest, currency)}
+                />
+              ) : (
+                <Text style={[Typography.small, { color: theme.textSecondary }]}>
+                  {text.restWithoutCategory(formatAmount(rest, currency))}
+                </Text>
+              )}
+            </View>
+          )}
           {parts.map((part, index) => {
             const category = categories.find(({ id }) => id === part.categoryId);
             return (
@@ -70,14 +90,6 @@ export function SplitField({
               )
             );
           })}
-          {rest !== null && !isTooMuch && (
-            <Text
-              testID="rest"
-              accessibilityLiveRegion="polite"
-              style={[Typography.small, styles.rest, { color: theme.textSecondary }]}>
-              {text.rest(formatAmount(rest, currency))}
-            </Text>
-          )}
         </View>
       )}
       {hasRoom && (
@@ -92,6 +104,7 @@ export function SplitField({
         <PartForm
           part={changing}
           limit={amount === null ? null : getRest(amount, others)}
+          mainCategory={mainCategory?.name}
           currency={currency}
           categories={categories}
           onSave={(part) =>
@@ -109,9 +122,3 @@ export function SplitField({
     </Field>
   );
 }
-
-const styles = StyleSheet.create({
-  rest: {
-    marginTop: Spacing.small,
-  },
-});

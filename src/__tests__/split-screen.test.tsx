@@ -14,6 +14,9 @@ const chooseOnTop = (category: string) =>
 const valueOf = (label: string) => screen.getByLabelText(label).props.value;
 /** A part in the expense form, for example "Gifts, €10.00". */
 const part = (category: string, amount: string) => screen.queryByLabelText(`${category}, ${amount}`);
+/** The category of the expense itself, which gets what the parts leave. */
+const rest = (amount: string, category = bills) =>
+  screen.queryByLabelText(`${category}, ${amount}, ${text.rest}`);
 const total = (category: string, amount: string) =>
   screen.findByLabelText(`${category}: ${amount}`);
 
@@ -39,9 +42,9 @@ afterEach(() => jest.useRealTimers());
 test('a split expense is one row, and every category gets its part', async () => {
   await addPart('10', gifts);
   expect(part(gifts, '€10.00')).toBeVisible();
-  expect(screen.getByText(text.rest('€13.40'))).toBeVisible();
+  expect(rest('€13.40')).toBeVisible();
   await addPart('3.40', investments, text.add);
-  expect(screen.getByText(text.rest('€10.00'))).toBeVisible();
+  expect(rest('€10.00')).toBeVisible();
   expect(screen.queryByText(text.tooMuch('€23.40'))).toBeNull();
   await press(strings.save);
 
@@ -54,6 +57,31 @@ test('a split expense is one row, and every category gets its part', async () =>
   expect(await total(investments, '€3.40')).toBeVisible();
   expect(screen.getByTestId('spent')).toHaveTextContent('€20.00');
   expect(screen.getByTestId('saved')).toHaveTextContent(strings.home.saved('€3.40'));
+});
+
+test('the rest goes to the category of the expense, also when that one changes', async () => {
+  await addPart('10', gifts);
+  await fireEvent.press(screen.getByLabelText(transport));
+  expect(rest('€13.40', transport)).toBeVisible();
+  expect(rest('€13.40')).toBeNull();
+
+  await type(form.amount, '30');
+  expect(rest('€20.00', transport)).toBeVisible();
+  await press(strings.save);
+  expect(await total(transport, '€20.00')).toBeVisible();
+});
+
+test('before a category is chosen, the form says where the rest goes', async () => {
+  await press(strings.cancel);
+  await press(form.add);
+  await type(form.amount, '23.40');
+  await addPart('10', gifts);
+  expect(screen.getByText(text.restWithoutCategory('€13.40'))).toBeVisible();
+
+  await press(text.add);
+  await type(text.amount, '13.40');
+  await press(text.done);
+  expect(screen.getByText(text.amountError('€13.40'))).toBeVisible();
 });
 
 test('a saved split opens again, and a part can be changed or removed', async () => {
@@ -86,7 +114,7 @@ test('leaving the part, or the whole form, changes nothing', async () => {
   await press(text.start);
   await type(text.amount, '10');
   await fireEvent.press(screen.getAllByText(strings.cancel).at(-1)!);
-  expect(screen.queryByTestId('rest')).toBeNull();
+  expect(screen.queryByText(text.rest)).toBeNull();
 
   await press(strings.save);
   await press('Billa');
@@ -96,21 +124,22 @@ test('leaving the part, or the whole form, changes nothing', async () => {
 });
 
 test('a part must be less than what is left', async () => {
+  const tooHigh = text.amountError('€3.40', bills);
   await addPart('20', gifts);
   await press(text.add);
-  expect(screen.queryByText(text.amountError('€3.40'))).toBeNull(); // Not before the first try.
+  expect(screen.queryByText(tooHigh)).toBeNull(); // Not before the first try.
   expect(screen.queryByText(form.categoryError)).toBeNull();
   await press(text.done);
-  expect(screen.getByText(text.amountError('€3.40'))).toBeVisible();
+  expect(screen.getByText(tooHigh)).toBeVisible();
   expect(screen.getByText(form.categoryError)).toBeVisible();
 
   await type(text.amount, '3.40');
-  expect(screen.getByText(text.amountError('€3.40'))).toBeVisible();
+  expect(screen.getByText(tooHigh)).toBeVisible();
   await type(text.amount, '3.39');
-  expect(screen.queryByText(text.amountError('€3.40'))).toBeNull();
+  expect(screen.queryByText(tooHigh)).toBeNull();
   await chooseOnTop(fun);
   await press(text.done);
-  expect(screen.getByText(text.rest('€0.01'))).toBeVisible();
+  expect(rest('€0.01')).toBeVisible();
 });
 
 test('a part can grow up to its own place in the split', async () => {
@@ -126,7 +155,7 @@ test('when the whole amount gets smaller than the parts, it is not saved', async
   await addPart('10', gifts);
   await type(form.amount, '10');
   expect(screen.getByText(text.tooMuch('€10.00'))).toBeVisible();
-  expect(screen.queryByTestId('rest')).toBeNull();
+  expect(screen.queryByText(text.rest)).toBeNull();
 
   await press(strings.save);
   // Now also at the amount, because the split can be out of view.
@@ -167,7 +196,7 @@ test('a part that no longer fits can only be removed, and the form says so', asy
   await fireEvent.press(part(gifts, '€10.00')!);
   await type(text.amount, '3.99');
   await press(text.done);
-  expect(screen.getByText(text.rest('€0.01'))).toBeVisible();
+  expect(rest('€0.01')).toBeVisible();
 });
 
 test('it can be split before the amount is known', async () => {

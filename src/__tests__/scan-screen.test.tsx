@@ -92,6 +92,23 @@ test('a receipt fills in the amount and the date, and becomes an expense', async
   expect(await row('Pharmacy', '€23.40')).toBeVisible();
 });
 
+test('a receipt can be split before it is saved', async () => {
+  await start();
+  await show(pharmacy);
+  await fireEvent.press(await screen.findByLabelText(health));
+  await press(strings.split.start);
+  await type(strings.split.amount, '10');
+  await fireEvent.press(screen.getAllByLabelText(subscriptions).at(-1)!);
+  await press(strings.split.done);
+  await press(strings.save);
+  expect(await screen.findByText(text.added)).toBeVisible();
+
+  await openTab(strings.home.title);
+  expect(await row(health, '€23.40')).toBeVisible();
+  expect(screen.getByLabelText(`${health}: €13.40`)).toBeVisible();
+  expect(screen.getByLabelText(`${subscriptions}: €10.00`)).toBeVisible();
+});
+
 test('the same cash register gets its last category and description, another one does not', async () => {
   await start();
   await addReceipt(pharmacy, health);
