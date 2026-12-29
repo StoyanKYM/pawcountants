@@ -11,7 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { Spacing, Typography } from '@/constants/theme';
+import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 
@@ -55,7 +55,10 @@ export function FormScreen({
           <Pressable accessibilityRole="button" onPress={close} style={styles.cancel}>
             <Text style={[Typography.label, { color: theme.textSecondary }]}>{strings.cancel}</Text>
           </Pressable>
-          <Button label={saveLabel} disabled={isBusy} onPress={onSave} />
+          {/* The frame sets it apart from the selected options, which are green as well. */}
+          <View style={[styles.save, { borderColor: theme.accent }]}>
+            <Button label={saveLabel} disabled={isBusy} onPress={onSave} />
+          </View>
         </View>
 
         <ScrollView
@@ -93,6 +96,11 @@ const styles = StyleSheet.create({
     minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: Spacing.medium,
+  },
+  save: {
+    padding: 3,
+    borderWidth: 2,
+    borderRadius: Radius.pill,
   },
   content: {
     padding: Spacing.medium,

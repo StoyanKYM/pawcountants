@@ -14,7 +14,7 @@ export const Colors = {
     fieldBorder: '#87918A',
     primary: '#2F7045',
     onPrimary: '#FFFFFF',
-    /** The orange of the fox. For the title of a form, so it never looks like a button. */
+    /** The orange of the fox. For the title of a form and the frame around Save. */
     accent: '#B4531B',
     /** Behind the icon of the open tab. */
     highlight: '#CDEBDB',

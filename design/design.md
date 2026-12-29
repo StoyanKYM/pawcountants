@@ -28,7 +28,7 @@ All text has a contrast of at least 4.5 to 1, and field borders at least 3 to 1.
 | `text` | `#2B332E` | `#F1F4EE` | Text |
 | `textSecondary` | `#5A645D` | `#B1BBB3` | Hints and details |
 | `primary` | `#2F7045` | `#8FD0A3` | The main button and the selected option |
-| `accent` | `#B4531B` | `#F4A66A` | The title of a form. The orange of the fox |
+| `accent` | `#B4531B` | `#F4A66A` | The title of a form and the frame around Save. The orange of the fox |
 | `highlight` | `#CDEBDB` | `#2D4B3A` | The open tab |
 | `border` | `#E3E0D6` | `#334038` | Lines between rows, card edges |
 | `fieldBorder` | `#87918A` | `#76847B` | Fields and options |
@@ -63,6 +63,8 @@ under the SIL Open Font License.
 - One mascot on a screen, and only on the sky. Never on forms or in errors. Only the first
   welcome screen has all three.
 - The pictures, with the words on them, are the same in every language.
+- Save in a form has an orange frame. The selected options below it are green too, so without the
+  frame it is easy to miss. No other button has one.
 - A title never stands between two buttons, or it looks like a button itself.
 - The user chooses light, dark or the phone's own theme in Settings. Every screen must work in both.
 - Red is only for errors and deleting. A Delete button has a red edge, is never filled, stands

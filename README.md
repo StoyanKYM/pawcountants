@@ -64,7 +64,7 @@ This runs the type check, the linter and the tests.
 
 ## License
 
-Copyright (C) 2026 Stoyan
+Copyright (C) 2026 Stoyan Kyumyurdjiev
 
 Pawcountants is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it. If you share a changed version, you must share its source code under the same license.
 
