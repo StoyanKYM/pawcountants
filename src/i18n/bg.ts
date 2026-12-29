@@ -33,6 +33,7 @@ export const bg: typeof en = {
   delete: 'Изтрий',
   loadFailed: 'Данните не можаха да се заредят. Рестартирай приложението.',
   saveFailed: 'Промяната не можа да се запази. Опитай пак.',
+  openFailed: 'Няма приложение, което да отвори това',
   error: {
     title: 'Нещо се обърка',
     description:
@@ -310,8 +311,20 @@ export const bg: typeof en = {
     email: 'Пиши ни имейл',
     github: 'Пиши в GitHub',
     subject: 'Pawcountants: обратна връзка',
-    failed: 'Няма приложение, което да отвори това',
-    failedDetails: (address: string) => `Можеш да ни пишеш тук: ${address}`,
+  },
+  about: {
+    title: 'За приложението',
+    hint: (version: string) =>
+      `Версия ${version}. Безплатно, без реклами и с код, отворен за всички.`,
+    privacy: 'Политика за поверителност',
+    code: 'Изходен код',
+    licenses: 'Лицензи',
+    licensesHint:
+      'Приложението е направено с труда на много хора. Докосни име, за да прочетеш лиценза му. Текстовете са на английски.',
+    back: 'Назад',
+    close: 'Затвори',
+    trademarks:
+      'Android е търговска марка на Google LLC. QR Code е регистрирана търговска марка на DENSO WAVE INCORPORATED.',
   },
   categories: {
     title: 'Категории',

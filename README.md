@@ -59,6 +59,8 @@ This runs the type check, the linter and the tests.
 | `src/i18n/` | All texts the user sees, in English and Bulgarian |
 | `src/__tests__/` | Tests |
 | `.github/` | The forms for a problem and for an idea on GitHub |
+| `plugins/` | What is left out of the Android app |
+| `scripts/` | Writes the list of licenses that the app shows |
 | `__mocks__/` | Stand-ins for the parts of the phone, like its database and camera, used only by the tests |
 | `design/` | Design documents |
 | `receipts/` | Sample receipts for testing. Local only, ignored by Git |

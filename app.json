@@ -9,6 +9,9 @@
     "scheme": "pawcountants",
     "userInterfaceStyle": "automatic",
     "android": {
+      "package": "io.github.stoyankym.pawcountants",
+      "versionCode": 1,
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#BCE4D1",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -21,7 +24,9 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.VIBRATE"
+        "android.permission.VIBRATE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
       ]
     },
     "web": {
@@ -49,7 +54,8 @@
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "./plugins/without-unused-scanners"
     ],
     "experiments": {
       "typedRoutes": true,

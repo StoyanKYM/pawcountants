@@ -34,6 +34,7 @@ export const en = {
   delete: 'Delete',
   loadFailed: 'Your data could not be loaded. Please restart the app.',
   saveFailed: 'The change could not be saved. Please try again.',
+  openFailed: 'No app could open this',
   error: {
     title: 'Something went wrong',
     description:
@@ -315,8 +316,19 @@ export const en = {
     email: 'Write an email',
     github: 'Write on GitHub',
     subject: 'Pawcountants: feedback',
-    failed: 'No app could open this',
-    failedDetails: (address: string) => `You can write to us here: ${address}`,
+  },
+  about: {
+    title: 'About the app',
+    hint: (version: string) =>
+      `Version ${version}. Free, without ads, and its code is open to everybody.`,
+    privacy: 'Privacy policy',
+    code: 'Source code',
+    licenses: 'Licenses',
+    licensesHint: 'The app is built with the work of many people. Tap a name to read its license.',
+    back: 'Back',
+    close: 'Close',
+    trademarks:
+      'Android is a trademark of Google LLC. QR Code is a registered trademark of DENSO WAVE INCORPORATED.',
   },
   categories: {
     title: 'Categories',

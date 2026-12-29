@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AboutCard } from '@/components/about-card';
 import { appearances, useAppearance } from '@/components/appearance-provider';
 import { BackupCard } from '@/components/backup-card';
 import { Button } from '@/components/button';
@@ -74,6 +75,8 @@ export default function SettingsScreen() {
         <BackupCard />
 
         <FeedbackCard />
+
+        <AboutCard />
 
         <Image
           source={require('@/assets/images/logo.webp')}

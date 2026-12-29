@@ -17,9 +17,10 @@
 - Design documents go in `design/`. Follow `design/design.md`, and keep `src/constants/theme.ts` in step with it.
 - A new user sees the two welcome screens once (`src/components/welcome.tsx`). They and the README promise that we collect nothing, so a package that sends data anywhere needs the owner's yes and an honest line in README under Privacy. The tests skip these screens (`jest.setup.ts`).
 - The privacy policy is in the repository `pawcountants-site`. When the app starts to keep, send or ask for anything new, change the policy first, in both languages.
-- The app needs one permission, the camera. Packages bring others, and `blockedPermissions` in `app.json` keeps them out. After a new package, check the permissions again (`npx expo prebuild --platform android` in a copy of the project).
-- The license is GPL-3.0 with the additions in `LICENSE-ADDITIONS.md`. Before you add a package, check that its license fits.
-- The app was first called Smart Reports. Three hidden places keep `smart-reports`, so that nobody loses expenses: `DATABASE_NAME`, the mark inside a backup (`APP` in `src/db/backup.ts`) and `slug` in `app.json`. Expo Go keeps the data by `slug`, so change that one only after a backup, together with the first APK.
+- The app needs one permission, the camera. Packages bring others, and `blockedPermissions` in `app.json` keeps them out. The internet is blocked too, so that nothing can leave the phone: never add a feature that needs it. Links open in the browser through `openLink`. After a new package, check the permissions again (`npx expo prebuild --platform android` in a copy of the project).
+- The license is GPL-3.0 with the additions in `LICENSE-ADDITIONS.md`. Before you add a package, check that its license fits. After a change of the packages or of the license run `npm run licenses`. It writes `src/constants/licenses.json`, which the app shows. A library that comes only through Gradle goes in `scripts/android-licenses.json` by hand.
+- The app was first called Smart Reports. Three hidden places keep `smart-reports`, so that nobody loses expenses: `DATABASE_NAME`, the mark inside a backup (`APP` in `src/db/backup.ts`) and `slug` in `app.json`. Expo Go keeps the data by `slug`, so change that one only after a backup, together with the first APK. `eas init` moves the data of Expo Go to a new place as well.
+- Android knows the app by `android.package` in `app.json`. It never changes, because another id is another app.
 - The fox stands for expenses, the kiwi for scanning, the hedgehog for reports.
 
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.

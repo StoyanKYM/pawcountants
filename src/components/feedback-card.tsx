@@ -1,11 +1,12 @@
 import Constants from 'expo-constants';
-import { Alert, Linking, Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CONTACT_EMAIL, NEW_ISSUE_URL } from '@/constants/links';
 import { Spacing } from '@/constants/theme';
 import { strings } from '@/i18n';
+import { openLink } from '@/lib/open-link';
 
 /** An email with only the versions in it, where the user sees them and can delete them. */
 function getMailLink() {
@@ -22,23 +23,15 @@ function getMailLink() {
 export function FeedbackCard() {
   const text = strings.feedback;
 
-  function open(link: string, address: string) {
-    Linking.openURL(link).catch(() => Alert.alert(text.failed, text.failedDetails(address)));
-  }
-
   return (
     <Card title={text.title} hint={text.hint}>
       <View style={styles.buttons}>
         <Button
           label={text.email}
           variant="secondary"
-          onPress={() => open(getMailLink(), CONTACT_EMAIL)}
+          onPress={() => openLink(getMailLink(), CONTACT_EMAIL)}
         />
-        <Button
-          label={text.github}
-          variant="secondary"
-          onPress={() => open(NEW_ISSUE_URL, NEW_ISSUE_URL)}
-        />
+        <Button label={text.github} variant="secondary" onPress={() => openLink(NEW_ISSUE_URL)} />
       </View>
     </Card>
   );

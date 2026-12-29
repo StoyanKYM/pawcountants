@@ -1,18 +1,21 @@
 import Constants from 'expo-constants';
-import { renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert, Linking, Platform } from 'react-native';
 
 import { CONTACT_EMAIL, NEW_ISSUE_URL } from '@/constants/links';
-import { setLanguage, strings } from '@/i18n';
+import { getLanguage, languageNames, languages, setLanguage, strings, type Language } from '@/i18n';
 
 import { openTab, press } from './helpers';
 
 let openURL: jest.SpyInstance;
 let alert: jest.SpyInstance;
 
-async function start() {
+async function start(language: Language = 'en') {
   await renderRouter('./src/app');
   await openTab(strings.settings.title);
+  // The app reads its language from the database, so it is chosen as a user does it.
+  await fireEvent.press(screen.getByRole('radio', { name: languageNames[language] }));
+  await waitFor(() => expect(getLanguage()).toBe(language));
 }
 
 beforeEach(() => {
@@ -31,15 +34,14 @@ afterEach(() => {
 test.each(['en', 'bg'] as const)(
   'the email shows the versions and nothing more (%s)',
   async (language) => {
-    setLanguage(language);
-    await start();
+    await start(language);
     await press(strings.feedback.email);
 
     const [[link]] = openURL.mock.calls;
     const url = new URL(link);
     expect(url.protocol + url.pathname).toBe(`mailto:${CONTACT_EMAIL}`);
     expect([...url.searchParams]).toEqual([
-      ['subject', strings.feedback.subject],
+      ['subject', languages[language].feedback.subject],
       ['body', '\r\n\r\nPawcountants 1.2.3, Android 16'],
     ]);
     // Every space and letter is encoded. A mail app would show a plus as a plus.
@@ -65,6 +67,5 @@ test.each([
   await start();
   await press(strings.feedback[button]);
 
-  const { failed, failedDetails } = strings.feedback;
-  await waitFor(() => expect(alert).toHaveBeenCalledWith(failed, failedDetails(address)));
+  await waitFor(() => expect(alert).toHaveBeenCalledWith(strings.openFailed, address));
 });
