@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Option } from '@/components/option';
 import { CategoryColors, Radius, Spacing, Typography } from '@/constants/theme';
 import type { Category } from '@/db/categories';
@@ -40,11 +40,7 @@ export function CategoryPicker({ categories, selectedId, onSelect, onAdd }: Cate
             { borderColor: theme.primary },
             pressed && styles.pressed,
           ]}>
-          <SymbolView
-            name={{ android: 'add', web: 'add' }}
-            tintColor={theme.primary}
-            size={20}
-          />
+          <Icon name={{ android: 'add', web: 'add' }} color={theme.primary} size={20} />
           <Text style={[Typography.label, { color: theme.primary }]}>
             {strings.categories.addTitle}
           </Text>

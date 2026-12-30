@@ -2,10 +2,11 @@ import * as expoFileSystem from 'expo-file-system';
 import { printToFileAsync, type FilePrintResult } from 'expo-print';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { shareAsync } from 'expo-sharing';
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync } from 'fflate';
 import { Alert } from 'react-native';
 
 import { strings } from '@/i18n';
+import { deleteOldFiles } from '@/lib/share';
 
 import { doubleTap, openTab, press, setClock, tapOnly, type, watchAppState } from './helpers';
 
@@ -14,7 +15,12 @@ const form = strings.expenses;
 const [, bills] = strings.categories.defaults;
 
 /** The stand-in from __mocks__/expo-file-system.js. */
-const { files } = expoFileSystem as unknown as { files: Map<string, Uint8Array> };
+const { files, times } = expoFileSystem as unknown as {
+  files: Map<string, Uint8Array>;
+  times: Map<string, number>;
+};
+/** The phone makes its PDF here, under a random name. */
+const printed = 'file:///cache/Print/0f8fad5b.pdf';
 const print = jest.mocked(printToFileAsync);
 const share = jest.mocked(shareAsync);
 
@@ -23,7 +29,10 @@ let openAgainOn: (date: Date) => Promise<void>;
 beforeEach(async () => {
   jest.clearAllMocks();
   files.clear();
-  print.mockResolvedValue({ uri: 'file:///x.pdf', numberOfPages: 1, base64: btoa('%PDF') });
+  print.mockImplementation(async () => {
+    files.set(printed, strToU8('%PDF'));
+    return { uri: printed, numberOfPages: 1, base64: btoa('%PDF') };
+  });
   share.mockResolvedValue();
   setClock(new Date(2026, 11, 27, 20));
   openAgainOn = watchAppState();
@@ -74,6 +83,8 @@ test('a year goes to the share menu as a PDF with a good name', async () => {
   const uri = 'file:///cache/Pawcountants-2026.pdf';
   expect(share).toHaveBeenCalledWith(uri, expect.objectContaining({ mimeType: 'application/pdf' }));
   expect(strFromU8(files.get(uri)!)).toBe('%PDF');
+  // The one with the random name is gone.
+  expect([...files.keys()]).toEqual([uri]);
 });
 
 test('a month goes to the share menu as an Excel table', async () => {
@@ -160,4 +171,34 @@ test('a month without expenses has nothing to share', async () => {
   await screen.findByText('Your Month in Review November');
 
   expect(screen.queryByText(text.button)).toBeNull();
+});
+
+test('files with expenses do not stay on the phone for ever', () => {
+  const kept = 'file:///cache/Pawcountants-2026-12.docx';
+  const other = 'file:///cache/image.png';
+  const old = [
+    'file:///cache/Pawcountants-2026-11.pdf',
+    'file:///cache/Pawcountants-Backup-1.json',
+  ];
+  const day = 24 * 60 * 60 * 1000;
+  for (const [uri, age] of [
+    [kept, day - 1],
+    [other, 9 * day],
+    ...old.map((uri) => [uri, day + 1]),
+  ]) {
+    files.set(uri as string, strToU8('Наем'));
+    times.set(uri as string, Date.now() - (age as number));
+  }
+  files.set(printed, strToU8('%PDF'));
+
+  deleteOldFiles();
+  expect([...files.keys()]).toEqual([kept, other]);
+});
+
+test('a file that cannot be deleted does not stop the app', () => {
+  jest.spyOn(expoFileSystem.Paths.cache, 'list').mockImplementation(() => {
+    throw new Error('no permission');
+  });
+
+  expect(() => deleteOldFiles()).not.toThrow();
 });

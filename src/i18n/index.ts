@@ -9,7 +9,7 @@ export type Language = keyof typeof languages;
 export const languageNames: Record<Language, string> = { en: 'English', bg: 'Български' };
 
 export const isLanguage = (name: string | null): name is Language =>
-  name !== null && name in languages;
+  name !== null && Object.hasOwn(languages, name);
 
 type Texts = Record<string, unknown>;
 

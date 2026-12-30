@@ -8,13 +8,15 @@ import { WelcomePage } from '@/components/welcome-page';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
+import { canCopyAutomatically } from '@/lib/automatic-copy';
 
 const text = strings.welcome;
 
 /**
  * Two screens for a new user: what the app promises, and where the expenses are.
  * Only promise what is true for the code. "We" do not collect anything, but the QR reader of
- * Google sends technical data about the phone, so never write that nothing leaves the phone.
+ * Google tells the phone's own Google services that it was used, and Android can keep a copy in
+ * the user's Google account. So never write that nothing leaves the phone.
  */
 export function Welcome({ onDone }: { onDone: () => void }) {
   const theme = useTheme();
@@ -34,6 +36,11 @@ export function Welcome({ onDone }: { onDone: () => void }) {
   }, [page]);
 
   if (page === 2) {
+    const automaticCopy = {
+      icon: { android: 'cloud_done', web: 'cloud_done' },
+      title: text.auto,
+      details: text.autoDetails,
+    } as const;
     return (
       <WelcomePage
         key="data"
@@ -51,11 +58,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
             title: text.when,
             details: text.whenDetails,
           },
-          {
-            icon: { android: 'cloud_done', web: 'cloud_done' },
-            title: text.auto,
-            details: text.autoDetails,
-          },
+          ...(canCopyAutomatically() ? [automaticCopy] : []),
           {
             icon: { android: 'restore', web: 'restore' },
             title: text.newPhone,

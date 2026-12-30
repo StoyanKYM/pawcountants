@@ -1,7 +1,7 @@
 import * as expoFileSystem from 'expo-file-system';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { shareAsync } from 'expo-sharing';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import * as backupDb from '@/db/backup';
@@ -59,6 +59,7 @@ beforeEach(async () => {
   chooseFile(null);
   share.mockResolvedValue();
   alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  Object.assign(Platform.constants, { Version: 36 });
   setClock(new Date(2026, 11, 28, 9));
   openAgainOn = watchAppState();
   await renderRouter('./src/app');
@@ -193,7 +194,12 @@ describe('says what is wrong', () => {
   });
 
   test('with a backup from a newer app', async () => {
-    const newer = { app: 'smart-reports', version: 99, date: '2030-01-01', tables: { categories: [] } };
+    const newer = {
+      app: 'smart-reports',
+      version: 99,
+      date: '2030-01-01',
+      tables: { categories: [] },
+    };
     await pick(JSON.stringify(newer));
     expect(alert).toHaveBeenCalledWith(text.tooNew);
   });
@@ -250,4 +256,15 @@ test('a double tap saves one backup and restores once, and a restore cannot be l
 
   await act(async () => finish());
   await waitFor(() => expect(screen.queryByText(text.question)).toBeNull());
+});
+
+test.each([
+  [27, 0],
+  [28, 1],
+])('Android with API %i has %i lines about its own copy', async (version, count) => {
+  Object.assign(Platform.constants, { Version: version });
+  await openTab(strings.settings.title);
+
+  expect(await screen.findByText(text.save)).toBeVisible();
+  expect(screen.queryAllByText(text.auto)).toHaveLength(count);
 });

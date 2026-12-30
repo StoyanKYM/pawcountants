@@ -6,9 +6,11 @@ import { strings } from '@/i18n';
  */
 
 export function toDateText(date: Date) {
+  // Dates are compared as text. Without the zeros the year 150 would come after 2026.
+  const year = String(date.getFullYear()).padStart(4, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
+  return `${year}-${month}-${day}`;
 }
 
 /** Noon on that day, so a clock change can never move it to another day. */
@@ -64,7 +66,8 @@ export function dateInMonth(month: string, day: number) {
 export const formatMonth = (month: string) => `${formatMonthName(month)} ${month.slice(0, 4)}`;
 
 /** "2026-12" gives "December". */
-export const formatMonthName = (month: string) => strings.dates.months[Number(month.slice(5, 7)) - 1];
+export const formatMonthName = (month: string) =>
+  strings.dates.months[Number(month.slice(5, 7)) - 1];
 
 /** A period is a month like "2026-12" or a whole year like "2026". */
 export function formatPeriod(period: string) {

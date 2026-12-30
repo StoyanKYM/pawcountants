@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { CategoryPicker } from '@/components/category-picker';
-import { Dialog, DialogButton, DialogButtons } from '@/components/dialog';
+import { Dialog, DialogButton } from '@/components/dialog';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import type { Category, NewCategory } from '@/db/categories';
 import { useTheme } from '@/hooks/use-theme';
@@ -38,9 +38,7 @@ export function CategoryDialog({
   const isDone = useRef(false);
 
   const name = text.trim();
-  const isTaken = otherCategories.some(
-    (other) => other.name.toLowerCase() === name.toLowerCase()
-  );
+  const isTaken = otherCategories.some((other) => other.name.toLowerCase() === name.toLowerCase());
   const canSave = name !== '' && !isTaken;
   const mustMove = category !== undefined && category.expenseCount + category.recurringCount > 0;
 
@@ -60,40 +58,66 @@ export function CategoryDialog({
 
   if (category && isConfirmingDelete) {
     return (
-      <Dialog title={strings.categories.deleteTitle(category.name)} onClose={onClose}>
+      <Dialog
+        title={strings.categories.deleteTitle(category.name)}
+        onClose={onClose}
+        buttons={
+          <>
+            <DialogButton
+              label={strings.cancel}
+              color={theme.textSecondary}
+              onPress={() => setIsConfirmingDelete(false)}
+            />
+            <DialogButton
+              label={strings.delete}
+              color={theme.danger}
+              disabled={mustMove && moveToId === null}
+              onPress={() => finish(() => onDelete?.(moveToId ?? undefined))}
+            />
+          </>
+        }>
         <Text style={[Typography.body, { color: theme.textSecondary }]}>
           {mustMove
             ? strings.categories.moveExpenses(category.expenseCount, category.recurringCount)
             : strings.categories.deleteWarning}
         </Text>
         {mustMove && (
-          <ScrollView style={styles.options}>
+          <View style={styles.options}>
             <CategoryPicker
               categories={otherCategories}
               selectedId={moveToId}
               onSelect={setMoveToId}
             />
-          </ScrollView>
+          </View>
         )}
-        <DialogButtons>
-          <DialogButton
-            label={strings.cancel}
-            color={theme.textSecondary}
-            onPress={() => setIsConfirmingDelete(false)}
-          />
-          <DialogButton
-            label={strings.delete}
-            color={theme.danger}
-            disabled={mustMove && moveToId === null}
-            onPress={() => finish(() => onDelete?.(moveToId ?? undefined))}
-          />
-        </DialogButtons>
       </Dialog>
     );
   }
 
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog
+      title={title}
+      onClose={onClose}
+      buttons={
+        <>
+          {category && otherCategories.length > 0 && (
+            <View style={styles.left}>
+              <DialogButton
+                label={strings.delete}
+                color={theme.danger}
+                onPress={() => setIsConfirmingDelete(true)}
+              />
+            </View>
+          )}
+          <DialogButton label={strings.cancel} color={theme.textSecondary} onPress={onClose} />
+          <DialogButton
+            label={strings.save}
+            color={theme.primary}
+            disabled={!canSave}
+            onPress={submit}
+          />
+        </>
+      }>
       <TextInput
         autoFocus
         accessibilityLabel={strings.categories.nameLabel}
@@ -142,28 +166,6 @@ export function CategoryDialog({
           />
         </View>
       </Pressable>
-      <DialogButtons>
-        {category && otherCategories.length > 0 && (
-          <View style={styles.left}>
-            <DialogButton
-              label={strings.delete}
-              color={theme.danger}
-              onPress={() => setIsConfirmingDelete(true)}
-            />
-          </View>
-        )}
-        <DialogButton
-          label={strings.cancel}
-          color={theme.textSecondary}
-          onPress={onClose}
-        />
-        <DialogButton
-          label={strings.save}
-          color={theme.primary}
-          disabled={!canSave}
-          onPress={submit}
-        />
-      </DialogButtons>
     </Dialog>
   );
 }
@@ -194,8 +196,6 @@ const styles = StyleSheet.create({
     pointerEvents: 'none',
   },
   options: {
-    // Five and a half rows: the cut row shows that the list goes on.
-    maxHeight: 304,
     marginTop: Spacing.medium,
   },
   left: {

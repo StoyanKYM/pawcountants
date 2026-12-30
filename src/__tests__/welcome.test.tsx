@@ -1,6 +1,6 @@
 import { hideAsync } from 'expo-splash-screen';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Alert, BackHandler } from 'react-native';
+import { Alert, BackHandler, Platform } from 'react-native';
 
 import * as settingsDb from '@/db/settings';
 import * as welcomeDb from '@/db/welcome';
@@ -19,8 +19,7 @@ const { prepareDatabase } = jest.requireActual('@/db/database');
 const { en, bg } = languages;
 const text = strings.welcome;
 
-const emptyMonth = () =>
-  strings.home.first(formatMonthName(toMonthText(toDateText(new Date()))));
+const emptyMonth = () => strings.home.first(formatMonthName(toMonthText(toDateText(new Date()))));
 const start = () => renderRouter('./src/app');
 
 /** The back button of the phone. The listener that came last is asked first. */
@@ -29,9 +28,9 @@ let backListeners: BackListener[];
 async function goBack() {
   let isHandled = false;
   await act(async () => {
-    isHandled = [...backListeners].reverse().some((listener) =>
-      listener({} as Parameters<BackListener>[0])
-    );
+    isHandled = [...backListeners]
+      .reverse()
+      .some((listener) => listener({} as Parameters<BackListener>[0]));
   });
   return isHandled;
 }
@@ -40,6 +39,7 @@ beforeEach(() => {
   // The other tests skip these screens, see jest.setup.ts.
   jest.mocked(welcomeDb.needsWelcome).mockRestore();
   backListeners = [];
+  Object.assign(Platform.constants, { Version: 36 });
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_, listener) => {
     backListeners.push(listener);
     return { remove: () => (backListeners = backListeners.filter((other) => other !== listener)) };
@@ -71,6 +71,18 @@ test('a new user reads both screens, and then the app opens', async () => {
   await press(text.start);
   expect(await screen.findByText(emptyMonth())).toBeVisible();
   expect(screen.queryByText(text.onlyHere)).toBeNull();
+});
+
+test.each([
+  [27, 0], // Android 8 cannot encrypt the copy, so the app does not allow one.
+  [28, 1],
+])('Android with API %i promises %i automatic copies', async (version, count) => {
+  Object.assign(Platform.constants, { Version: version });
+  await start();
+  await press(text.next);
+
+  expect(screen.getByText(text.where)).toBeVisible();
+  expect(screen.queryAllByText(text.auto)).toHaveLength(count);
 });
 
 test('for everybody else the logo goes away as soon as the tabs are ready', async () => {

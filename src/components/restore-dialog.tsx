@@ -1,7 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { Alert, StyleSheet, Text } from 'react-native';
 
-import { Dialog, DialogButton, DialogButtons } from '@/components/dialog';
+import { Dialog, DialogButton } from '@/components/dialog';
 import { useRestart } from '@/components/restart-provider';
 import { Spacing, Typography } from '@/constants/theme';
 import { countInBackup, restoreBackup, type Backup } from '@/db/backup';
@@ -38,27 +38,31 @@ export function RestoreDialog({ backup, replaced, onClose }: RestoreDialogProps)
 
   return (
     // Not while restoring, because then nobody would see whether it worked.
-    <Dialog title={text.question} onClose={() => !isBusy && onClose()}>
+    <Dialog
+      title={text.question}
+      onClose={() => !isBusy && onClose()}
+      buttons={
+        <>
+          <DialogButton
+            label={strings.cancel}
+            color={theme.textSecondary}
+            disabled={isBusy}
+            onPress={onClose}
+          />
+          <DialogButton
+            label={text.replace}
+            color={theme.danger}
+            disabled={isBusy}
+            onPress={() => run(restore, text.restoreFailed)}
+          />
+        </>
+      }>
       <Text style={[Typography.body, { color: theme.text }]}>
         {text.found(formatDate(backup.date), count)}
       </Text>
       <Text style={[Typography.body, styles.warning, { color: theme.textSecondary }]}>
         {text.warning(replaced)}
       </Text>
-      <DialogButtons>
-        <DialogButton
-          label={strings.cancel}
-          color={theme.textSecondary}
-          disabled={isBusy}
-          onPress={onClose}
-        />
-        <DialogButton
-          label={text.replace}
-          color={theme.danger}
-          disabled={isBusy}
-          onPress={() => run(restore, text.restoreFailed)}
-        />
-      </DialogButtons>
     </Dialog>
   );
 }

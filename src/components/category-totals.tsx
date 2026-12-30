@@ -75,12 +75,15 @@ const styles = StyleSheet.create({
   },
   text: {
     flexDirection: 'row',
-    gap: Spacing.medium,
+    // The amount goes to a second line when the text of the phone is large.
+    flexWrap: 'wrap',
+    columnGap: Spacing.medium,
   },
   name: {
-    flex: 1,
+    flexShrink: 1,
   },
   amount: {
+    marginLeft: 'auto',
     fontVariant: ['tabular-nums'],
   },
   track: {

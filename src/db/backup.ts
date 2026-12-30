@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { CategoryColors } from '@/constants/theme';
 import { DATABASE_VERSION, getVersion, migrate } from '@/db/database';
 import { insertSetting } from '@/db/settings';
 import { inTransaction } from '@/db/transaction';
@@ -89,7 +90,8 @@ async function replaceRows(db: SQLiteDatabase, table: string, rows: Row[] | unde
   );
   // SQLite would accept text as an amount, and every total after that would be wrong.
   const isRight = (value: unknown, type: string) =>
-    value === null || (type === 'INTEGER' ? Number.isSafeInteger(value) : typeof value === 'string');
+    value === null ||
+    (type === 'INTEGER' ? Number.isSafeInteger(value) : typeof value === 'string');
   if (!rows?.every((row) => columns.every(({ name, type }) => isRight(row[name], type)))) {
     throw new Error(`The table ${table} is damaged.`);
   }
@@ -104,15 +106,28 @@ async function replaceRows(db: SQLiteDatabase, table: string, rows: Row[] | unde
   );
 }
 
+/** Far more cents than the forms accept, and far fewer than a sum in SQLite can hold. */
+const MAX_AMOUNT = 1e12;
+
 /**
  * Refuses what the app itself never saves. A file that somebody changed could otherwise stop the
- * app at every start, for example with a payment that repeats every 0 months.
+ * app at every start, for example with a payment that repeats every 0 months. Whatever the app
+ * does save has to pass, or a user would lose everything together with the old phone.
  */
 async function checkValues(db: SQLiteDatabase) {
   const allowedPayments = payments.map((payment) => `'${payment}'`).join(', ');
   const wrong = await db.getFirstAsync(`
+    SELECT 0 AS id WHERE NOT EXISTS (SELECT 1 FROM categories)
+    UNION ALL
+    SELECT id FROM categories
+    WHERE trim(name) = ''
+      OR color NOT BETWEEN 0 AND ${CategoryColors.length - 1}
+      OR is_saving NOT IN (0, 1)
+    UNION ALL
     SELECT id FROM expenses
     WHERE date(date) IS NOT date
+      OR date < '1000'
+      OR amount > ${MAX_AMOUNT}
       OR currency NOT GLOB '[A-Z][A-Z][A-Z]'
       OR amount <= (
         SELECT COALESCE(SUM(amount), 0) FROM expense_parts WHERE expense_id = expenses.id
@@ -123,8 +138,10 @@ async function checkValues(db: SQLiteDatabase) {
     UNION ALL
     SELECT id FROM recurring
     WHERE date(next_date) IS NOT next_date
+      OR next_date < '1000'
+      OR trim(name) = ''
       OR currency NOT GLOB '[A-Z][A-Z][A-Z]'
-      OR amount <= 0
+      OR amount NOT BETWEEN 1 AND ${MAX_AMOUNT}
       OR every_months NOT IN (1, 12)
       OR day NOT BETWEEN 1 AND 31
       OR paid_with NOT IN (${allowedPayments})

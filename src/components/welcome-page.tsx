@@ -1,14 +1,14 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import type { ComponentProps, ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon, type IconName } from '@/components/icon';
 import { Mascot } from '@/components/mascot';
 import { Sky } from '@/components/sky';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-type Point = { icon: SymbolViewProps['name']; title: string; details: string };
+type Point = { icon: IconName; title: string; details: string };
 
 type WelcomePageProps = {
   mascots: ComponentProps<typeof Mascot>['name'][];
@@ -55,7 +55,7 @@ export function WelcomePage({
           {points.map(({ icon, title, details }) => (
             <View key={title} accessible style={styles.point}>
               <View style={[styles.icon, { backgroundColor: theme.highlight }]}>
-                <SymbolView name={icon} tintColor={theme.text} size={24} />
+                <Icon name={icon} color={theme.text} />
               </View>
               <View style={styles.text}>
                 <Text style={[Typography.label, { color: theme.text }]}>{title}</Text>

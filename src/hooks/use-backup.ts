@@ -2,13 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
-import {
-  countExpenses,
-  createBackup,
-  isTooNew,
-  parseBackup,
-  type Backup,
-} from '@/db/backup';
+import { countExpenses, createBackup, isTooNew, parseBackup, type Backup } from '@/db/backup';
 import { confirmBackup, getBackupState, postponeBackup } from '@/db/backup-reminder';
 import { useLoaded } from '@/hooks/use-loaded';
 import { useToday } from '@/hooks/use-today';
@@ -52,8 +46,7 @@ export function useBackup() {
 
   async function save() {
     const backup = await createBackup(db, today);
-    const name = `Pawcountants-Backup-${today}.json`;
-    await openShareMenu(await makeFile(name, JSON.stringify(backup)), 'json');
+    await openShareMenu(await makeFile(`Backup-${today}.json`, JSON.stringify(backup)), 'json');
 
     // The user can leave the share menu without choosing anything, and the app cannot tell.
     Alert.alert(text.isSaved, text.isSavedDetails, [

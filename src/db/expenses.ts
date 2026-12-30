@@ -19,7 +19,7 @@ export type NewExpense = {
   /** For example "2026-12-26". */
   date: string;
   categoryId: number;
-  /** May be empty. */
+  /** The form asks for one. Expenses from before version 1.1.2 may have an empty text. */
   description: string;
   /** Null, or left out, when the user did not say it. */
   paidWith?: Payment | null;

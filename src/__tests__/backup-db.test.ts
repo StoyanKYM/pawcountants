@@ -26,7 +26,13 @@ const { openTestDatabase } = jest.requireMock('expo-sqlite');
 
 const DAY = '2026-12-28';
 const receipt = '50123456*0012345*2026-12-26*18:42:10*23.40';
-const expense = { currency: 'EUR', date: '2026-12-26', categoryId: 1, description: '', amount: 500 };
+const expense = {
+  currency: 'EUR',
+  date: '2026-12-26',
+  categoryId: 1,
+  description: '',
+  amount: 500,
+};
 const rent = {
   name: 'Rent',
   amount: 40000,
@@ -47,7 +53,7 @@ async function openPhone(version?: number): Promise<SQLiteDatabase> {
 /** A phone where every table has something in it. */
 async function openUsedPhone() {
   const db = await openPhone();
-  await updateCategory(db, 1, { name: "Сметки 'и' \"наем\"", isSaving: false });
+  await updateCategory(db, 1, { name: 'Сметки \'и\' "наем"', isSaving: false });
   const travel = await addCategory(db, { name: 'Travel', isSaving: true });
   await deleteCategory(db, 3);
   await saveCategoryOrder(db, [travel, 8, 1, 2, 4, 5, 6, 7]);
@@ -126,6 +132,18 @@ test('what was in the app before is gone, and nothing is mixed', async () => {
   expect(await readAll(phone)).toEqual(await readAll(await openPhone()));
 });
 
+test('the most and the least that the app itself saves can be restored', async () => {
+  const old = await openPhone();
+  const most = { ...expense, amount: 999999999, date: '2100-12-31' };
+  await addExpense(old, most);
+  await addExpense(old, { ...most, amount: 1, date: '1899-12-31' });
+  await addRecurring(old, { ...rent, amount: 999999999, nextDate: '2100-12-31' }, DAY);
+  const phone = await openPhone();
+  await restoreBackup(phone, throughFile(await createBackup(old, DAY)));
+
+  expect(await countExpenses(phone)).toBe(2);
+});
+
 test('the same backup can be restored again', async () => {
   const phone = await openUsedPhone();
   const before = await readAll(phone);
@@ -188,10 +206,15 @@ describe('a file that is wrong changes nothing', () => {
     ['more cents than can be counted', ({ expenses }) => (expenses[0].amount = 1e300)],
     ['a number in place of a name', ({ categories }) => (categories[0].name = 5)],
     ['a row that is not a row', ({ expenses }) => expenses.push(null as never)],
+    ['more cents than the sum can hold', ({ expenses }) => (expenses[0].amount = 2 ** 52)],
+    ['a category without a name', ({ categories }) => (categories[0].name = '')],
+    ['a color that does not exist', ({ categories }) => (categories[0].color = 99)],
+    ['a category that is half for savings', ({ categories }) => (categories[0].is_saving = 2)],
     ['a category that is not there', ({ categories }) => categories.splice(0, 1)],
     ['the same receipt twice', ({ expenses }) => (expenses[1].receipt = receipt)],
     ['the same id twice', ({ expenses }) => (expenses[1].id = 1)],
     ['a day that does not exist', ({ expenses }) => (expenses[0].date = '2026-02-30')],
+    ['a day before the year 1000', ({ expenses }) => (expenses[0].date = '0150-01-01')],
     ['a currency that does not exist', ({ expenses }) => (expenses[0].currency = '€')],
     ['an amount below zero', ({ expenses }) => (expenses[1].amount = -500)],
     ['parts that are more than the whole', ({ expenses }) => (expenses[0].amount = 1040)],
@@ -200,6 +223,8 @@ describe('a file that is wrong changes nothing', () => {
     ['a payment every 3 months', ({ recurring }) => (recurring[0].every_months = 3)],
     ['a payment on the 32nd', ({ recurring }) => (recurring[0].day = 32)],
     ['a payment on no day', ({ recurring }) => (recurring[0].next_date = 'soon')],
+    ['a payment since the year 150', ({ recurring }) => (recurring[0].next_date = '0150-01-31')],
+    ['a payment without a name', ({ recurring }) => (recurring[0].name = ' ')],
     ['a payment of zero', ({ recurring }) => (recurring[0].amount = 0)],
     ['an expense paid with a cheque', ({ expenses }) => (expenses[1].paid_with = 'cheque')],
     ['a payment by nothing', ({ recurring }) => (recurring[0].paid_with = '')],
@@ -217,6 +242,13 @@ describe('a file that is wrong changes nothing', () => {
     // The database still works, and still checks the categories.
     await addExpense(phone, expense);
     await expect(addExpense(phone, { ...expense, categoryId: 99 })).rejects.toThrow('FOREIGN KEY');
+  });
+
+  test('no categories at all', async () => {
+    const backup = throughFile(await createBackup(await openPhone(), DAY));
+    backup.tables.categories = [];
+
+    await expect(restoreBackup(await openPhone(), backup)).rejects.toThrow('wrong');
   });
 
   test('a phone that fails in the middle', async () => {

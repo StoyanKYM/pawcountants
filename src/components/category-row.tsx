@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconButton } from '@/components/icon-button';
 import { CategoryColors, Spacing, Typography } from '@/constants/theme';
 import type { Category } from '@/db/categories';
+import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 
@@ -17,15 +18,20 @@ type CategoryRowProps = {
 /** One category: tap the name to change it, tap an arrow to move it. */
 export function CategoryRow({ category, isFirst, isLast, onEdit, onMove }: CategoryRowProps) {
   const theme = useTheme();
+  const isLargeText = useLargeText();
 
   return (
-    <View style={[styles.row, { borderBottomColor: theme.border }]}>
+    <View style={[styles.row, isLargeText && styles.wrapped, { borderBottomColor: theme.border }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={strings.categories.edit(category.name)}
         accessibilityHint={category.isSaving ? strings.categories.savings : undefined}
         onPress={onEdit}
-        style={({ pressed }) => [styles.name, pressed && styles.pressed]}>
+        style={({ pressed }) => [
+          styles.name,
+          isLargeText && styles.wholeLine,
+          pressed && styles.pressed,
+        ]}>
         <View style={[styles.dot, { backgroundColor: CategoryColors[category.color] }]} />
         <View style={styles.text}>
           <Text style={[Typography.label, { color: theme.text }]}>{category.name}</Text>
@@ -57,6 +63,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  // The arrows go below the name.
+  wrapped: {
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+  },
+  wholeLine: {
+    flexBasis: '100%',
   },
   name: {
     flex: 1,

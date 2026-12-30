@@ -1,4 +1,4 @@
-import { File, Paths, type FileWriteOptions } from 'expo-file-system';
+import { Directory, File, Paths, type FileWriteOptions } from 'expo-file-system';
 import { printToFileAsync } from 'expo-print';
 import { shareAsync } from 'expo-sharing';
 
@@ -21,20 +21,52 @@ export type ReportFormat = 'pdf' | 'docx' | 'xlsx';
 /** A4 in points. The phone would use the American paper size. */
 const A4 = { width: 595, height: 842 };
 
-/** Makes a file in the cache, so the phone can delete it later when it needs the space. */
+/** Every file that the app makes starts with this. */
+const PREFIX = 'Pawcountants-';
+/** The app that got a file may still be reading it, for example to upload it. */
+const KEPT_FOR = 24 * 60 * 60 * 1000;
+
+/** Deletes a file or a folder. One that stays is not worth stopping the app. */
+function tryToDelete(item: File | Directory) {
+  try {
+    item.delete();
+  } catch {
+    // The phone clears the cache too, when it needs the space.
+  }
+}
+
+/** Deletes the reports and backups of earlier days. They hold expenses, so they should not stay. */
+export function deleteOldFiles() {
+  try {
+    for (const item of Paths.cache.list()) {
+      const isOurs = item instanceof File && item.name.startsWith(PREFIX);
+      const isOld = isOurs && Date.now() - (item.modificationTime ?? 0) > KEPT_FOR;
+      // Left there when the app was closed while it was making a PDF.
+      const isPrint = item instanceof Directory && item.name === 'Print';
+      if (isOld || isPrint) {
+        tryToDelete(item);
+      }
+    }
+  } catch {
+    // Next time.
+  }
+}
+
+/** Makes a file in the cache. `name` has no prefix. See deleteOldFiles. */
 export async function makeFile(
   name: string,
   content: string | Uint8Array,
   options?: FileWriteOptions
 ) {
-  const file = new File(Paths.cache, name);
+  const file = new File(Paths.cache, PREFIX + name);
   file.create({ overwrite: true });
   await file.write(content, options);
   return file;
 }
 
-/** Makes a file from a report. `name` has no extension. */
-export async function makeReportFile(content: ReportContent, name: string, format: ReportFormat) {
+/** Makes a file from a report. */
+export async function makeReportFile(content: ReportContent, format: ReportFormat) {
+  const name = content.period;
   if (format === 'xlsx') {
     return makeFile(`${name}.xlsx`, toXlsx(content));
   }
@@ -45,7 +77,8 @@ export async function makeReportFile(content: ReportContent, name: string, forma
   }
 
   // The phone gives its PDF a random name, so the content goes to a file with a good one.
-  const { base64 } = await printToFileAsync({ html: toHtml(document), base64: true, ...A4 });
+  const { uri, base64 } = await printToFileAsync({ html: toHtml(document), base64: true, ...A4 });
+  tryToDelete(new File(uri));
   if (!base64) {
     throw new Error('The PDF is empty.');
   }

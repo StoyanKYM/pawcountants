@@ -1,11 +1,11 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { Icon, type IconName } from '@/components/icon';
 import { Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type IconButtonProps = {
-  icon: SymbolViewProps['name'];
+  icon: IconName;
   /** Read aloud by screen readers, because the button shows no text. */
   label: string;
   disabled?: boolean;
@@ -38,7 +38,7 @@ export function IconButton({
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}>
-      <SymbolView name={icon} tintColor={theme.textSecondary} size={24} />
+      <Icon name={icon} color={theme.textSecondary} />
     </Pressable>
   );
 }

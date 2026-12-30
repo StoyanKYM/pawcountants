@@ -2,7 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Dialog, DialogButton, DialogButtons } from '@/components/dialog';
+import { Dialog, DialogButton } from '@/components/dialog';
 import { Spacing, Typography } from '@/constants/theme';
 import { getCategories } from '@/db/categories';
 import { getExpenses } from '@/db/expenses';
@@ -34,7 +34,7 @@ export function ShareDialog({ period, onClose }: ShareDialogProps) {
       categories: await getCategories(db),
       recurring: await getRecurring(db),
     };
-    const file = await makeReportFile(content, `Pawcountants-${period}`, format);
+    const file = await makeReportFile(content, format);
     // The user can press Cancel while the file is being made.
     if (isOpen()) {
       await openShareMenu(file, format);
@@ -42,7 +42,12 @@ export function ShareDialog({ period, onClose }: ShareDialogProps) {
   }
 
   return (
-    <Dialog title={text.title} onClose={onClose}>
+    <Dialog
+      title={text.title}
+      onClose={onClose}
+      buttons={
+        <DialogButton label={strings.cancel} color={theme.textSecondary} onPress={onClose} />
+      }>
       <Text
         accessibilityLiveRegion="polite"
         style={[Typography.body, { color: theme.textSecondary }]}>
@@ -59,9 +64,6 @@ export function ShareDialog({ period, onClose }: ShareDialogProps) {
           />
         ))}
       </View>
-      <DialogButtons>
-        <DialogButton label={strings.cancel} color={theme.textSecondary} onPress={onClose} />
-      </DialogButtons>
     </Dialog>
   );
 }

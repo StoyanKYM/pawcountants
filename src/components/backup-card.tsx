@@ -7,6 +7,7 @@ import { Spacing, Typography } from '@/constants/theme';
 import { useBackup } from '@/hooks/use-backup';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
+import { canCopyAutomatically } from '@/lib/automatic-copy';
 import { formatDate } from '@/lib/dates';
 
 /** Saves everything in the app to a file, or brings it back from one. */
@@ -35,9 +36,11 @@ export function BackupCard() {
           onPress={pick}
         />
       </View>
-      <Text style={[Typography.small, styles.auto, { color: theme.textSecondary }]}>
-        {strings.backup.auto}
-      </Text>
+      {canCopyAutomatically() && (
+        <Text style={[Typography.small, styles.auto, { color: theme.textSecondary }]}>
+          {strings.backup.auto}
+        </Text>
+      )}
       {picked && <RestoreDialog {...picked} onClose={leave} />}
     </Card>
   );

@@ -8,6 +8,7 @@ import {
   formatMonthName,
   formatPeriod,
   formatShortDate,
+  isDateText,
   toDateText,
   toMonthText,
 } from '@/lib/dates';
@@ -53,6 +54,12 @@ test('moves between days, months, years and clock changes', () => {
   expect(addDays('2026-10-25', -1)).toBe('2026-10-24');
 });
 
+test('a year always has four digits, so that dates can be compared as text', () => {
+  expect(addDays('1000-01-01', -1)).toBe('0999-12-31');
+  expect(addMonths('0999-12', 1)).toBe('1000-01');
+  expect(isDateText('0150-01-01')).toBe(true);
+});
+
 test('uses the day on the phone, also around midnight', () => {
   expect(toDateText(new Date(2026, 11, 26, 0, 1))).toBe('2026-12-26');
   expect(toDateText(new Date(2026, 11, 26, 23, 59))).toBe('2026-12-26');
@@ -94,7 +101,9 @@ describe('due payments', () => {
     const { due, nextDate } = getDue({ everyMonths: 12, day: 29, nextDate: '2024-02-29' }, today);
     expect(due).toEqual(['2024-02-29', '2025-02-28', '2026-02-28']);
     expect(nextDate).toBe('2027-02-28');
-    expect(getDue({ everyMonths: 12, day: 29, nextDate }, '2027-03-01').nextDate).toBe('2028-02-29');
+    expect(getDue({ everyMonths: 12, day: 29, nextDate }, '2027-03-01').nextDate).toBe(
+      '2028-02-29'
+    );
   });
 });
 

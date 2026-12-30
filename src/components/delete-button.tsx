@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Dialog, DialogButton, DialogButtons } from '@/components/dialog';
+import { Dialog, DialogButton } from '@/components/dialog';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
@@ -24,25 +24,34 @@ export function DeleteButton({ label, question, warning, disabled, onDelete }: D
 
   return (
     <View style={styles.container}>
-      <Button label={label} variant="danger" disabled={disabled} onPress={() => setIsAsking(true)} />
+      <Button
+        label={label}
+        variant="danger"
+        disabled={disabled}
+        onPress={() => setIsAsking(true)}
+      />
       {isAsking && (
-        <Dialog title={question} onClose={() => setIsAsking(false)}>
+        <Dialog
+          title={question}
+          onClose={() => setIsAsking(false)}
+          buttons={
+            <>
+              <DialogButton
+                label={strings.cancel}
+                color={theme.textSecondary}
+                onPress={() => setIsAsking(false)}
+              />
+              <DialogButton
+                label={strings.delete}
+                color={theme.danger}
+                onPress={() => {
+                  setIsAsking(false);
+                  onDelete();
+                }}
+              />
+            </>
+          }>
           <Text style={[Typography.body, { color: theme.textSecondary }]}>{warning}</Text>
-          <DialogButtons>
-            <DialogButton
-              label={strings.cancel}
-              color={theme.textSecondary}
-              onPress={() => setIsAsking(false)}
-            />
-            <DialogButton
-              label={strings.delete}
-              color={theme.danger}
-              onPress={() => {
-                setIsAsking(false);
-                onDelete();
-              }}
-            />
-          </DialogButtons>
         </Dialog>
       )}
     </View>

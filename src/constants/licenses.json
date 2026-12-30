@@ -186,11 +186,6 @@
       "text": 10
     },
     {
-      "name": "@expo/ui",
-      "license": "MIT",
-      "text": 10
-    },
-    {
       "name": "fast_float",
       "license": "MIT",
       "text": 14

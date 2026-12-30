@@ -70,7 +70,8 @@ describe('the texts', () => {
   });
 
   test('in Bulgarian have no Latin letters, except in names', () => {
-    const names = /Pawcountants|Android|Google LLC|DENSO WAVE INCORPORATED|QR Code|Google Drive|Google|GitHub|PDF|Word|Excel|QR|bg-BG/g;
+    const names =
+      /Pawcountants|Android|Google LLC|DENSO WAVE INCORPORATED|QR Code|Google Drive|Google|GitHub|PDF|Word|Excel|QR|bg-BG/g;
     for (const [place, text] of list(bg)) {
       for (const example of [0, 1, 2]) {
         expect([place, say(text, example).replace(names, '')]).toEqual([
@@ -85,7 +86,9 @@ describe('the texts', () => {
     expect(bg.backup.restoredDetails(1)).toContain('1 разход.');
     expect(bg.backup.restoredDetails(21)).toContain('21 разхода.');
     expect(bg.categories.moveExpenses(1, 0)).toContain('1 разход. Избери къде да го');
-    expect(bg.categories.moveExpenses(2, 1)).toContain('2 разхода и 1 повтарящ се разход. Избери къде да ги');
+    expect(bg.categories.moveExpenses(2, 1)).toContain(
+      '2 разхода и 1 повтарящ се разход. Избери къде да ги'
+    );
     expect(bg.recurring.fixedPlan(1, 'X')).toContain('се добавя 1 разход');
     expect(bg.recurring.fixedPlan(3, 'X')).toContain('се добавят 3 разхода');
     expect(bg.recurring.variesPlan(1, 'X')).toContain('за сумата');
@@ -128,9 +131,14 @@ describe('the database', () => {
     await loadLanguage(db);
     expect(strings.home.title).toBe(bg.home.title);
 
-    await settingsDb.saveSetting(db, 'language', 'xx');
-    await loadLanguage(db);
-    expect(strings.home.title).toBe(en.home.title);
+    // A backup that somebody changed can hold any text. Every object has a toString.
+    for (const unknown of ['xx', 'toString']) {
+      setLanguage('bg');
+      await settingsDb.saveSetting(db, 'language', unknown);
+      await loadLanguage(db);
+      expect(strings.home.title).toBe(en.home.title);
+      expect(getLanguage()).toBe('en');
+    }
   });
 
   test('renames only the categories that the user has not renamed', async () => {

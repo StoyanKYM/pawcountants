@@ -5,7 +5,6 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useEffect } from 'react';
@@ -13,6 +12,7 @@ import { StyleSheet, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppearanceProvider, useAppearance } from '@/components/appearance-provider';
+import { Icon, type IconName } from '@/components/icon';
 import { RestartProvider, useFirstTab } from '@/components/restart-provider';
 import { TodayProvider } from '@/components/today-provider';
 import { WelcomeGate } from '@/components/welcome-gate';
@@ -21,6 +21,7 @@ import { DATABASE_NAME, prepareDatabase } from '@/db/database';
 import { loadLanguage } from '@/db/language';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
+import { deleteOldFiles } from '@/lib/share';
 
 /** Expo Router shows this when any screen, or the start of the app, fails. */
 export { ErrorScreen as ErrorBoundary } from '@/components/error-screen';
@@ -29,7 +30,7 @@ export { ErrorScreen as ErrorBoundary } from '@/components/error-screen';
 SplashScreen.preventAutoHideAsync();
 
 type TabIconProps = {
-  name: SymbolViewProps['name'];
+  name: IconName;
   color: ColorValue;
   focused: boolean;
 };
@@ -40,13 +41,13 @@ function TabIcon({ name, color, focused }: TabIconProps) {
 
   return (
     <View style={[styles.tabIcon, focused && { backgroundColor: theme.highlight }]}>
-      <SymbolView name={name} tintColor={color} size={24} />
+      <Icon name={name} color={color} />
     </View>
   );
 }
 
 /** Builds the tabBarIcon function for one tab. */
-function tabIcon(name: SymbolViewProps['name']) {
+function tabIcon(name: IconName) {
   return function renderTabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
     return <TabIcon name={name} color={color} focused={focused} />;
   };
@@ -73,6 +74,7 @@ function AppTabs() {
   // This part appears only when the database, the chosen look and today's expenses are ready.
   useEffect(() => {
     SplashScreen.hideAsync();
+    deleteOldFiles();
   }, []);
 
   // After a restart the tabs begin at Home, also when the user was on another one.

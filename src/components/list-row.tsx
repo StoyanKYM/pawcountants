@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CategoryColors, Spacing, Typography } from '@/constants/theme';
+import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme } from '@/hooks/use-theme';
 
 type ListRowProps = {
@@ -32,9 +33,16 @@ export function ListRow({
   onPress,
 }: ListRowProps) {
   const theme = useTheme();
+  const isLargeText = useLargeText();
   const accessibilityLabel = [title, value, details].filter(Boolean).join(', ');
   const rowStyle = [styles.row, !isLast && [styles.line, { borderBottomColor: theme.border }]];
 
+  const end = (
+    <Text
+      style={[Typography.label, styles.value, { color: isAction ? theme.primary : theme.text }]}>
+      {value}
+    </Text>
+  );
   const content = (
     <>
       <View style={[styles.dot, { backgroundColor: CategoryColors[color] }]} />
@@ -43,15 +51,9 @@ export function ListRow({
         {details && (
           <Text style={[Typography.small, { color: theme.textSecondary }]}>{details}</Text>
         )}
+        {isLargeText && end}
       </View>
-      <Text
-        style={[
-          Typography.label,
-          styles.value,
-          { color: isAction ? theme.primary : theme.text },
-        ]}>
-        {value}
-      </Text>
+      {!isLargeText && end}
     </>
   );
 
