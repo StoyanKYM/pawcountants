@@ -1,5 +1,5 @@
 /** Where people can write to us. The same address is in the privacy policy on the website. */
-export const CONTACT_EMAIL = 'tqnatabulgaria@gmail.com';
+export const CONTACT_EMAIL = 'pawcountants@gmail.com';
 
 /** The page of the app in Google Play. It opens in the Google Play app when the phone has one. */
 export const REVIEW_URL =

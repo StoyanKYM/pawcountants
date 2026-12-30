@@ -27,7 +27,7 @@ The whole [privacy policy](https://stoyankym.github.io/pawcountants-site/en/priv
 
 ## Feedback
 
-Found a problem, or have an idea? Open **Settings → Feedback** in the app, or send an email to [tqnatabulgaria@gmail.com](mailto:tqnatabulgaria@gmail.com). When the app is in Google Play, you can also leave a comment there.
+Found a problem, or have an idea? Open **Settings → Feedback** in the app, or send an email to [pawcountants@gmail.com](mailto:pawcountants@gmail.com). When the app is in Google Play, you can also leave a comment there.
 
 ## Run it on your phone
 
