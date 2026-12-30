@@ -34,8 +34,7 @@ const result = (data: string): expoCamera.BarcodeScanningResult => ({
 });
 
 /** Holds a QR code in front of the camera. */
-const show = (code: string) =>
-  act(async () => getCamera()!.onBarcodeScanned(result(code)));
+const show = (code: string) => act(async () => getCamera()!.onBarcodeScanned(result(code)));
 
 const isFormOpen = () => screen.queryByText(form.addTitle) !== null;
 const amount = () => screen.getByLabelText(form.amount).props.value;
@@ -45,6 +44,7 @@ async function addReceipt(code: string, category?: string) {
   await show(code);
   await screen.findByText(form.addTitle);
   if (category) {
+    await type(form.description, category);
     await fireEvent.press(screen.getByLabelText(category));
   }
   await press(strings.save);
@@ -78,15 +78,15 @@ test('a receipt fills in the amount and the date, and becomes an expense', async
   expect(amount()).toBe('23.40');
   expect(screen.getByLabelText(`${form.date}: ${formatDate('2026-12-26')}`)).toBeVisible();
   await press(strings.save);
-  expect(screen.getByText(form.categoryError)).toBeVisible(); // A new cash register.
+  // A new cash register, so the app knows neither what it sells nor where it belongs.
+  expect(screen.getByText(form.descriptionError)).toBeVisible();
+  expect(screen.getByText(form.categoryError)).toBeVisible();
 
   await type(form.description, 'Pharmacy');
   await fireEvent.press(screen.getByLabelText(food));
   await press(strings.save);
   expect(await screen.findByText(text.added)).toBeVisible();
-  expect(
-    screen.getByText(text.addedDetails('€23.40', formatDate('2026-12-26')))
-  ).toBeVisible();
+  expect(screen.getByText(text.addedDetails('€23.40', formatDate('2026-12-26')))).toBeVisible();
 
   await openTab(strings.home.title);
   expect(await row('Pharmacy', '€23.40')).toBeVisible();
@@ -96,6 +96,7 @@ test('a receipt can be split before it is saved', async () => {
   await start();
   await show(pharmacy);
   await fireEvent.press(await screen.findByLabelText(food));
+  await type(form.description, 'Pharmacy');
   await press(strings.split.start);
   await type(strings.split.amount, '10');
   await fireEvent.press(screen.getAllByLabelText(subscriptions).at(-1)!);
@@ -104,7 +105,7 @@ test('a receipt can be split before it is saved', async () => {
   expect(await screen.findByText(text.added)).toBeVisible();
 
   await openTab(strings.home.title);
-  expect(await row(food, '€23.40')).toBeVisible();
+  expect(await row('Pharmacy', '€23.40')).toBeVisible();
   expect(screen.getByLabelText(`${food}: €13.40`)).toBeVisible();
   expect(screen.getByLabelText(`${subscriptions}: €10.00`)).toBeVisible();
 });
@@ -135,6 +136,23 @@ test('the same cash register gets its last category and description, another one
   expect(screen.getByLabelText(food)).not.toBeChecked();
   expect(screen.getByLabelText(subscriptions)).not.toBeChecked();
   expect(screen.getByLabelText(form.description).props.value).toBe('');
+});
+
+test('the keyboard opens for the description only when the receipt is from a new place', async () => {
+  const opensKeyboard = () => screen.getByLabelText(form.description).props.autoFocus;
+  await start();
+  await show(pharmacy);
+  await screen.findByText(form.addTitle);
+  expect(opensKeyboard()).toBe(true);
+  expect(screen.getByLabelText(form.amount).props.autoFocus).toBe(false);
+  await press(strings.cancel);
+
+  await press(text.again);
+  await addReceipt(pharmacy, food);
+  await press(text.again);
+  await show(samePharmacy);
+  await screen.findByText(form.addTitle);
+  expect(opensKeyboard()).toBe(false);
 });
 
 test('the same receipt is not added again, and the message shows the saved expense', async () => {
@@ -341,6 +359,7 @@ test('when saving fails, the form stays and the receipt can still be saved', asy
   await screen.findByTestId('camera');
   await show(pharmacy);
   await fireEvent.press(await screen.findByLabelText(food));
+  await type(form.description, 'Pharmacy');
   jest.spyOn(expensesDb, 'addExpense').mockRejectedValueOnce(new Error('disk full'));
   await press(strings.save);
   await waitFor(() => expect(alert).toHaveBeenCalledWith(form.saveFailed));

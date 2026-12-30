@@ -17,6 +17,7 @@ const goForward = () => fireEvent.press(screen.getByLabelText(text.nextMonth));
 async function add(amount: string, category: string, date?: Date) {
   await press(form.add);
   await type(form.amount, amount);
+  await type(form.description, `Something for ${category}`);
   await fireEvent.press(await screen.findByLabelText(category));
   if (date) {
     pickNext(date);
@@ -129,10 +130,10 @@ test('the new year also opens on January after an expense was added from another
 
 test('in the new year the dates on the screen get and lose their year', async () => {
   await add('5', fun, new Date(2027, 0, 5));
-  expect(await screen.findByText('5 Jan 2027')).toBeVisible();
+  expect(await screen.findByText(`${fun} · 5 Jan 2027`)).toBeVisible();
 
   await openAgainOn(new Date(2027, 0, 1, 9));
-  expect(await screen.findByText('5 Jan')).toBeVisible();
+  expect(await screen.findByText(`${fun} · 5 Jan`)).toBeVisible();
 });
 
 test('a form that stays open overnight no longer calls its date Today', async () => {

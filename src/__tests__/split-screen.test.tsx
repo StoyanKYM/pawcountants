@@ -1,5 +1,6 @@
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
+import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
 
 import { markForSavings, openTab, press, row, setClock, type } from './helpers';
@@ -39,7 +40,10 @@ beforeEach(async () => {
   await fireEvent.press(await screen.findByLabelText(bills));
 });
 
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
 
 test('a split expense is one row, and every category gets its part', async () => {
   await addPart('10', food);
@@ -259,13 +263,25 @@ test('a new category can be added for a part', async () => {
   expect(part('Toys', '€10.00')).toBeVisible();
 });
 
-test('without a description, the row still names every category', async () => {
-  await type(form.description, '');
+test('an old expense without a description still names every category, and asks for one', async () => {
+  // Until version 1.1.1 the description could stay empty.
+  const { addExpense } = expensesDb;
+  jest
+    .spyOn(expensesDb, 'addExpense')
+    .mockImplementationOnce((db, expense) => addExpense(db, { ...expense, description: '' }));
   await addPart('10', food);
   await press(strings.save);
 
   expect(await row(bills, '€23.40')).toBeVisible();
   expect(screen.getByText(`${bills}, ${food} · 27 Dec`)).toBeVisible();
+
+  await fireEvent.press(await row(bills, '€23.40'));
+  expect(screen.getByLabelText(form.description).props.autoFocus).toBe(false);
+  await press(strings.save);
+  expect(screen.getByText(form.descriptionError)).toBeVisible();
+  await type(form.description, 'Billa');
+  await press(strings.save);
+  expect(await row('Billa', '€23.40')).toBeVisible();
 });
 
 test('deleting the category of a part moves the part', async () => {

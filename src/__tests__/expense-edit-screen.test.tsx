@@ -38,11 +38,11 @@ test('the form opens with everything filled in', () => {
 
 test('a change replaces the expense', async () => {
   await type(text.amount, '60');
-  await type(text.description, '');
+  await type(text.description, 'Cinema');
   await fireEvent.press(screen.getByLabelText(fun));
   await press(strings.save);
 
-  expect(await row(fun, '€60.00')).toBeVisible();
+  expect(await row('Cinema', '€60.00')).toBeVisible();
   expect(screen.queryAllByText('€55.50')).toHaveLength(0);
   expect(screen.queryByText('Barber')).toBeNull();
 });
@@ -61,6 +61,16 @@ test('a wrong amount is not saved', async () => {
   await press(strings.save);
 
   expect(screen.getByText(text.amountError)).toBeVisible();
+});
+
+test('a description cannot be taken away', async () => {
+  await type(text.description, '  ');
+  await press(strings.save);
+  expect(screen.getByText(text.descriptionError)).toBeVisible();
+  expect(screen.getByText(text.editTitle)).toBeVisible();
+
+  await press(strings.cancel);
+  expect(await row('Barber', '€55.50')).toBeVisible();
 });
 
 test('delete asks first, and only then deletes', async () => {

@@ -26,6 +26,7 @@ const chosen = () =>
 async function add(amount: string, payment?: string, category = bills) {
   await press(form.add);
   await type(form.amount, amount);
+  await type(form.description, category);
   if (payment) {
     await choose(payment);
   }

@@ -1,8 +1,11 @@
-import type { ReactNode } from 'react';
+import { createContext, use, useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+
+/** The fields with an error. A form keeps them here, so that it can show the first one. */
+export const FieldsWithError = createContext<Set<ComponentRef<typeof View>> | null>(null);
 
 type FieldProps = {
   label: string;
@@ -14,14 +17,24 @@ type FieldProps = {
 /** One part of a form: a label, and below it whatever the user fills in or chooses. */
 export function Field({ label, error, children }: FieldProps) {
   const theme = useTheme();
+  const field = useRef<ComponentRef<typeof View>>(null);
+  const fieldsWithError = use(FieldsWithError);
+
+  useEffect(() => {
+    const view = field.current;
+    if (error && view && fieldsWithError) {
+      fieldsWithError.add(view);
+      return () => {
+        fieldsWithError.delete(view);
+      };
+    }
+  }, [error, fieldsWithError]);
 
   return (
-    <View style={styles.field}>
+    <View ref={field} style={styles.field}>
       <Text style={[Typography.smallLabel, { color: theme.text }]}>{label}</Text>
       {error && (
-        <Text
-          accessibilityLiveRegion="polite"
-          style={[Typography.small, { color: theme.danger }]}>
+        <Text accessibilityLiveRegion="polite" style={[Typography.small, { color: theme.danger }]}>
           {error}
         </Text>
       )}

@@ -4,7 +4,14 @@ import { Alert } from 'react-native';
 import * as categoriesDb from '@/db/categories';
 import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
-import { addDays, formatDate, formatMonthName, formatShortDate, toDateText, toMonthText } from '@/lib/dates';
+import {
+  addDays,
+  formatDate,
+  formatMonthName,
+  formatShortDate,
+  toDateText,
+  toMonthText,
+} from '@/lib/dates';
 
 import { doubleTap, openTab, pickNext, press, row, type } from './helpers';
 
@@ -36,14 +43,36 @@ test('adds an expense for today', async () => {
 test('explains what is missing and keeps the form open', async () => {
   await type(text.amount, '12.345');
   expect(screen.queryByText(text.amountError)).toBeNull(); // Not before the first try.
+  expect(screen.queryByText(text.descriptionError)).toBeNull();
   expect(screen.queryByText(text.categoryError)).toBeNull();
   await press(strings.save);
 
   expect(screen.getByText(text.amountError)).toBeVisible();
+  expect(screen.getByText(text.descriptionError)).toBeVisible();
   expect(screen.getByText(text.categoryError)).toBeVisible();
 
   await type(text.amount, '12.34');
   expect(screen.queryByText(text.amountError)).toBeNull();
+  await type(text.description, 'Barber');
+  expect(screen.queryByText(text.descriptionError)).toBeNull();
+});
+
+test('an expense without a description is not saved, and spaces are not one', async () => {
+  const add = jest.spyOn(expensesDb, 'addExpense');
+  await type(text.amount, '5');
+  await fireEvent.press(screen.getByLabelText(fun));
+  await press(strings.save);
+  expect(screen.getByText(text.descriptionError)).toBeVisible();
+
+  await type(text.description, '   ');
+  await press(strings.save);
+  expect(screen.getByText(text.descriptionError)).toBeVisible();
+  expect(add).not.toHaveBeenCalled();
+
+  await type(text.description, 'Club');
+  await press(strings.save);
+  expect(await row('Club', '€5.00')).toBeVisible();
+  expect(add).toHaveBeenCalledTimes(1);
 });
 
 test('cancel saves nothing', async () => {
@@ -67,9 +96,10 @@ test('the date can be changed with the arrows and the calendar', async () => {
 
 test('deleting a used category in Settings moves its expenses', async () => {
   await type(text.amount, '400');
+  await type(text.description, 'Rent');
   await fireEvent.press(screen.getByLabelText(bills));
   await press(strings.save);
-  await row(bills, '€400.00');
+  await row('Rent', '€400.00');
 
   await openTab(strings.settings.title);
   await fireEvent.press(await screen.findByLabelText(strings.categories.edit(bills)));
@@ -83,16 +113,16 @@ test('deleting a used category in Settings moves its expenses', async () => {
 
   await fireEvent.press(screen.getByLabelText(fun));
   await press(strings.delete);
-  await waitFor(() =>
-    expect(screen.queryByLabelText(strings.categories.edit(bills))).toBeNull()
-  );
+  await waitFor(() => expect(screen.queryByLabelText(strings.categories.edit(bills))).toBeNull());
 
   await openTab(strings.home.title);
-  expect(await row(fun, '€400.00')).toBeVisible();
+  expect(await row('Rent', '€400.00')).toBeVisible();
+  expect(screen.getByLabelText(`${fun}: €400.00`)).toBeVisible();
 });
 
 async function fillIn() {
   await type(text.amount, '9.99');
+  await type(text.description, 'Cinema');
   await fireEvent.press(screen.getByLabelText(fun));
 }
 
@@ -100,7 +130,7 @@ test('a double tap on Save adds the expense once', async () => {
   await fillIn();
   await doubleTap(strings.save);
 
-  await row(fun, '€9.99');
+  await row('Cinema', '€9.99');
   expect(screen.getAllByLabelText(/€9\.99, /)).toHaveLength(1);
 });
 
@@ -114,7 +144,7 @@ test('when saving fails, the form keeps what was typed', async () => {
   expect(screen.getByLabelText(text.amount).props.value).toBe('9.99');
 
   await press(strings.save);
-  expect(await row(fun, '€9.99')).toBeVisible();
+  expect(await row('Cinema', '€9.99')).toBeVisible();
 });
 
 test('a saved expense is never reported as not saved', async () => {
@@ -130,6 +160,7 @@ test('a saved expense is never reported as not saved', async () => {
 
 test('a new category added in the form is selected and saved with the expense', async () => {
   await type(text.amount, '30');
+  await type(text.description, 'Train');
   await fireEvent.press(screen.getByLabelText(strings.categories.addTitle));
   await type(strings.categories.nameLabel, 'Пътувания');
   // The dialog lies over the form, so its Save is the last one.
@@ -139,7 +170,8 @@ test('a new category added in the form is selected and saved with the expense', 
   expect(screen.getByLabelText(text.amount).props.value).toBe('30');
 
   await press(strings.save);
-  expect(await row('Пътувания', '€30.00')).toBeVisible();
+  expect(await row('Train', '€30.00')).toBeVisible();
+  expect(screen.getByLabelText('Пътувания: €30.00')).toBeVisible();
 });
 
 test('when the new category cannot be saved, the form stays as it was', async () => {

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { FieldsWithError } from '@/components/field';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
@@ -37,6 +38,32 @@ export function FormScreen({
 }: FormScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const content = useRef<ComponentRef<typeof View>>(null);
+  const [fieldsWithError] = useState(() => new Set<ComponentRef<typeof View>>());
+  /** How many times the user tapped Save. */
+  const [tries, setTries] = useState(0);
+
+  // Save is always in sight, but what is missing can be above or below. This brings it in sight.
+  useEffect(() => {
+    if (tries === 0 || !content.current) {
+      return;
+    }
+    let first = Infinity;
+    for (const field of fieldsWithError) {
+      field.measureLayout(content.current, (_x, y) => {
+        if (y < first) {
+          first = y;
+          scroll.current?.scrollTo({ y: Math.max(0, y - Spacing.medium) });
+        }
+      });
+    }
+  }, [tries, fieldsWithError]);
+
+  function save() {
+    onSave();
+    setTries((count) => count + 1);
+  }
 
   /** Not while saving, because then nobody would see whether it worked. */
   function close() {
@@ -46,7 +73,11 @@ export function FormScreen({
   }
 
   return (
-    <Modal animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+    <Modal
+      animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={close}>
       <KeyboardAvoidingView
         behavior="padding"
         style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
@@ -57,23 +88,22 @@ export function FormScreen({
           </Pressable>
           {/* The frame sets it apart from the selected options, which are green as well. */}
           <View style={[styles.save, { borderColor: theme.accent }]}>
-            <Button label={saveLabel} disabled={isBusy} onPress={onSave} />
+            <Button label={saveLabel} disabled={isBusy} onPress={save} />
           </View>
         </View>
 
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[
-            styles.content,
-            { paddingBottom: insets.bottom + Spacing.large },
-          ]}>
-          <Text
-            accessibilityRole="header"
-            maxFontSizeMultiplier={1.3}
-            style={[Typography.display, { color: theme.accent }]}>
-            {title}
-          </Text>
-          {children}
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled">
+          <View
+            ref={content}
+            style={[styles.content, { paddingBottom: insets.bottom + Spacing.large }]}>
+            <Text
+              accessibilityRole="header"
+              maxFontSizeMultiplier={1.3}
+              style={[Typography.display, { color: theme.accent }]}>
+              {title}
+            </Text>
+            <FieldsWithError value={fieldsWithError}>{children}</FieldsWithError>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>

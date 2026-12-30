@@ -62,6 +62,7 @@ export function ExpenseForm({
 
   const amount = parseAmount(amountText);
   const currency = known.currency ?? DEFAULT_CURRENCY;
+  const isDescriptionMissing = description.trim() === '';
   const isSplitTooMuch = amount !== null && getRest(amount, parts) <= 0;
 
   /** Takes over a suggestion. An amount that the user typed stays. */
@@ -81,7 +82,7 @@ export function ExpenseForm({
   }
 
   function submit() {
-    if (amount === null || isSplitTooMuch || categoryId === null) {
+    if (amount === null || isSplitTooMuch || isDescriptionMissing || categoryId === null) {
       setShowErrors(true);
       return;
     }
@@ -116,7 +117,14 @@ export function ExpenseForm({
         onChangeText={setAmountText}
         maxLength={10}
       />
-      <DescriptionField value={description} onChange={setDescription} onPick={fillIn} />
+      <DescriptionField
+        value={description}
+        error={showErrors && isDescriptionMissing ? strings.expenses.descriptionError : undefined}
+        // The only thing that the first receipt from a shop does not say.
+        autoFocus={!expense && !!known.amount && !known.description}
+        onChange={setDescription}
+        onPick={fillIn}
+      />
       <Field label={strings.expenses.date}>
         <DateField label={strings.expenses.date} value={date} onChange={setDate} />
       </Field>

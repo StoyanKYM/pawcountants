@@ -23,7 +23,13 @@ afterEach(() => {
 });
 
 describe('when it is time', () => {
-  const expense = { amount: 500, currency: 'EUR', date: '2026-12-01', categoryId: 1, description: '' };
+  const expense = {
+    amount: 500,
+    currency: 'EUR',
+    date: '2026-12-01',
+    categoryId: 1,
+    description: '',
+  };
   let db: SQLiteDatabase;
   const isDue = async (today: string) => (await getBackupState(db, today)).isDue;
 
@@ -94,6 +100,7 @@ describe('on Home', () => {
     await renderRouter('./src/app');
     await press(strings.expenses.add);
     await type(strings.expenses.amount, '55');
+    await type(strings.expenses.description, 'Barber');
     await fireEvent.press(await screen.findByLabelText(strings.categories.defaults[0]));
     await press(strings.save);
     await waitFor(() => expect(screen.getByTestId('spent')).toHaveTextContent('€55.00'));

@@ -13,13 +13,21 @@ import { suggest } from '@/lib/suggest';
 
 type DescriptionFieldProps = {
   value: string;
+  error?: string;
+  autoFocus?: boolean;
   onChange: (text: string) => void;
   /** Runs when the user takes a suggestion. */
   onPick: (known: KnownExpense) => void;
 };
 
 /** The description of an expense. While the user types, it suggests what was used before. */
-export function DescriptionField({ value, onChange, onPick }: DescriptionFieldProps) {
+export function DescriptionField({
+  value,
+  error,
+  autoFocus,
+  onChange,
+  onPick,
+}: DescriptionFieldProps) {
   const theme = useTheme();
   const db = useSQLiteContext();
   const [known, setKnown] = useState<KnownExpense[]>([]);
@@ -36,6 +44,8 @@ export function DescriptionField({ value, onChange, onPick }: DescriptionFieldPr
     <View>
       <TextField
         label={strings.expenses.description}
+        error={error}
+        autoFocus={autoFocus}
         placeholder={strings.expenses.descriptionHint}
         value={value}
         onChangeText={(text) => {
