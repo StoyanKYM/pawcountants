@@ -62,7 +62,7 @@ export const en = {
     whereDetails: 'One file with everything. Keep it outside this phone.',
     when: 'Once a month is enough',
     whenDetails: 'The app reminds you by itself to make a backup.',
-    auto: 'Android keeps a copy too',
+    auto: 'Android can keep a copy too',
     autoDetails: 'In your Google account, if it is on.',
     newPhone: 'Have a backup already?',
     newPhoneDetails: 'Restore it from the same place.',
@@ -298,7 +298,7 @@ export const en = {
   backup: {
     title: 'Backup',
     hint: 'One file with everything in the app, also for a new phone. Anyone who has it can read it, so keep it in a private place like your Google Drive.',
-    auto: 'Android keeps a copy in your Google account too, if backup is on in your phone and the screen is locked with a code. We cannot see it.',
+    auto: 'Android can keep a copy in your Google account too, if backup is on in your phone and the screen is locked with a code. We cannot see it.',
     last: (date: string) => `Last backup: ${date}.`,
     never: 'No backup yet.',
     save: 'Save backup',
