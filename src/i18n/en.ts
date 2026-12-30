@@ -324,10 +324,17 @@ export const en = {
     restoredDetails: (count: number) => `The app has ${countExpenses(count)} from the backup.`,
     restoreFailed: 'The backup could not be restored. It may be damaged. Nothing was changed.',
   },
+  review: {
+    title: 'Your opinion helps',
+    hint: 'Write in Google Play what you like and what is missing. The comment is public and shows your name from Google.',
+    open: 'Leave a comment',
+    later: 'Not now',
+  },
   feedback: {
     title: 'Feedback',
     hint: 'Found a problem, or have an idea? You see the message and send it yourself.',
     email: 'Write an email',
+    review: 'Comment in Google Play',
     subject: 'Pawcountants: feedback',
   },
   about: {
@@ -341,7 +348,7 @@ export const en = {
     back: 'Back',
     close: 'Close',
     trademarks:
-      'Android is a trademark of Google LLC. QR Code is a registered trademark of DENSO WAVE INCORPORATED.',
+      'Android and Google Play are trademarks of Google LLC. QR Code is a registered trademark of DENSO WAVE INCORPORATED.',
   },
   categories: {
     title: 'Categories',

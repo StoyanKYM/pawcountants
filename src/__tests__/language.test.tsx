@@ -71,7 +71,7 @@ describe('the texts', () => {
 
   test('in Bulgarian have no Latin letters, except in names', () => {
     const names =
-      /Pawcountants|Android|Google LLC|DENSO WAVE INCORPORATED|QR Code|Google Drive|Google|GitHub|PDF|Word|Excel|QR|bg-BG/g;
+      /Pawcountants|Android|Google LLC|DENSO WAVE INCORPORATED|QR Code|Google Drive|Google Play|Google|GitHub|PDF|Word|Excel|QR|bg-BG/g;
     for (const [place, text] of list(bg)) {
       for (const example of [0, 1, 2]) {
         expect([place, say(text, example).replace(names, '')]).toEqual([

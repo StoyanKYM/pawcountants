@@ -1,6 +1,5 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 
 import type { Category } from '@/db/categories';
 import {
@@ -13,6 +12,7 @@ import {
 } from '@/db/recurring';
 import { strings } from '@/i18n';
 import { toDateText } from '@/lib/dates';
+import { showError } from '@/lib/errors';
 
 /**
  * The recurring expenses, and the actions that change them. The categories load on every visit
@@ -26,7 +26,7 @@ export function useRecurring(categories: Category[], onChange: () => Promise<voi
     let isLatest = true;
     getRecurring(db)
       .then((loaded) => isLatest && setRecurring(loaded))
-      .catch(() => Alert.alert(strings.loadFailed));
+      .catch(() => showError(strings.loadFailed));
     return () => {
       isLatest = false;
     };
@@ -44,8 +44,7 @@ export function useRecurring(categories: Category[], onChange: () => Promise<voi
     /** The next payment first. */
     recurring,
     add: (added: NewRecurring) => save(addRecurring(db, added, today())),
-    update: (id: number, changed: NewRecurring) =>
-      save(updateRecurring(db, id, changed, today())),
+    update: (id: number, changed: NewRecurring) => save(updateRecurring(db, id, changed, today())),
     remove: (id: number) => save(deleteRecurring(db, id)),
   };
 }

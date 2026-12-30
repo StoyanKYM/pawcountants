@@ -11,6 +11,7 @@ import { IconButton } from '@/components/icon-button';
 import { Page } from '@/components/page';
 import { PeriodSwitcher } from '@/components/period-switcher';
 import { Reminders } from '@/components/reminders';
+import { ReviewCard } from '@/components/review-card';
 import { SearchScreen } from '@/components/search-screen';
 import { Totals } from '@/components/totals';
 import { Spacing, Typography } from '@/constants/theme';
@@ -19,6 +20,7 @@ import type { Recurring } from '@/db/recurring';
 import { useBackup } from '@/hooks/use-backup';
 import { useCategories } from '@/hooks/use-categories';
 import { useExpenses } from '@/hooks/use-expenses';
+import { useReview } from '@/hooks/use-review';
 import { useTheme } from '@/hooks/use-theme';
 import { useToday } from '@/hooks/use-today';
 import { strings } from '@/i18n';
@@ -34,6 +36,7 @@ export default function HomeScreen() {
   const { month, expenses, reminders, moveMonth, add, update, remove, answer, skip } =
     useExpenses();
   const backup = useBackup();
+  const review = useReview();
   /** The expense being changed, 'new' while adding one, or null when the form is closed. */
   const [editing, setEditing] = useState<Expense | 'new' | null>(null);
   /** The reminder whose amount is being entered. */
@@ -91,7 +94,7 @@ export default function HomeScreen() {
           renderItem={({ item }) => <ExpenseRow expense={item} onPress={() => setEditing(item)} />}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
-            backup.isDue || reminders.length > 0 || expenses?.length ? (
+            backup.isDue || review.isDue || reminders.length > 0 || expenses?.length ? (
               <View style={styles.sections}>
                 {backup.isDue && (
                   <BackupReminder
@@ -103,6 +106,7 @@ export default function HomeScreen() {
                 {reminders.length > 0 && (
                   <Reminders reminders={reminders} onAnswer={setAnswering} />
                 )}
+                {review.isDue && <ReviewCard onOpen={review.open} onPostpone={review.postpone} />}
                 {spendingTotals.length > 0 && (
                   <CategoryTotals
                     title={strings.home.byCategory}

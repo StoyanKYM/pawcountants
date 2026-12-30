@@ -1,9 +1,10 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Alert, Appearance, Platform, useColorScheme } from 'react-native';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 
 import { getSetting, saveSetting } from '@/db/settings';
 import { strings } from '@/i18n';
+import { showError } from '@/lib/errors';
 
 /** What the user can choose. "system" follows the phone. */
 export const appearances = ['system', 'light', 'dark'] as const;
@@ -54,7 +55,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         choice,
         setChoice: (next) => {
           setChoice(next);
-          saveSetting(db, 'appearance', next).catch(() => Alert.alert(strings.saveFailed));
+          saveSetting(db, 'appearance', next).catch(() => showError(strings.saveFailed));
         },
         scheme: choice === 'system' ? phoneScheme : choice,
       }}>

@@ -1,8 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { strings } from '@/i18n';
+import { showError } from '@/lib/errors';
 
 /**
  * Runs `load` on every visit to the screen, because other screens can change the data, and
@@ -22,7 +22,7 @@ export function useLoaded<Result>(load: () => Promise<Result>) {
       }
     } catch {
       if (id === latest.current) {
-        Alert.alert(strings.loadFailed);
+        showError(strings.loadFailed);
       }
     }
   }, [load]);

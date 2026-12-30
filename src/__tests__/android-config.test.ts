@@ -1,5 +1,7 @@
 import { getConfig } from 'expo/config';
 
+import { REVIEW_URL } from '@/constants/links';
+
 const { android, plugins } = getConfig(process.cwd()).exp;
 
 const { readFileSync } = jest.requireActual<{
@@ -8,6 +10,7 @@ const { readFileSync } = jest.requireActual<{
 
 test('Android knows the app by this id for ever, so it never changes', () => {
   expect(android?.package).toBe('io.github.stoyankym.pawcountants');
+  expect(new URL(REVIEW_URL).searchParams.get('id')).toBe(android?.package);
 });
 
 test('the app asks for the camera and cannot use the internet', () => {

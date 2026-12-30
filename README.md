@@ -27,7 +27,7 @@ The whole [privacy policy](https://stoyankym.github.io/pawcountants-site/en/priv
 
 ## Feedback
 
-Found a problem, or have an idea? Open **Settings → Feedback** in the app, or send an email to [tqnatabulgaria@gmail.com](mailto:tqnatabulgaria@gmail.com).
+Found a problem, or have an idea? Open **Settings → Feedback** in the app, or send an email to [tqnatabulgaria@gmail.com](mailto:tqnatabulgaria@gmail.com). When the app is in Google Play, you can also leave a comment there.
 
 ## Run it on your phone
 
@@ -54,10 +54,10 @@ This runs the type check, the linter and the tests.
 | --- | --- |
 | `src/app/` | Screens. Every file is one screen, `_layout.tsx` holds the bottom tabs |
 | `src/components/` | Reusable interface parts |
-| `src/constants/` | Colors, fonts, spacing and corner sizes, and where people can write to us |
+| `src/constants/` | Colors, fonts, spacing and corner sizes, and the links that the app opens |
 | `src/db/` | The database on the phone (SQLite): tables and queries |
 | `src/hooks/` | Shared React hooks |
-| `src/lib/` | Small helpers for money, dates, totals, receipts, recurring payments and files |
+| `src/lib/` | Small helpers for money, dates, totals, receipts, recurring payments, files and errors |
 | `src/i18n/` | All texts the user sees, in English and Bulgarian |
 | `src/__tests__/` | Tests |
 | `plugins/` | Changes to the Android app: scanners that it does not need stay out, and a copy goes to the cloud only encrypted |
@@ -74,4 +74,4 @@ Pawcountants is free software under the [GNU General Public License, version 3](
 
 The [additions to the license](LICENSE-ADDITIONS.md) allow the QR reader of Google. The name, the logo and the mascots are not under the GPL.
 
-Android is a trademark of Google LLC. QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+Android and Google Play are trademarks of Google LLC. QR Code is a registered trademark of DENSO WAVE INCORPORATED.

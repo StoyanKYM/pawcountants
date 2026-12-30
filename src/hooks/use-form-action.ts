@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
+
+import { showError } from '@/lib/errors';
 
 /**
  * Runs saving, deleting or sharing once, then closes the form. After an error the form
@@ -35,7 +36,7 @@ export function useFormAction(onClose: () => void) {
     } catch {
       hasStarted.current = false;
       setIsBusy(false);
-      Alert.alert(errorMessage);
+      showError(errorMessage);
     }
   }
 

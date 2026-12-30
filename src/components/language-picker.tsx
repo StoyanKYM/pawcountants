@@ -1,10 +1,10 @@
 import { useSQLiteContext } from 'expo-sqlite';
-import { Alert } from 'react-native';
 
 import { OptionGroup } from '@/components/option-group';
 import { useRestart, type Tab } from '@/components/restart-provider';
 import { changeLanguage } from '@/db/language';
 import { getLanguage, languageNames, strings, type Language } from '@/i18n';
+import { showError } from '@/lib/errors';
 
 const languages = Object.entries(languageNames) as [Language, string][];
 
@@ -22,7 +22,7 @@ export function LanguagePicker({ returnTo }: { returnTo: Tab }) {
       await changeLanguage(db, language);
       restart(returnTo);
     } catch {
-      Alert.alert(strings.saveFailed);
+      showError(strings.saveFailed);
     }
   }
 

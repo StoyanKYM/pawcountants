@@ -318,10 +318,17 @@ export const bg: typeof en = {
     restoredDetails: (count: number) => `От него дойдоха ${countExpenses(count)}.`,
     restoreFailed: 'Копието не можа да се възстанови. Може да е повредено. Нищо не е променено.',
   },
+  review: {
+    title: 'Твоето мнение помага',
+    hint: 'Напиши в Google Play какво ти харесва и какво липсва. Коментарът е публичен и се вижда с името ти от Google.',
+    open: 'Остави коментар',
+    later: 'Не сега',
+  },
   feedback: {
     title: 'Обратна връзка',
     hint: 'Намери грешка или имаш идея? Виждаш съобщението и ти го изпращаш.',
     email: 'Пиши ни имейл',
+    review: 'Коментар в Google Play',
     subject: 'Pawcountants: обратна връзка',
   },
   about: {
@@ -336,7 +343,7 @@ export const bg: typeof en = {
     back: 'Назад',
     close: 'Затвори',
     trademarks:
-      'Android е търговска марка на Google LLC. QR Code е регистрирана търговска марка на DENSO WAVE INCORPORATED.',
+      'Android и Google Play са търговски марки на Google LLC. QR Code е регистрирана търговска марка на DENSO WAVE INCORPORATED.',
   },
   categories: {
     title: 'Категории',

@@ -1,10 +1,11 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { Alert, AppState } from 'react-native';
+import { AppState } from 'react-native';
 
 import { addDueExpenses } from '@/db/recurring';
 import { strings } from '@/i18n';
 import { toDateText } from '@/lib/dates';
+import { showError } from '@/lib/errors';
 
 export const TodayContext = createContext('');
 
@@ -24,7 +25,7 @@ export function TodayProvider({ children }: { children: ReactNode }) {
         await addDueExpenses(db, date);
       } catch {
         // The app still works without them. It tries again the next time it is opened.
-        Alert.alert(strings.recurring.addDueFailed);
+        showError(strings.recurring.addDueFailed);
       }
       setToday(date);
     }

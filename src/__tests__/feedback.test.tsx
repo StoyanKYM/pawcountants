@@ -50,7 +50,7 @@ test.each(['en', 'bg'] as const)(
   }
 );
 
-test('nothing opens before a tap, and there is no other way to write', async () => {
+test('nothing opens before a tap, and nobody is sent to GitHub to write', async () => {
   await start();
   await screen.findByText(strings.feedback.email);
   expect(openURL).not.toHaveBeenCalled();

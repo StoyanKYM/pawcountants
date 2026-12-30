@@ -1,4 +1,5 @@
 import type { ErrorBoundaryProps } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,11 +7,14 @@ import { Button } from '@/components/button';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
+import { rememberError } from '@/lib/errors';
 
 /** Takes the place of the app after an error that would otherwise close it. */
 export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+
+  useEffect(rememberError, []);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>

@@ -169,9 +169,11 @@ export function restoreBackup(db: SQLiteDatabase, backup: Backup) {
     await migrate(db, backup.version);
     await checkValues(db);
 
-    // The file itself is the last backup now. The next reminder is counted from today.
+    // The file itself is the last backup now. The next reminder is counted from today, and so is
+    // the question for a comment, unless it was answered for ever ('never' in review.ts).
     await insertSetting(db, 'lastBackup', backup.date);
-    await db.runAsync("DELETE FROM settings WHERE key = 'nextBackupReminder'");
+    await db.runAsync(`DELETE FROM settings
+       WHERE key = 'nextBackupReminder' OR (key = 'nextReview' AND value <> 'never')`);
     // An older backup does not say this, but whoever restores one knows the app.
     await insertSetting(db, 'welcome', 'seen');
   });

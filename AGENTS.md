@@ -6,7 +6,7 @@
 - Every text exists in English (`src/i18n/en.ts`) and in Bulgarian (`bg.ts`). Address the user with "ти". The logo, the mascots and the name of the app are the same in every language.
 - Names of months and days come from `strings.dates`, never from `toLocaleDateString`. After a change of the language the screens start again (`useRestart`), so a component may keep a text.
 - User-facing texts live in `src/i18n`, colors and spacing in `src/constants/theme.ts`. Never hard-code them in a screen.
-- The email for feedback is in `src/constants/links.ts`, in `README.md`, and on the website in the footer and in the privacy policy, in both languages. Change it everywhere together. It is the only way to write to us: no GitHub Issues, because most users are not technical.
+- The email for feedback is in `src/constants/links.ts`, in `README.md`, and on the website in the footer and in the privacy policy, in both languages. Change it everywhere together. People write to us by email or with a comment in Google Play. There are no GitHub Issues, because most users are not technical.
 - Store money as whole cents (12.50 EUR is `1250`) together with its currency.
 - Every change to the database goes through `inTransaction` (`src/db/transaction.ts`), and never one inside another.
 - Read today's date with `useToday()` when it is shown. React Compiler keeps the result of `new Date()` in a component, so it goes out of date.
@@ -20,6 +20,8 @@
 - The app needs one permission, the camera. Packages bring others, and `blockedPermissions` in `app.json` keeps them out. The internet is blocked too, and the app, the README and the website promise it: never add a feature that needs it. Links open in the browser through `openLink`. After a new package, check the permissions again (`npx expo prebuild --platform android` in a copy of the project).
 - Icons are letters of a font. Use `Icon`, never `SymbolView` alone, or they outgrow their buttons when the text of the phone is large. Look at a new screen with the largest text too.
 - Files that the app makes to share hold expenses. They go through `makeFile` in `src/lib/share.ts`, and `deleteOldFiles` removes them after a day. The privacy policy says so.
+- Home may ask for a comment in Google Play (`src/db/review.ts`): after 14 days, again three months after every "not now", and never after a tap on "Leave a comment". A backup or a payment that waits comes first, so there is never more than one card, and there is none on the day of an error. It stays a card, never a window over the app. Never offer anything for a comment, and never ask first whether the user is happy: Google Play forbids it.
+- Tell the user about an error with `showError` (`src/lib/errors.ts`), never with `Alert.alert` alone.
 - Android backs up only the database, and to the cloud only when the screen lock encrypts the copy (`plugins/with-encrypted-backup.js`). That works from Android 9 on (`src/lib/automatic-copy.ts`). Some phones, like Huawei, stop apps in the background and then make no copy, so every text says that Android "can" keep one. The privacy policy says so, so never loosen the rules. Another file with data of the user must be added there on purpose.
 - `package.json` builds `expo-camera` from its source (`buildFromSource`), otherwise the document scanner of Google comes back into the app.
 - Raise `versionCode` in `app.json` for every new APK. Google Play accepts each number once.

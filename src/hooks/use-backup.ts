@@ -7,6 +7,7 @@ import { confirmBackup, getBackupState, postponeBackup } from '@/db/backup-remin
 import { useLoaded } from '@/hooks/use-loaded';
 import { useToday } from '@/hooks/use-today';
 import { strings } from '@/i18n';
+import { showError } from '@/lib/errors';
 import { makeFile, openShareMenu, pickTextFile } from '@/lib/share';
 
 const text = strings.backup;
@@ -38,7 +39,7 @@ export function useBackup() {
       await action();
       await reload();
     } catch {
-      Alert.alert(errorMessage);
+      showError(errorMessage);
     }
     isRunning.current = false;
     setIsBusy(false);
@@ -63,7 +64,7 @@ export function useBackup() {
 
     const backup = parseBackup(content);
     if (!backup || isTooNew(backup)) {
-      Alert.alert(backup ? text.tooNew : text.notBackup);
+      showError(backup ? text.tooNew : text.notBackup);
       return;
     }
     setPicked({ backup, replaced: await countExpenses(db) });

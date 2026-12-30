@@ -1,7 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import {
   addCategory,
@@ -14,6 +13,7 @@ import {
 } from '@/db/categories';
 import { useToday } from '@/hooks/use-today';
 import { strings } from '@/i18n';
+import { showError } from '@/lib/errors';
 
 /** The categories in their saved order, and the actions that change them. */
 export function useCategories() {
@@ -32,7 +32,7 @@ export function useCategories() {
             setCategories(loaded);
           }
         })
-        .catch(() => Alert.alert(strings.loadFailed)),
+        .catch(() => showError(strings.loadFailed)),
     [db]
   );
 
@@ -55,7 +55,7 @@ export function useCategories() {
     try {
       result = await change;
     } catch {
-      Alert.alert(strings.saveFailed);
+      showError(strings.saveFailed);
     }
     waiting.current--;
 
