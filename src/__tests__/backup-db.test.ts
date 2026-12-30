@@ -93,7 +93,7 @@ test('a new phone gets everything back, and works as before', async () => {
   await expect(deleteCategory(phone, 1)).rejects.toThrow('FOREIGN KEY');
   await addDueExpenses(phone, '2027-02-28');
   expect(await getExpenses(phone, '2027')).toHaveLength(2);
-  expect(await addCategory(phone, { name: 'New', isSaving: false })).toBe(10);
+  expect(await addCategory(phone, { name: 'New', isSaving: false })).toBe(8);
 });
 
 test('every table of the database is in the backup, with every column', async () => {
@@ -226,8 +226,8 @@ describe('a file that is wrong changes nothing', () => {
     const before = await createBackup(phone, DAY);
     const run = phone.runAsync;
     const failing = jest.fn().mockRejectedValue(new Error('disk full'));
-    // The defaults of a new phone take eight, so this fails while the rows go in.
-    for (let good = 0; good < 11; good++) {
+    // The defaults of a new phone take six, so this fails while the rows go in.
+    for (let good = 0; good < 9; good++) {
       failing.mockImplementationOnce((...args) => run.apply(phone, args as never));
     }
     phone.runAsync = failing;

@@ -4,12 +4,11 @@ import { Alert, StyleSheet } from 'react-native';
 import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
 
-import { openTab, pickNext, press, setClock, type, watchAppState } from './helpers';
+import { markForSavings, openTab, pickNext, press, setClock, type, watchAppState } from './helpers';
 
 const text = strings.home;
 const form = strings.expenses;
-const investments = 'Investments';
-const [bills, fun] = strings.categories.defaults;
+const [, bills, fun, , , unexpected] = strings.categories.defaults;
 
 const goBack = () => fireEvent.press(screen.getByLabelText(text.previousMonth));
 const goForward = () => fireEvent.press(screen.getByLabelText(text.nextMonth));
@@ -45,13 +44,14 @@ test('shows spending by category, with savings apart', async () => {
   await add('400', bills);
   await add('16.50', fun);
   await add('3.50', fun);
-  await add('150', investments);
+  await markForSavings(unexpected);
+  await add('150', unexpected);
 
   expect(await screen.findByText(text.saved('€150.00'))).toBeVisible();
   expect(screen.getByTestId('spent')).toHaveTextContent('€420.00');
   expect(screen.getByLabelText(`${bills}: €400.00`)).toBeVisible();
   expect(screen.getByLabelText(`${fun}: €20.00`)).toBeVisible();
-  expect(screen.getByLabelText(`${investments}: €150.00`)).toBeVisible();
+  expect(screen.getByLabelText(`${unexpected}: €150.00`)).toBeVisible();
 
   /** The length of the bar under a category. */
   const width = (label: string) => {
@@ -62,7 +62,7 @@ test('shows spending by category, with savings apart', async () => {
   expect(width(`${bills}: €400.00`)).toBe('100%');
   expect(width(`${fun}: €20.00`)).toBe('5%');
   // Savings stand in a list of their own, but their bars compare too.
-  expect(width(`${investments}: €150.00`)).toBe('37.5%');
+  expect(width(`${unexpected}: €150.00`)).toBe('37.5%');
 });
 
 test('without savings there is no savings total', async () => {
@@ -74,15 +74,8 @@ test('without savings there is no savings total', async () => {
 
 test('a category marked as savings in Settings leaves the spending', async () => {
   await add('100', fun);
-  await openTab(strings.settings.title);
-  await fireEvent.press(await screen.findByLabelText(strings.categories.edit(fun)));
-  await fireEvent.press(screen.getByRole('switch'));
-  await press(strings.save);
-  await waitFor(() =>
-    expect(screen.getAllByText(strings.categories.savings).length).toBeGreaterThan(1)
-  );
+  await markForSavings(fun);
 
-  await openTab(text.title);
   expect(await screen.findByText(text.saved('€100.00'))).toBeVisible();
   expect(screen.getByTestId('spent')).toHaveTextContent('€0.00');
 });

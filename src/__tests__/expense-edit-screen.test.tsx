@@ -8,7 +8,7 @@ import { formatDate, formatMonthName, toDateText, toMonthText } from '@/lib/date
 import { goBackOnPhone, press, row, type } from './helpers';
 
 const text = strings.expenses;
-const [bills, fun] = strings.categories.defaults;
+const [, bills, fun] = strings.categories.defaults;
 
 const valueOf = (label: string) => screen.getByLabelText(label).props.value;
 

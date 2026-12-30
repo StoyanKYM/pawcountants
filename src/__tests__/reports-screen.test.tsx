@@ -3,11 +3,11 @@ import { StyleSheet } from 'react-native';
 
 import { strings } from '@/i18n';
 
-import { openTab, pickNext, press, setClock, type, watchAppState } from './helpers';
+import { markForSavings, openTab, pickNext, press, setClock, type, watchAppState } from './helpers';
 
 const text = strings.reports;
 const form = strings.expenses;
-const [bills, fun, , , gifts, , , investments] = strings.categories.defaults;
+const [food, bills, fun, , , unexpected] = strings.categories.defaults;
 
 const spent = () => screen.getByTestId('spent');
 const arrow = (label: string) => fireEvent.press(screen.getByLabelText(label));
@@ -47,11 +47,12 @@ afterEach(() => {
 
 describe('with expenses in three months', () => {
   beforeEach(async () => {
+    await markForSavings(unexpected);
     await add('500', 'Rent', bills, new Date(2026, 9, 5));
-    await add('100', 'Silver', investments, new Date(2026, 9, 6));
+    await add('100', 'Silver', unexpected, new Date(2026, 9, 6));
     await add('60', 'Rent', bills, new Date(2026, 10, 5));
     await add('30', 'Cinema', fun, new Date(2026, 11, 1));
-    await add('10', 'Flowers', gifts, new Date(2026, 11, 2));
+    await add('10', 'Flowers', food, new Date(2026, 11, 2));
     await openReports();
   });
 
@@ -114,7 +115,9 @@ describe('with expenses in three months', () => {
     expect(highlight(text.mostExpensiveMonth).getByText('October')).toBeVisible();
     expect(screen.getByText(text.averageHint(3))).toBeVisible();
     expect(screen.getByLabelText(`${bills}: €560.00, ${text.average('€186.67')}`)).toBeVisible();
-    expect(screen.getByLabelText(`${investments}: €100.00, ${text.average('€33.33')}`)).toBeVisible();
+    expect(
+      screen.getByLabelText(`${unexpected}: €100.00, ${text.average('€33.33')}`)
+    ).toBeVisible();
     expect(screen.queryByText(/^Compared/)).toBeNull();
   });
 
@@ -192,7 +195,8 @@ test('a change on Home is in the report on the next visit', async () => {
 });
 
 test('a month with only savings has no spending to show', async () => {
-  await add('100', 'Silver', investments, new Date(2026, 11, 1));
+  await markForSavings(unexpected);
+  await add('100', 'Silver', unexpected, new Date(2026, 11, 1));
   await openReports();
 
   expect(spent()).toHaveTextContent('€0.00');

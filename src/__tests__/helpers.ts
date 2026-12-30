@@ -1,6 +1,8 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { act, fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { AppState, type AppStateStatus } from 'react-native';
+
+import { strings } from '@/i18n';
 
 /** What the tests of the screens share. */
 
@@ -15,6 +17,16 @@ export const openTab = async (name: string) =>
 /** The row of an expense, a reminder or a recurring expense starts with its title and value. */
 export const row = (title: string, value: string) =>
   screen.findByLabelText(new RegExp(`^${title}, ${value.replace('.', '\\.')}, `));
+
+/** Says in Settings that a category is for savings, and goes back to Home. None is at first. */
+export async function markForSavings(category: string) {
+  await openTab(strings.settings.title);
+  await fireEvent.press(await screen.findByLabelText(strings.categories.edit(category)));
+  await fireEvent.press(screen.getByRole('switch'));
+  await press(strings.save);
+  await waitFor(() => expect(screen.queryByRole('switch')).toBeNull());
+  await openTab(strings.home.title);
+}
 
 /** The next time the calendar opens, the user picks this day. */
 export function pickNext(date: Date) {

@@ -1,8 +1,17 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { deleteCategory, getCategories, type Category } from '@/db/categories';
+import { deleteCategory, getCategories, updateCategory, type Category } from '@/db/categories';
 import { DATABASE_VERSION, getVersion, prepareDatabase } from '@/db/database';
-import { addExpense, deleteExpense, getAllExpenses, getExpenses, getLastFromRegister, getLastPayment, getReceiptExpense, updateExpense } from '@/db/expenses';
+import {
+  addExpense,
+  deleteExpense,
+  getAllExpenses,
+  getExpenses,
+  getLastFromRegister,
+  getLastPayment,
+  getReceiptExpense,
+  updateExpense,
+} from '@/db/expenses';
 import { addDueExpenses, addRecurring } from '@/db/recurring';
 import { getSetting, saveSetting } from '@/db/settings';
 
@@ -88,7 +97,13 @@ describe.each([1, 2, 3, 4, 5, 6])('a phone with version %i of the database', (ve
   beforeEach(async () => {
     db = openTestDatabase();
     await prepareDatabase(db, version);
-    await db.execAsync("UPDATE categories SET name = 'Сметки' WHERE id = 1");
+    await db.execAsync(`
+      UPDATE categories SET name = 'Сметки' WHERE id = 1;
+      INSERT INTO categories (name, color, position) VALUES ('Investments', 7, 9);
+    `);
+    if (version >= 4) {
+      await db.execAsync("UPDATE categories SET is_saving = 1 WHERE name = 'Investments'");
+    }
     if (version >= 2) {
       await db.execAsync(`
         INSERT INTO expenses (amount, currency, date, category_id, description)
@@ -104,6 +119,8 @@ describe.each([1, 2, 3, 4, 5, 6])('a phone with version %i of the database', (ve
   test('keeps everything after the update', async () => {
     const [first, ...others] = await getCategories(db);
     expect(first).toMatchObject({ id: 1, name: 'Сметки', isSaving: false });
+    // Early phones had Investments, and it is for savings there without a tap.
+    expect(others.pop()).toMatchObject({ name: 'Investments', isSaving: true });
     expect(others).toEqual(categories.slice(1));
 
     const expenses = await getExpenses(db, '2026-12');
@@ -124,7 +141,11 @@ describe.each([1, 2, 3, 4, 5, 6])('a phone with version %i of the database', (ve
     });
 
     const rent = { name: 'Rent', amount: 40000, currency: 'EUR', categoryId: 1 };
-    await addRecurring(db, { ...rent, everyMonths: 1, day: 1, nextDate: '2027-01-01' }, '2027-01-01');
+    await addRecurring(
+      db,
+      { ...rent, everyMonths: 1, day: 1, nextDate: '2027-01-01' },
+      '2027-01-01'
+    );
     expect(await getExpenses(db, '2027-01')).toHaveLength(1);
 
     const bread = { ...rent, date: '2027-01-02', description: 'Bread' };
@@ -287,20 +308,23 @@ describe('an expense from a receipt', () => {
 });
 
 describe('a split expense', () => {
-  const countParts = async () =>
-    (await db.getAllAsync('SELECT id FROM expense_parts')).length;
-  const split = (parts: { amount: number; categoryId: number }[], categoryId = categories[0].id) => ({
+  const countParts = async () => (await db.getAllAsync('SELECT id FROM expense_parts')).length;
+  const split = (
+    parts: { amount: number; categoryId: number }[],
+    categoryId = categories[0].id
+  ) => ({
     amount: 2340,
     currency: 'EUR',
     date: '2026-12-27',
     categoryId,
-    description: "Billa 'и' \"други\"",
+    description: 'Billa \'и\' "други"',
     parts,
   });
   const load = async () => (await getExpenses(db, '2026-12'))[0];
 
   test('comes back with its parts in their order, each with its category', async () => {
-    const savings = categories.find((category) => category.isSaving)!;
+    const savings = { ...categories[5], isSaving: true };
+    await updateCategory(db, savings.id, savings);
     const parts = [
       { amount: 1000, categoryId: categories[4].id },
       { amount: 250, categoryId: savings.id },
@@ -309,7 +333,7 @@ describe('a split expense', () => {
 
     expect(await load()).toMatchObject({
       amount: 2340,
-      description: "Billa 'и' \"други\"",
+      description: 'Billa \'и\' "други"',
       parts: [
         { ...parts[0], categoryName: categories[4].name, isSaving: false },
         { ...parts[1], categoryName: savings.name, categoryColor: savings.color, isSaving: true },
@@ -319,7 +343,10 @@ describe('a split expense', () => {
 
   test('a change replaces the parts, and a delete removes them', async () => {
     await addExpense(db, split([{ amount: 1000, categoryId: categories[1].id }]));
-    await addExpense(db, { ...split([{ amount: 1, categoryId: categories[1].id }]), date: '2026-11-01' });
+    await addExpense(db, {
+      ...split([{ amount: 1, categoryId: categories[1].id }]),
+      date: '2026-11-01',
+    });
     const { id } = await load();
 
     const parts = [{ amount: 700, categoryId: categories[2].id }];
@@ -335,7 +362,13 @@ describe('a split expense', () => {
 
   test('is not saved at all when one of its parts cannot be', async () => {
     await expect(
-      addExpense(db, split([{ amount: 5, categoryId: categories[1].id }, { amount: 5, categoryId: 999 }]))
+      addExpense(
+        db,
+        split([
+          { amount: 5, categoryId: categories[1].id },
+          { amount: 5, categoryId: 999 },
+        ])
+      )
     ).rejects.toThrow('FOREIGN KEY');
 
     expect(await getExpenses(db, '2026-12')).toEqual([]);

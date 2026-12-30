@@ -11,7 +11,7 @@ import { doubleTap, openTab, press, setClock, tapOnly, type, watchAppState } fro
 
 const text = strings.share;
 const form = strings.expenses;
-const [bills] = strings.categories.defaults;
+const [, bills] = strings.categories.defaults;
 
 /** The stand-in from __mocks__/expo-file-system.js. */
 const { files } = expoFileSystem as unknown as { files: Map<string, Uint8Array> };

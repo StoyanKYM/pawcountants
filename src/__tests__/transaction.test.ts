@@ -44,7 +44,7 @@ test('a change that fails leaves nothing behind, and the next one still works', 
     throw new Error('disk full');
   });
   await expect(failing).rejects.toThrow('disk full');
-  expect(await getCategories(db)).toHaveLength(8);
+  expect(await getCategories(db)).toHaveLength(6);
 
   await addExpense(db, expense);
   expect(await getExpenses(db, '2026-12')).toHaveLength(1);

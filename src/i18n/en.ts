@@ -61,7 +61,7 @@ export const en = {
     where: 'Settings, then Backup',
     whereDetails: 'One file with everything. Keep it outside this phone.',
     when: 'Once a month is enough',
-    whenDetails: 'Home reminds you.',
+    whenDetails: 'The app reminds you by itself to make a backup.',
     auto: 'Android keeps a copy too',
     autoDetails: 'In your Google account, if it is on.',
     newPhone: 'Have a backup already?',
@@ -368,14 +368,12 @@ export const en = {
     moveDown: (name: string) => `Move ${name} down`,
     /** Created on the first start. The user can rename them. */
     defaults: [
+      'Food',
       'Home & Bills',
       'Entertainment',
-      'Unexpected',
-      'Personal & Transport',
-      'Gifts',
-      'Health',
       'Subscriptions',
-      'Investments',
+      'Transport',
+      'Unexpected',
     ],
   },
 };

@@ -19,7 +19,7 @@ const { getCamera, setCameraPermission, failNextPermission } = expoCamera as unk
 
 const text = strings.scan;
 const form = strings.expenses;
-const [, , , , , health, subscriptions] = strings.categories.defaults;
+const [food, , , subscriptions] = strings.categories.defaults;
 
 const pharmacy = '50123456*0012345*2026-12-26*18:42:10*23.40';
 const samePharmacy = '50123456*0012399*2026-12-27*09:15:00*7.80';
@@ -81,7 +81,7 @@ test('a receipt fills in the amount and the date, and becomes an expense', async
   expect(screen.getByText(form.categoryError)).toBeVisible(); // A new cash register.
 
   await type(form.description, 'Pharmacy');
-  await fireEvent.press(screen.getByLabelText(health));
+  await fireEvent.press(screen.getByLabelText(food));
   await press(strings.save);
   expect(await screen.findByText(text.added)).toBeVisible();
   expect(
@@ -95,7 +95,7 @@ test('a receipt fills in the amount and the date, and becomes an expense', async
 test('a receipt can be split before it is saved', async () => {
   await start();
   await show(pharmacy);
-  await fireEvent.press(await screen.findByLabelText(health));
+  await fireEvent.press(await screen.findByLabelText(food));
   await press(strings.split.start);
   await type(strings.split.amount, '10');
   await fireEvent.press(screen.getAllByLabelText(subscriptions).at(-1)!);
@@ -104,20 +104,20 @@ test('a receipt can be split before it is saved', async () => {
   expect(await screen.findByText(text.added)).toBeVisible();
 
   await openTab(strings.home.title);
-  expect(await row(health, '€23.40')).toBeVisible();
-  expect(screen.getByLabelText(`${health}: €13.40`)).toBeVisible();
+  expect(await row(food, '€23.40')).toBeVisible();
+  expect(screen.getByLabelText(`${food}: €13.40`)).toBeVisible();
   expect(screen.getByLabelText(`${subscriptions}: €10.00`)).toBeVisible();
 });
 
 test('the same cash register gets its last category and description, another one does not', async () => {
   await start();
-  await addReceipt(pharmacy, health);
+  await addReceipt(pharmacy, food);
 
   await press(text.again);
   await show(samePharmacy);
   await screen.findByText(form.addTitle);
   expect(amount()).toBe('7.80');
-  expect(screen.getByLabelText(health)).toBeChecked();
+  expect(screen.getByLabelText(food)).toBeChecked();
   await type(form.description, 'Pharmacy');
   await fireEvent.press(screen.getByLabelText(subscriptions));
   await press(strings.save);
@@ -132,20 +132,20 @@ test('the same cash register gets its last category and description, another one
   await press(text.again);
   await show(otherShop);
   await screen.findByText(form.addTitle);
-  expect(screen.getByLabelText(health)).not.toBeChecked();
+  expect(screen.getByLabelText(food)).not.toBeChecked();
   expect(screen.getByLabelText(subscriptions)).not.toBeChecked();
   expect(screen.getByLabelText(form.description).props.value).toBe('');
 });
 
 test('the same receipt is not added again, and the message shows the saved expense', async () => {
   await start();
-  await addReceipt(pharmacy, health);
+  await addReceipt(pharmacy, food);
   await press(text.again);
   await show(pharmacy);
 
   expect(await screen.findByText(text.duplicate)).toBeVisible();
   expect(
-    screen.getByText(text.duplicateDetails(health, '€23.40', formatDate('2026-12-26')))
+    screen.getByText(text.duplicateDetails(food, '€23.40', formatDate('2026-12-26')))
   ).toBeVisible();
   expect(isFormOpen()).toBe(false);
 
@@ -155,9 +155,9 @@ test('the same receipt is not added again, and the message shows the saved expen
 
 test('a receipt can be scanned again after its expense was deleted', async () => {
   await start();
-  await addReceipt(pharmacy, health);
+  await addReceipt(pharmacy, food);
   await openTab(strings.home.title);
-  await fireEvent.press(await row(health, '€23.40'));
+  await fireEvent.press(await row(food, '€23.40'));
   await press(form.deleteThis);
   await press(strings.delete);
   await waitFor(() => expect(screen.getByTestId('spent')).toHaveTextContent('€0.00'));
@@ -219,7 +219,7 @@ test('the camera is on only while it is needed', async () => {
 
 test('the next visit starts with the camera, not with the last message', async () => {
   await start();
-  await addReceipt(pharmacy, health);
+  await addReceipt(pharmacy, food);
   await openTab(strings.home.title);
   await openTab(text.title);
 
@@ -340,7 +340,7 @@ test('when saving fails, the form stays and the receipt can still be saved', asy
   await start();
   await screen.findByTestId('camera');
   await show(pharmacy);
-  await fireEvent.press(await screen.findByLabelText(health));
+  await fireEvent.press(await screen.findByLabelText(food));
   jest.spyOn(expensesDb, 'addExpense').mockRejectedValueOnce(new Error('disk full'));
   await press(strings.save);
   await waitFor(() => expect(alert).toHaveBeenCalledWith(form.saveFailed));

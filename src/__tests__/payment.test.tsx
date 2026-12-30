@@ -5,7 +5,7 @@ import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
 import { payments } from '@/lib/payment';
 
-import { openTab, press, row, setClock, type } from './helpers';
+import { markForSavings, openTab, press, row, setClock, type } from './helpers';
 
 const { getCamera, setCameraPermission } = expoCamera as unknown as {
   getCamera: () => Required<expoCamera.CameraViewProps>;
@@ -14,13 +14,13 @@ const { getCamera, setCameraPermission } = expoCamera as unknown as {
 
 const text = strings.payment;
 const form = strings.expenses;
-const [bills, , , , , , , investments] = strings.categories.defaults;
+const [, bills, , , , unexpected] = strings.categories.defaults;
 
 const choose = (label: string) => fireEvent.press(screen.getByRole('radio', { name: label }));
 /** The way of paying that is chosen in the open form, or null. */
 const chosen = () =>
-  payments.find((payment) =>
-    screen.getByRole('radio', { name: text[payment] }).props.accessibilityState.checked
+  payments.find(
+    (payment) => screen.getByRole('radio', { name: text[payment] }).props.accessibilityState.checked
   ) ?? null;
 
 /** Adds an expense on Home. Without a payment, the form keeps what it opened with. */
@@ -135,7 +135,8 @@ test('the report adds up the ways of paying, without savings', async () => {
   await openTab(strings.home.title);
   await add('30', text.cash);
   await add('10', text.card);
-  await add('100', text.card, investments);
+  await markForSavings(unexpected);
+  await add('100', text.card, unexpected);
   await openTab(strings.reports.title);
   expect(await screen.findByText(text.title)).toBeVisible();
   expect(await screen.findByLabelText(`${text.cash}: €30.00`)).toBeVisible();

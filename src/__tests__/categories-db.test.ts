@@ -28,7 +28,7 @@ test('the first start creates the default categories, each with its own color', 
   const categories = await getCategories(db);
 
   expect(categories.map((category) => category.name)).toEqual(defaults);
-  expect(new Set(categories.map((category) => category.color)).size).toBe(CategoryColors.length);
+  expect(new Set(categories.map((category) => category.color)).size).toBe(defaults.length);
 });
 
 test('the next start keeps the changes and adds no defaults again', async () => {
@@ -57,12 +57,15 @@ test('the saved order is used, and a new category goes last', async () => {
 test('a new category gets the color that the fewest others have', async () => {
   const [first, second] = await getCategories(db);
   await deleteCategory(db, second.id);
-  await addCategory(db, travel);
-  await addCategory(db, { ...travel, name: 'Sport' });
+  const free = CategoryColors.map((_, color) => color).slice(defaults.length);
+  for (const name of ['Travel', ...free.map((color) => `Color ${color}`), 'Sport']) {
+    await addCategory(db, { ...travel, name });
+  }
 
-  const colors = (await getCategories(db)).map(({ color }) => color);
-  expect(colors.at(-2)).toBe(second.color); // Nobody else has it now.
-  expect(colors.at(-1)).toBe(first.color); // Now all have been used, so it begins again.
+  const colors = (await getCategories(db)).map(({ color }) => color).slice(defaults.length - 1);
+  // First the one that nobody else has now, then those that nobody ever had. After that all have
+  // been used, so it begins again.
+  expect(colors).toEqual([second.color, ...free, first.color]);
 });
 
 test('a delete removes only that category, and its id is never used again', async () => {
@@ -82,10 +85,10 @@ test('the last category cannot be deleted', async () => {
   expect(await names()).toHaveLength(1);
 });
 
-test('at first only Investments is for savings, and a new category can be too', async () => {
+test('at first no category is for savings, and a new one can be', async () => {
   await addCategory(db, { name: 'Emergency fund', isSaving: true });
   await addCategory(db, travel);
 
   const savings = (await getCategories(db)).filter((category) => category.isSaving);
-  expect(savings.map((category) => category.name)).toEqual(['Investments', 'Emergency fund']);
+  expect(savings.map((category) => category.name)).toEqual(['Emergency fund']);
 });

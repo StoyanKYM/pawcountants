@@ -23,7 +23,7 @@ import {
 
 const text = strings.backup;
 const form = strings.expenses;
-const [bills] = strings.categories.defaults;
+const [, bills] = strings.categories.defaults;
 
 /** The stand-in from __mocks__/expo-file-system.js. */
 const { files, chooseFile } = expoFileSystem as unknown as {

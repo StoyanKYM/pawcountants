@@ -9,7 +9,7 @@ import { addDays, formatDate, formatMonthName, formatShortDate, toDateText, toMo
 import { doubleTap, openTab, pickNext, press, row, type } from './helpers';
 
 const text = strings.expenses;
-const [bills, fun] = strings.categories.defaults;
+const [, bills, fun] = strings.categories.defaults;
 
 const emptyMonth = strings.home.first(formatMonthName(toMonthText(toDateText(new Date()))));
 

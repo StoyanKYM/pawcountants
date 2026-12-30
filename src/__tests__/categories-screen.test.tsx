@@ -119,19 +119,19 @@ test('a double tap on Save adds the category once', async () => {
 });
 
 test('any category can be for savings, and the list shows which ones are', async () => {
-  expect(screen.getAllByText(text.savings)).toHaveLength(1); // Investments
+  expect(screen.queryByText(text.savings)).toBeNull();
 
   await fireEvent.press(screen.getByLabelText(text.edit(first)));
   expect(screen.getByRole('switch')).not.toBeChecked();
   await fireEvent.press(screen.getByRole('switch'));
   expect(screen.getByRole('switch')).toBeChecked();
   await fireEvent.press(screen.getByText(strings.save));
-  await waitFor(() => expect(screen.getAllByText(text.savings)).toHaveLength(2));
+  await waitFor(() => expect(screen.getAllByText(text.savings)).toHaveLength(1));
 
   await fireEvent.press(screen.getByLabelText(text.edit(first)));
   expect(screen.getByRole('switch')).toBeChecked();
   await fireEvent.press(screen.getByRole('switch'));
   await fireEvent.press(screen.getByText(strings.save));
-  await waitFor(() => expect(screen.getAllByText(text.savings)).toHaveLength(1));
+  await waitFor(() => expect(screen.queryByText(text.savings)).toBeNull());
   expect(shownNames()).toEqual(text.defaults);
 });

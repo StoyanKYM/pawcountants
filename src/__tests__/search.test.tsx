@@ -4,11 +4,11 @@ import type { Expense, Part } from '@/db/expenses';
 import { strings } from '@/i18n';
 import { search, toIndex } from '@/lib/search';
 
-import { goBackOnPhone, pickNext, press, setClock, type } from './helpers';
+import { goBackOnPhone, markForSavings, pickNext, press, setClock, type } from './helpers';
 
 const text = strings.search;
 const form = strings.expenses;
-const [bills, fun, , , gifts, , , investments] = strings.categories.defaults;
+const [food, bills, fun, , , unexpected] = strings.categories.defaults;
 
 // Not inside a describe: the screen has to close before the clock runs again.
 afterEach(() => {
@@ -84,7 +84,8 @@ describe('the search on Home', () => {
     await renderRouter('./src/app');
     await add('55', 'Barber', fun, new Date(2025, 4, 3));
     await add('60', 'Barber', fun);
-    await add('100', 'Barber shares', investments);
+    await markForSavings(unexpected);
+    await add('100', 'Barber shares', unexpected);
     await add('400', 'Наем', bills);
     await fireEvent.press(await screen.findByLabelText(text.open));
   });
@@ -110,7 +111,7 @@ describe('the search on Home', () => {
     await openFound('Barber, €55.00');
     await screen.findByText(form.editTitle);
     await type(form.amount, '50');
-    await fireEvent.press(screen.getByLabelText(gifts));
+    await fireEvent.press(screen.getByLabelText(food));
     await press(strings.save);
     await waitFor(() => expect(screen.queryByText(form.editTitle)).toBeNull());
     expect(message()).toHaveTextContent('3 expenses · Spent €110.00 · Savings €100.00');

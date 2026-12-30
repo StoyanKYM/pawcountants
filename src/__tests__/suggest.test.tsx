@@ -10,7 +10,7 @@ import { press, setClock, type } from './helpers';
 
 const { openTestDatabase } = jest.requireMock('expo-sqlite');
 const form = strings.expenses;
-const [bills, fun, , transport] = strings.categories.defaults;
+const [, bills, fun, , transport] = strings.categories.defaults;
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -53,7 +53,9 @@ describe('what fits the text', () => {
   });
 
   test('the same name in other letters counts together, with the last amount', () => {
-    expect(suggest(all, 'barber')).toMatchObject([{ description: 'Barber', count: 7, amount: 6000 }]);
+    expect(suggest(all, 'barber')).toMatchObject([
+      { description: 'Barber', count: 7, amount: 6000 },
+    ]);
   });
 });
 
@@ -61,22 +63,29 @@ test('the database gives every description once, with its last use', async () =>
   const db = openTestDatabase();
   await prepareDatabase(db);
   const add = (description: string, amount: number, categoryId: number) =>
-    expensesDb.addExpense(db, { description, amount, categoryId, currency: 'EUR', date: '2026-12-01' });
+    expensesDb.addExpense(db, {
+      description,
+      amount,
+      categoryId,
+      currency: 'EUR',
+      date: '2026-12-01',
+    });
   await add('Barber', 5500, 1);
   await add('', 1, 1);
   await add('Rent', 40000, 1);
-  await add('Barber', 6000, 4);
+  await add('Barber', 6000, 5);
 
   const known = await expensesDb.getKnownExpenses(db);
   expect(known).toMatchObject([
-    { description: 'Barber', amount: 6000, categoryId: 4, categoryName: transport, count: 2 },
+    { description: 'Barber', amount: 6000, categoryId: 5, categoryName: transport, count: 2 },
     { description: 'Rent', amount: 40000, categoryId: 1, count: 1 },
   ]);
 });
 
 describe('in the form', () => {
   const valueOf = (label: string) => screen.getByLabelText(label).props.value;
-  const suggestion = (name: string) => screen.queryByLabelText(new RegExp(`^${name}, €[\\d.]+, [^·]*$`));
+  const suggestion = (name: string) =>
+    screen.queryByLabelText(new RegExp(`^${name}, €[\\d.]+, [^·]*$`));
 
   async function add(amount: string, description: string, category: string) {
     await press(form.add);

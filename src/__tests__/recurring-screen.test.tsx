@@ -10,7 +10,7 @@ import { openTab, pickNext, press, row, setClock, type, watchAppState } from './
 const text = strings.recurring;
 const form = strings.expenses;
 const { reminders } = strings;
-const [bills, fun] = strings.categories.defaults;
+const [, bills, fun] = strings.categories.defaults;
 
 const choose = async (label: string) => fireEvent.press(await screen.findByLabelText(label));
 const plan = () => screen.getByTestId('plan');
@@ -154,13 +154,13 @@ test('the answer to a reminder can be split', async () => {
   await type(form.amount, '30');
   await press(strings.split.start);
   await type(strings.split.amount, '12');
-  await fireEvent.press(screen.getAllByLabelText(strings.categories.defaults[1]).at(-1)!);
+  await fireEvent.press(screen.getAllByLabelText(fun).at(-1)!);
   await press(strings.split.done);
   await press(strings.save);
 
   expect(await row('Electricity', '€30.00')).toBeVisible();
   expect(screen.getByLabelText(`${bills}: €18.00`)).toBeVisible();
-  expect(screen.getByLabelText(`${strings.categories.defaults[1]}: €12.00`)).toBeVisible();
+  expect(screen.getByLabelText(`${fun}: €12.00`)).toBeVisible();
 });
 
 test('Home asks for a changing amount, and the answer becomes an expense', async () => {
@@ -284,9 +284,7 @@ test('a category with a recurring expense asks where to move it', async () => {
   expect(await screen.findByText(strings.categories.moveExpenses(0, 1))).toBeVisible();
   await choose(fun);
   await press(strings.delete);
-  await waitFor(() =>
-    expect(screen.queryByLabelText(strings.categories.edit(bills))).toBeNull()
-  );
+  await waitFor(() => expect(screen.queryByLabelText(strings.categories.edit(bills))).toBeNull());
 
   await fireEvent.press(await row('Rent', '€400.00'));
   expect(screen.getByLabelText(fun)).toBeChecked();

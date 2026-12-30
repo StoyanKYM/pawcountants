@@ -144,12 +144,12 @@ describe('the database', () => {
   });
 
   test('never makes two categories with the same name', async () => {
-    const [, , , , gifts] = bg.categories.defaults;
-    await addCategory(db, { name: gifts, isSaving: false });
+    const [, , , , transport] = bg.categories.defaults;
+    await addCategory(db, { name: transport, isSaving: false });
     await changeLanguage(db, 'bg');
 
-    expect(await names()).toContain('Gifts');
-    expect((await names()).filter((name) => name === gifts)).toHaveLength(1);
+    expect(await names()).toContain('Transport');
+    expect((await names()).filter((name) => name === transport)).toHaveLength(1);
   });
 
   test('changes nothing when it cannot save', async () => {
@@ -209,7 +209,7 @@ describe('the app', () => {
     await openTab(bg.home.title);
     expect(await screen.findByText('Декември 2026')).toBeVisible();
     expect(plain((await screen.findByTestId('spent')).props.children)).toBe('55,00 €');
-    expect(screen.getByText('Лични и транспорт · 28 дек')).toBeVisible();
+    expect(screen.getByText('Абонаменти · 28 дек')).toBeVisible();
     await press('Barber');
     expect(screen.getByLabelText(bg.expenses.amount).props.value).toBe('55,00');
     await press(bg.save);
