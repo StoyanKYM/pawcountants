@@ -1,7 +1,6 @@
 import * as expoCamera from 'expo-camera';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
-import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
 import { payments } from '@/lib/payment';
 
@@ -47,20 +46,39 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-test('nothing is chosen for the first expense, and then the last choice comes back', async () => {
+test('nothing is chosen in a new expense, also after one that was paid in cash', async () => {
   await press(form.add);
   expect(chosen()).toBeNull();
   await press(strings.cancel);
 
   await add('5', text.cash);
   await press(form.add);
-  await waitFor(() => expect(chosen()).toBe('cash'));
+  // Time for anything that the form could still load.
+  await act(async () => {});
+  expect(chosen()).toBeNull();
   await choose(text.crypto);
   expect(chosen()).toBe('crypto');
-  // Closing the form without saving changes nothing.
+  // Closing the form without saving is forgotten too.
   await press(strings.cancel);
   await press(form.add);
-  await waitFor(() => expect(chosen()).toBe('cash'));
+  await act(async () => {});
+  expect(chosen()).toBeNull();
+});
+
+test('a suggestion fills in the expense, but not how it was paid', async () => {
+  await press(form.add);
+  await type(form.description, 'Cinema');
+  await type(form.amount, '9');
+  await choose(text.cash);
+  await choose(bills);
+  await press(strings.save);
+  await waitFor(() => expect(screen.queryByText(form.addTitle)).toBeNull());
+
+  await press(form.add);
+  await type(form.description, 'Cin');
+  await fireEvent.press(await screen.findByHintText(form.suggestionHint));
+  expect(screen.getByLabelText(form.description).props.value).toBe('Cinema');
+  expect(chosen()).toBeNull();
 });
 
 test('a saved expense shows how it was paid, and an old one never guesses', async () => {
@@ -82,13 +100,7 @@ test('a saved expense shows how it was paid, and an old one never guesses', asyn
   expect(chosen()).toBe('cash');
 });
 
-test('without the last choice the form still opens', async () => {
-  jest.spyOn(expensesDb, 'getLastPayment').mockRejectedValue(new Error('disk full'));
-  await add('5', text.cash);
-  expect(await row(bills, '€5.00')).toBeVisible();
-});
-
-test('a scanned receipt starts with the last choice too', async () => {
+test('nothing is chosen for a scanned receipt either', async () => {
   await add('5', text.cash);
   await openTab(strings.scan.title);
   await screen.findByText(strings.scan.hint);
@@ -101,14 +113,15 @@ test('a scanned receipt starts with the last choice too', async () => {
     })
   );
   await screen.findByText(form.addTitle);
-  await waitFor(() => expect(chosen()).toBe('cash'));
+  await act(async () => {});
+  expect(chosen()).toBeNull();
 });
 
-test('a recurring expense starts with the bank, and its reminder keeps the choice', async () => {
+test('a recurring expense starts without a choice, and its reminder keeps the one it gets', async () => {
   await add('5', text.cash);
   await openTab(strings.settings.title);
   await press(strings.recurring.add);
-  expect(chosen()).toBe('card');
+  expect(chosen()).toBeNull();
   await choose(text.crypto);
   await type(strings.recurring.name, 'Electricity');
   await choose(strings.recurring.notFixed);

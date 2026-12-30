@@ -1,8 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { getSetting, insertSetting } from '@/db/settings';
 import { inTransaction } from '@/db/transaction';
-import { isPayment, type Payment } from '@/lib/payment';
+import type { Payment } from '@/lib/payment';
 import { getRest } from '@/lib/split';
 
 /** A part of an expense that belongs to another category. */
@@ -83,18 +82,7 @@ export async function insertExpense(
 
 /** `receipt` is the text of the QR code, if there is one. The same receipt cannot be added twice. */
 export function addExpense(db: SQLiteDatabase, expense: NewExpense, receipt?: string) {
-  return inTransaction(db, async () => {
-    await insertExpense(db, expense, receipt);
-    if (expense.paidWith) {
-      await insertSetting(db, 'lastPayment', expense.paidWith);
-    }
-  });
-}
-
-/** What the user chose last. Rent that adds itself does not count, so it is not read from there. */
-export async function getLastPayment(db: SQLiteDatabase) {
-  const last = await getSetting(db, 'lastPayment');
-  return isPayment(last) ? last : null;
+  return inTransaction(db, () => insertExpense(db, expense, receipt));
 }
 
 /** Replaces everything in the expense except its id. */

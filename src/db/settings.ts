@@ -4,12 +4,7 @@ import { inTransaction } from '@/db/transaction';
 
 /** Every setting the app remembers. Add new names here. */
 export type SettingKey =
-  | 'appearance'
-  | 'language'
-  | 'lastBackup'
-  | 'lastPayment'
-  | 'nextBackupReminder'
-  | 'welcome';
+  'appearance' | 'language' | 'lastBackup' | 'nextBackupReminder' | 'welcome';
 
 /** Gives null when the user has not chosen anything yet. */
 export async function getSetting(db: SQLiteDatabase, key: SettingKey) {

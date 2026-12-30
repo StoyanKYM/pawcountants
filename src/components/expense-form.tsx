@@ -14,7 +14,6 @@ import { Spacing, Typography } from '@/constants/theme';
 import type { Category, NewCategory } from '@/db/categories';
 import type { Expense, KnownExpense, NewExpense } from '@/db/expenses';
 import { useFormAction } from '@/hooks/use-form-action';
-import { useLastPayment } from '@/hooks/use-last-payment';
 import { useTheme } from '@/hooks/use-theme';
 import { strings } from '@/i18n';
 import { formatDate, toDateText } from '@/lib/dates';
@@ -55,11 +54,8 @@ export function ExpenseForm({
   const [date, setDate] = useState(() => known.date ?? toDateText(new Date()));
   const [categoryId, setCategoryId] = useState(known.categoryId ?? null);
   const [parts, setParts] = useState(known.parts ?? []);
-  const lastPayment = useLastPayment();
-  /** Null until the user picks one in this form. */
-  const [pickedPayment, setPickedPayment] = useState<Payment | null>(null);
-  // An old expense that does not say how it was paid stays so. Nobody knows it but the user.
-  const paidWith = pickedPayment ?? known.paidWith ?? (expense ? null : lastPayment);
+  /** Starts empty. The app never guesses how something was paid, only the user knows it. */
+  const [paidWith, setPaidWith] = useState<Payment | null>(known.paidWith ?? null);
   /** Errors stay hidden until the first try to save. */
   const [showErrors, setShowErrors] = useState(false);
   const { isBusy, run } = useFormAction(onClose);
@@ -124,7 +120,7 @@ export function ExpenseForm({
       <Field label={strings.expenses.date}>
         <DateField label={strings.expenses.date} value={date} onChange={setDate} />
       </Field>
-      <PaymentField value={paidWith} onChange={setPickedPayment} />
+      <PaymentField value={paidWith} onChange={setPaidWith} />
       <CategoryField
         categories={categories}
         selectedId={categoryId}

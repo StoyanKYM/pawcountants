@@ -5,9 +5,6 @@ import { getSpent } from '@/lib/split';
 export const payments = ['cash', 'card', 'crypto'] as const;
 export type Payment = (typeof payments)[number];
 
-export const isPayment = (text: string | null): text is Payment =>
-  payments.some((payment) => payment === text);
-
 export type PaymentTotal = {
   /** Null stands for the expenses that do not say how they were paid. */
   payment: Payment | null;

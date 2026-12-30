@@ -8,7 +8,6 @@ import {
   getAllExpenses,
   getExpenses,
   getLastFromRegister,
-  getLastPayment,
   getReceiptExpense,
   updateExpense,
 } from '@/db/expenses';
@@ -174,25 +173,6 @@ test('the way of paying is saved, changed and removed with the expense', async (
   expect(await paidWith()).toBe('cash');
   await updateExpense(db, 1, expense);
   expect(await paidWith()).toBeNull();
-});
-
-test('the last way of paying is remembered, but not from a change of an old expense', async () => {
-  const expense = {
-    amount: 900,
-    currency: 'EUR',
-    date: '2026-12-26',
-    description: 'Cinema',
-    categoryId: categories[0].id,
-  };
-  expect(await getLastPayment(db)).toBeNull();
-  await addExpense(db, { ...expense, paidWith: 'cash' });
-  await addExpense(db, expense);
-  await updateExpense(db, 1, { ...expense, paidWith: 'crypto' });
-  expect(await getLastPayment(db)).toBe('cash');
-
-  // A backup that somebody changed could hold anything.
-  await saveSetting(db, 'lastPayment', 'cheque');
-  expect(await getLastPayment(db)).toBeNull();
 });
 
 test('a phone from before the ways of paying keeps its expenses', async () => {

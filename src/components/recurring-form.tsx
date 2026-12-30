@@ -53,10 +53,7 @@ export function RecurringForm({
   /** Null until the user picks one. The saved date can move on while the form is open. */
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState(recurring?.categoryId ?? null);
-  /** Rent and bills mostly go through a bank, so a new one starts with that. */
-  const [paidWith, setPaidWith] = useState<Payment | null>(
-    recurring ? (recurring.paidWith ?? null) : 'card'
-  );
+  const [paidWith, setPaidWith] = useState<Payment | null>(recurring?.paidWith ?? null);
   /** Errors stay hidden until the first try to save. */
   const [showErrors, setShowErrors] = useState(false);
   const { isBusy, run } = useFormAction(onClose);
@@ -68,9 +65,7 @@ export function RecurringForm({
 
   // 28 February can stand for the 31st. That stays so until the user picks another date.
   const day =
-    recurring && nextDate === recurring.nextDate
-      ? recurring.day
-      : fromDateText(nextDate).getDate();
+    recurring && nextDate === recurring.nextDate ? recurring.day : fromDateText(nextDate).getDate();
   const schedule = { everyMonths, day, nextDate };
 
   /** Says what will happen, so that nobody is surprised by expenses that add themselves. */
