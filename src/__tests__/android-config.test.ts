@@ -40,3 +40,9 @@ test('Android copies only the database, and only when the screen lock encrypts t
     expect(include).toContain('domain="file" path="SQLite"');
   }
 });
+
+test('only the build for Google Play asks for a comment there', () => {
+  const { build } = JSON.parse(readFileSync('eas.json', 'utf8'));
+  expect(build.production.env.EXPO_PUBLIC_GOOGLE_PLAY).toBe('1');
+  expect(build.preview.env).not.toHaveProperty('EXPO_PUBLIC_GOOGLE_PLAY');
+});

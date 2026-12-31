@@ -20,6 +20,7 @@ const { openTestDatabase } = jest.requireMock('expo-sqlite');
 const text = strings.review;
 
 afterEach(() => {
+  delete process.env.EXPO_PUBLIC_GOOGLE_PLAY;
   jest.restoreAllMocks();
   jest.useRealTimers();
 });
@@ -145,6 +146,7 @@ describe('on Home', () => {
   const day = (month: number, date: number, year = 2027) => new Date(year, month - 1, date, 9);
 
   beforeEach(async () => {
+    process.env.EXPO_PUBLIC_GOOGLE_PLAY = '1';
     jest.clearAllMocks();
     alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
@@ -204,6 +206,18 @@ describe('on Home', () => {
     expect(card()).toBeNull();
     await openAgainOn(day(2, 2));
     expect(await screen.findByText(text.title)).toBeVisible();
+  });
+
+  test('the file on the website never asks, because Google Play would refuse the comment', async () => {
+    delete process.env.EXPO_PUBLIC_GOOGLE_PLAY;
+    const count = jest.spyOn(reviewDb, 'isReviewDue');
+    await openAgainOn(day(1, 15));
+    expect(card()).toBeNull();
+    // The two weeks start only when Google Play updates the app.
+    expect(count).not.toHaveBeenCalled();
+    await openTab(strings.settings.title);
+    expect(await screen.findByText(strings.feedback.email)).toBeVisible();
+    expect(screen.queryByText(strings.feedback.review)).toBeNull();
   });
 
   test('the button in Settings opens Google Play, and then the card never comes', async () => {

@@ -5,6 +5,12 @@ export const CONTACT_EMAIL = 'pawcountants@gmail.com';
 export const REVIEW_URL =
   'https://play.google.com/store/apps/details?id=io.github.stoyankym.pawcountants';
 
+/**
+ * Google Play takes a comment only from someone who installed the app from there. So only the
+ * build for Google Play asks for one (eas.json), and the file on the website does not.
+ */
+export const canComment = () => process.env.EXPO_PUBLIC_GOOGLE_PLAY === '1';
+
 export const CODE_URL = 'https://github.com/StoyanKYM/pawcountants';
 
 export const PRIVACY_URLS = {

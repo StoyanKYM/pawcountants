@@ -3,7 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
-import { CONTACT_EMAIL } from '@/constants/links';
+import { canComment, CONTACT_EMAIL } from '@/constants/links';
 import { Spacing } from '@/constants/theme';
 import { useReviewLink } from '@/hooks/use-review';
 import { strings } from '@/i18n';
@@ -33,7 +33,7 @@ export function FeedbackCard() {
           variant="secondary"
           onPress={() => openLink(getMailLink(), CONTACT_EMAIL)}
         />
-        <Button label={text.review} variant="secondary" onPress={openReview} />
+        {canComment() && <Button label={text.review} variant="secondary" onPress={openReview} />}
       </View>
     </Card>
   );

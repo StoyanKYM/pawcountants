@@ -6,7 +6,7 @@ Google Play:
 
 Three little accountants for your bills and receipts: a simple expense app for Android. Write down what you spend or scan a Bulgarian receipt, and share the report as a PDF, a Word file or an Excel table.
 
-**Status:** tested on a phone and on its way to Google Play, in English and Bulgarian.
+**Status:** tested on a phone and on its way to Google Play, in English and Bulgarian. Until then, [download the APK](https://github.com/StoyanKYM/pawcountants/releases/latest/download/Pawcountants.apk), for Android 7 or newer.
 
 - **Scan** the QR code of a Bulgarian receipt, and the amount and the date are filled in.
 - **Home** shows what you spent and saved each month. Add, change, delete and search expenses, split one receipt into several categories, and say whether you paid in cash, by card or bank, or with crypto. While you type a description, it suggests what you used before.

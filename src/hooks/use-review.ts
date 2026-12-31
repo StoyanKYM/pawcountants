@@ -1,7 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
 
-import { REVIEW_URL } from '@/constants/links';
+import { canComment, REVIEW_URL } from '@/constants/links';
 import { finishReview, isReviewDue, postponeReview } from '@/db/review';
 import { useLoaded } from '@/hooks/use-loaded';
 import { useToday } from '@/hooks/use-today';
@@ -26,7 +26,7 @@ export function useReview() {
   const today = useToday();
   const openReview = useReviewLink();
   const load = useCallback(
-    async () => !hadErrorOn(today) && isReviewDue(db, today).catch(() => false),
+    async () => canComment() && !hadErrorOn(today) && isReviewDue(db, today).catch(() => false),
     [db, today]
   );
   const [isDue, reload] = useLoaded(load);
