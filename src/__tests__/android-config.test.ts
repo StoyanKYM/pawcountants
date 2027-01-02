@@ -46,3 +46,7 @@ test('only the build for Google Play asks for a comment there', () => {
   expect(build.production.env.EXPO_PUBLIC_GOOGLE_PLAY).toBe('1');
   expect(build.preview.env).not.toHaveProperty('EXPO_PUBLIC_GOOGLE_PLAY');
 });
+
+test('the app sees the Play Store, or a built app would never read a picture', () => {
+  expect(plugins).toContain('./plugins/with-visible-play-store');
+});

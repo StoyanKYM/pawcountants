@@ -1,7 +1,8 @@
 # Pawcountants: project rules
 
 - Personal expense app: scan Bulgarian receipts, sort expenses into categories, export monthly and yearly reports. Only for Android. The web version is there for tests, and there is no version for iPhone.
-- Work feature by feature: write the code, test it, fix it if needed, then commit. One feature per branch. Do not start the next feature before the current one is tested on a phone.
+- Work feature by feature: write the code, test it, fix it if needed, then commit. Do not start the next feature before the current one is tested on a phone.
+- Nothing is committed or pushed directly to `main`. Every change gets its own branch, and comes into `main` with a Pull Request after the test on a phone. What is in `main` can always go to people. The repository of the website works the same way.
 - `npm run check` must pass before every commit.
 - Every text exists in English (`src/i18n/en.ts`) and in Bulgarian (`bg.ts`). Address the user with "ти". The logo, the mascots and the name of the app are the same in every language.
 - Names of months and days come from `strings.dates`, never from `toLocaleDateString`. After a change of the language the screens start again (`useRestart`), so a component may keep a text.
@@ -13,6 +14,8 @@
 - A backup holds every table and is restored through the migrations, so a new step needs no extra code. When a table gets new values that the app relies on, add them to `checkValues` in `src/db/backup.ts`.
 - After an `await` the user can be on another screen, or may have closed the form. Check that before opening or closing anything.
 - The QR code of a receipt (Ordinance N-18) is read in `src/lib/receipt.ts`. In tests use invented codes only, never one from a real receipt.
+- When the live camera cannot read the code, the user takes a picture (`src/lib/receipt-photo.ts`). It is read on the phone, whole and then in parts, and deleted at once. `deleteOldFiles` removes one that stayed because the app was closed. Never keep, show or share a picture of a receipt.
+- `scanFromURLAsync` in `expo-camera` has two needs that Expo Go hides, so reading a picture must always be tested in an APK too. It loads the picture through `expo-image-loader`, which comes with `expo-image-manipulator`, and without it there is no answer and no error. And it must see the Play Store on the phone (`plugins/with-visible-play-store.js`).
 - Never commit `receipts/`, `ideas/`, `store/`, a backup file, `.env` files, signing keys or API keys. The repository is public.
 - Design documents go in `design/`. Follow `design/design.md`, and keep `src/constants/theme.ts` in step with it.
 - A new user sees the two welcome screens once (`src/components/welcome.tsx`). They, the README and the website promise no notifications, so never add any. They also promise that we collect nothing, so a package that sends data anywhere needs the owner's yes and an honest line in README under Privacy. The tests skip these screens (`jest.setup.ts`).

@@ -8,16 +8,25 @@ import { Sky } from '@/components/sky';
 import { Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+type Action = { label: string; onPress: () => void };
+
 type EmptyScreenProps = {
   mascot: ComponentProps<typeof Mascot>['name'];
   heading: string;
   description: string;
-  /** The one thing to do from here. */
-  action?: { label: string; onPress: () => void };
+  /** The main thing to do from here. */
+  action?: Action;
+  otherAction?: Action;
 };
 
 /** A screen with only a message. A mascot under the sky brings it. */
-export function EmptyScreen({ mascot, heading, description, action }: EmptyScreenProps) {
+export function EmptyScreen({
+  mascot,
+  heading,
+  description,
+  action,
+  otherAction,
+}: EmptyScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -33,6 +42,9 @@ export function EmptyScreen({ mascot, heading, description, action }: EmptyScree
         </Text>
         <Text style={[Typography.body, styles.text, { color: theme.text }]}>{description}</Text>
         {action && <Button label={action.label} onPress={action.onPress} />}
+        {otherAction && (
+          <Button label={otherAction.label} variant="secondary" onPress={otherAction.onPress} />
+        )}
         <Mascot name={mascot} height={action ? 240 : 300} />
       </ScrollView>
     </Sky>

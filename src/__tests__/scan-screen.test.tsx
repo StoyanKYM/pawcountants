@@ -1,4 +1,6 @@
 import * as expoCamera from 'expo-camera';
+import * as expoFileSystem from 'expo-file-system';
+import * as expoImageManipulator from 'expo-image-manipulator';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert, Linking } from 'react-native';
 
@@ -6,16 +8,41 @@ import * as expensesDb from '@/db/expenses';
 import { strings } from '@/i18n';
 import { formatDate } from '@/lib/dates';
 
-import { openTab, press, row, setClock, type, watchAppState } from './helpers';
+import {
+  doubleTap,
+  goBackOnPhone,
+  openTab,
+  press,
+  row,
+  setClock,
+  tapOnly,
+  type,
+  watchAppState,
+} from './helpers';
 
 type Permission = { granted: boolean; canAskAgain: boolean };
 
 /** The stand-in from __mocks__/expo-camera.js. */
-const { getCamera, setCameraPermission, failNextPermission } = expoCamera as unknown as {
+const {
+  getCamera,
+  setPicture,
+  setCameraPermission,
+  failNextPermission,
+  takePictureAsync,
+  scanFromURLAsync,
+} = expoCamera as unknown as {
   getCamera: () => Required<expoCamera.CameraViewProps> | null;
   setCameraPermission: (now: Permission, answer?: Permission) => void;
   failNextPermission: () => void;
+  /** What the next pictures hold. */
+  setPicture: (...codes: (string | SmallCode)[]) => void;
+  takePictureAsync: jest.Mock;
+  scanFromURLAsync: jest.Mock;
 };
+/** The stand-in from __mocks__/expo-image-manipulator.js. */
+const { open } = expoImageManipulator as unknown as { open: Set<unknown> };
+/** The stand-in from __mocks__/expo-file-system.js. */
+const { files } = expoFileSystem as unknown as { files: Map<string, string> };
 
 const text = strings.scan;
 const form = strings.expenses;
@@ -35,6 +62,28 @@ const result = (data: string): expoCamera.BarcodeScanningResult => ({
 
 /** Holds a QR code in front of the camera. */
 const show = (code: string) => act(async () => getCamera()!.onBarcodeScanned(result(code)));
+
+/** No picture of a receipt stays on the phone, and no memory is taken. */
+function expectNothingLeft() {
+  expect(files.size).toBe(0);
+  expect(open.size).toBe(0);
+}
+
+/** A code that Google misses in the whole picture, and where it is. */
+type SmallCode = { code: string; x: number; y: number; size: number };
+
+/** The camera needs a moment before it can take a picture. */
+async function waitForCamera() {
+  await screen.findByTestId('camera');
+  await act(async () => getCamera()!.onCameraReady());
+}
+
+/** Takes a picture of a receipt whose code does not work live. */
+async function takePicture(...codes: (string | SmallCode)[]) {
+  setPicture(...codes);
+  await waitForCamera();
+  await press(text.takePicture);
+}
 
 const isFormOpen = () => screen.queryByText(form.addTitle) !== null;
 const amount = () => screen.getByLabelText(form.amount).props.value;
@@ -59,6 +108,9 @@ async function start() {
 }
 
 beforeEach(async () => {
+  files.clear();
+  open.clear();
+  setPicture();
   setClock(new Date(2026, 11, 27, 20));
   openAgainOn = watchAppState();
   setCameraPermission({ granted: true, canAskAgain: true });
@@ -259,9 +311,9 @@ test('the light can be turned on and off', async () => {
   await start();
   await screen.findByTestId('camera');
   expect(getCamera()!.enableTorch).toBe(false);
-  await press(text.lightOn);
+  await fireEvent.press(screen.getByLabelText(text.lightOn));
   expect(getCamera()!.enableTorch).toBe(true);
-  await press(text.lightOff);
+  await fireEvent.press(screen.getByLabelText(text.lightOff));
   expect(getCamera()!.enableTorch).toBe(false);
 });
 
@@ -367,4 +419,219 @@ test('when saving fails, the form stays and the receipt can still be saved', asy
 
   await press(strings.save);
   expect(await screen.findByText(text.added)).toBeVisible();
+});
+
+test('a picture of the receipt works like its code, and is deleted', async () => {
+  await start();
+  await takePicture(pharmacy);
+
+  expect(await screen.findByText(form.addTitle)).toBeVisible();
+  expect(amount()).toBe('23.40');
+  expect(screen.getByLabelText(`${form.date}: ${formatDate('2026-12-26')}`)).toBeVisible();
+  expect(scanFromURLAsync).toHaveBeenCalledTimes(1);
+  expectNothingLeft();
+
+  await type(form.description, 'Pharmacy');
+  await fireEvent.press(screen.getByLabelText(food));
+  await press(strings.save);
+  expect(await screen.findByText(text.added)).toBeVisible();
+
+  // The same receipt is known after that, live and in a picture.
+  await press(text.again);
+  await takePicture(pharmacy);
+  expect(await screen.findByText(text.duplicate)).toBeVisible();
+  await press(text.again);
+  await show(pharmacy);
+  expect(await screen.findByText(text.duplicate)).toBeVisible();
+});
+
+test('a code that is small in the picture is found in a part of it', async () => {
+  await start();
+  await takePicture({ code: pharmacy, x: 1400, y: 1900, size: 153 });
+  expect(await screen.findByText(form.addTitle)).toBeVisible();
+  expect(amount()).toBe('23.40');
+  // The whole picture and then the middle. The other parts are not needed.
+  expect(scanFromURLAsync).toHaveBeenCalledTimes(2);
+  expectNothingLeft();
+});
+
+test.each([
+  [0, 0],
+  [2400, 0],
+  [0, 3400],
+  [2400, 3400],
+])('a small code is found also in the corner at %s, %s', async (x, y) => {
+  await start();
+  await takePicture({ code: pharmacy, x, y, size: 600 });
+  expect(await screen.findByText(form.addTitle)).toBeVisible();
+  expectNothingLeft();
+});
+
+test('the receipt is found between other codes in the picture', async () => {
+  await start();
+  await takePicture(survey, pharmacy);
+  expect(await screen.findByText(form.addTitle)).toBeVisible();
+  expect(amount()).toBe('23.40');
+});
+
+test.each([
+  ['no code', []],
+  ['only another code', [survey]],
+])('a picture with %s can be taken again', async (_, codes) => {
+  await start();
+  await takePicture(...codes);
+  expect(await screen.findByText(text.notFound)).toBeVisible();
+  expect(getCamera()).toBeNull();
+  expectNothingLeft();
+
+  await press(text.pictureAgain);
+  await takePicture(pharmacy);
+  expect(await screen.findByText(form.addTitle)).toBeVisible();
+});
+
+test('without a code the expense can be typed in', async () => {
+  await start();
+  await takePicture();
+  await press(text.byHand);
+  expect(await screen.findByText(form.addTitle)).toBeVisible();
+  expect(amount()).toBe('');
+  expect(screen.getByLabelText(new RegExp(`^${form.date}: .*`))).toBeVisible();
+
+  await type(form.amount, '5');
+  await type(form.description, 'Market');
+  await fireEvent.press(screen.getByLabelText(food));
+  await press(strings.save);
+  expect(
+    await screen.findByText(text.addedDetails('€5.00', formatDate('2026-12-27')))
+  ).toBeVisible();
+
+  // Nothing ties it to a receipt, so a second one is fine too.
+  await press(text.again);
+  await takePicture();
+  await press(text.byHand);
+  await goBackOnPhone();
+  expect(await screen.findByText(text.cancelled)).toBeVisible();
+  await openTab(strings.home.title);
+  expect(await row('Market', '€5.00')).toBeVisible();
+});
+
+test('a picture can be taken only when the camera is ready', async () => {
+  await start();
+  await screen.findByTestId('camera');
+  await press(text.takePicture);
+  expect(takePictureAsync).not.toHaveBeenCalled();
+
+  await takePicture();
+  expect(takePictureAsync).toHaveBeenCalledTimes(1);
+});
+
+test('the app stops reading when the user leaves', async () => {
+  await start();
+  await waitForCamera();
+  let answer: (codes: { data: string }[]) => void;
+  scanFromURLAsync.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+  );
+  await tapOnly(text.takePicture);
+  await openTab(strings.home.title);
+  await act(async () => answer([]));
+  expect(scanFromURLAsync).toHaveBeenCalledTimes(1);
+  expectNothingLeft();
+});
+
+test('two quick taps take one picture, and the screen says that it is being read', async () => {
+  await start();
+  await waitForCamera();
+  let answer: (photo: { uri: string }) => void;
+  takePictureAsync.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+  );
+  await doubleTap(text.takePicture);
+  expect(takePictureAsync).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(text.holdStill)).toBeVisible();
+  expect(screen.getByText(text.reading)).toBeVisible();
+  expect(getCamera()).not.toBeNull();
+
+  await act(async () => answer({ uri: 'file:///cache/Camera/1.jpg' }));
+  expect(await screen.findByText(text.notFound)).toBeVisible();
+});
+
+test.each([
+  ['cannot take the picture', () => takePictureAsync.mockRejectedValue(new Error('closed'))],
+  ['gives no picture', () => takePictureAsync.mockResolvedValue(undefined)],
+  ['cannot read the picture', () => scanFromURLAsync.mockRejectedValue(new Error('no ML Kit'))],
+])('a phone that %s does not stop the user', async (_, fail) => {
+  await start();
+  await waitForCamera();
+  fail();
+  await press(text.takePicture);
+  expect(await screen.findByText(text.notFound)).toBeVisible();
+  expectNothingLeft();
+});
+
+test.each([
+  ['the picture', () => takePictureAsync.mockReturnValue(new Promise(() => {}))],
+  ['its codes', () => scanFromURLAsync.mockReturnValue(new Promise(() => {}))],
+])('the user does not wait for ever for %s', async (_, hang) => {
+  await start();
+  await waitForCamera();
+  hang();
+  await tapOnly(text.takePicture);
+  await act(async () => jest.advanceTimersByTime(14_000));
+  expect(screen.getByText(text.reading)).toBeVisible();
+  await act(async () => jest.advanceTimersByTime(1_000));
+  expect(await screen.findByText(text.notFound)).toBeVisible();
+  expectNothingLeft();
+});
+
+test('a code that the camera sees during the picture wins', async () => {
+  await start();
+  await waitForCamera();
+  let answer: (codes: { data: string }[]) => void;
+  scanFromURLAsync.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+  );
+  await tapOnly(text.takePicture);
+  await show(pharmacy);
+  expect(await screen.findByText(form.addTitle)).toBeVisible();
+
+  await act(async () => answer([]));
+  expect(screen.getByText(form.addTitle)).toBeVisible();
+  expect(amount()).toBe('23.40');
+  expectNothingLeft();
+});
+
+test('a picture that is read after the user left opens nothing', async () => {
+  await start();
+  await waitForCamera();
+  let answer: (codes: { data: string }[]) => void;
+  scanFromURLAsync.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+  );
+  await tapOnly(text.takePicture);
+  await openTab(strings.home.title);
+  await openTab(text.title);
+  await waitForCamera();
+  // The last picture must not block the next one.
+  expect(screen.getByText(text.takePicture)).toBeVisible();
+
+  await act(async () => answer([{ data: pharmacy }]));
+  expect(screen.queryByText(form.addTitle, { includeHiddenElements: true })).toBeNull();
+  expectNothingLeft();
+
+  await takePicture(otherShop);
+  expect(await screen.findByText(form.addTitle)).toBeVisible();
+  expect(amount()).toBe('16.08');
 });

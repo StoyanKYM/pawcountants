@@ -21,7 +21,18 @@ export default function ScanScreen() {
   const isFocused = useIsFocused();
   const { isAllowed, canAsk, ask } = useCameraPermission();
   const { categories, add: addCategory } = useCategories();
-  const { step, isOtherCode, read, restart, save, closeForm, cameraFailed } = useReceiptScan();
+  const {
+    step,
+    isOtherCode,
+    read,
+    readPicture,
+    typeByHand,
+    restart,
+    save,
+    closeForm,
+    cameraFailed,
+  } = useReceiptScan();
+  const isReading = step.name === 'camera' && step.isReading;
 
   // Leaving the screen ends the scan, so the next visit starts with the camera.
   useFocusEffect(useCallback(() => restart, [restart]));
@@ -41,6 +52,18 @@ export default function ScanScreen() {
             ? { label: text.allow, onPress: ask }
             : { label: text.openSettings, onPress: () => Linking.openSettings() }
         }
+      />
+    );
+  }
+
+  if (step.name === 'notFound') {
+    return (
+      <EmptyScreen
+        mascot="kiwi"
+        heading={text.notFound}
+        description={text.notFoundDetails}
+        action={{ label: text.pictureAgain, onPress: restart }}
+        otherAction={{ label: text.byHand, onPress: typeByHand }}
       />
     );
   }
@@ -72,14 +95,19 @@ export default function ScanScreen() {
               accessibilityLiveRegion="polite"
               maxFontSizeMultiplier={1.3}
               style={[Typography.body, { color: theme.text }]}>
-              {isOtherCode ? text.otherCode : text.hint}
+              {isReading ? text.holdStill : isOtherCode ? text.otherCode : text.hint}
             </Text>
           </View>
         }>
         <View style={styles.camera}>
           {/* The camera uses a lot of battery, so it runs only while the user needs it. */}
           {isFocused && step.name === 'camera' && (
-            <ReceiptCamera onRead={read} onError={cameraFailed} />
+            <ReceiptCamera
+              onRead={read}
+              onPicture={readPicture}
+              isReading={isReading}
+              onError={cameraFailed}
+            />
           )}
         </View>
       </Page>

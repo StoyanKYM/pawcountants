@@ -67,6 +67,7 @@
         }
       ],
       "./plugins/without-unused-scanners",
+      "./plugins/with-visible-play-store",
       "./plugins/with-encrypted-backup"
     ],
     "experiments": {

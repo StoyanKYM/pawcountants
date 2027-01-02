@@ -190,6 +190,9 @@ test('files with expenses do not stay on the phone for ever', () => {
     times.set(uri as string, Date.now() - (age as number));
   }
   files.set(printed, strToU8('%PDF'));
+  // The app was closed in the middle of reading a receipt.
+  files.set('file:///cache/Camera/7c9e6679.jpg', strToU8('JPEG'));
+  files.set('file:///cache/ImageManipulator/1.jpg', strToU8('JPEG'));
 
   deleteOldFiles();
   expect([...files.keys()]).toEqual([kept, other]);

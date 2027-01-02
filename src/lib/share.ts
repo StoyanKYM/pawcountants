@@ -27,7 +27,7 @@ const PREFIX = 'Pawcountants-';
 const KEPT_FOR = 24 * 60 * 60 * 1000;
 
 /** Deletes a file or a folder. One that stays is not worth stopping the app. */
-function tryToDelete(item: File | Directory) {
+export function tryToDelete(item: File | Directory) {
   try {
     item.delete();
   } catch {
@@ -35,15 +35,21 @@ function tryToDelete(item: File | Directory) {
   }
 }
 
-/** Deletes the reports and backups of earlier days. They hold expenses, so they should not stay. */
+/** Folders of the packages that make PDFs, take pictures and cut them. */
+const LEFT = ['Print', 'Camera', 'ImageManipulator'];
+
+/**
+ * Deletes the reports and backups of earlier days, and pictures of receipts. They hold expenses,
+ * so they should not stay.
+ */
 export function deleteOldFiles() {
   try {
     for (const item of Paths.cache.list()) {
       const isOurs = item instanceof File && item.name.startsWith(PREFIX);
       const isOld = isOurs && Date.now() - (item.modificationTime ?? 0) > KEPT_FOR;
-      // Left there when the app was closed while it was making a PDF.
-      const isPrint = item instanceof Directory && item.name === 'Print';
-      if (isOld || isPrint) {
+      // Left there when the app was closed while it was making a PDF, or reading a picture.
+      const isLeft = item instanceof Directory && LEFT.includes(item.name);
+      if (isOld || isLeft) {
         tryToDelete(item);
       }
     }

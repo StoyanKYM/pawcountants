@@ -105,8 +105,16 @@ export const en = {
   scan: {
     title: 'Scan',
     heading: 'Scan a receipt',
-    hint: 'Point the camera at the QR code on the receipt.',
+    hint: 'Point at the QR code. No luck? Take a picture of the receipt.',
     otherCode: 'Not a receipt code. Try another one on the paper.',
+    takePicture: 'Take a picture',
+    reading: 'Reading the picture…',
+    holdStill: 'Hold the phone still.',
+    notFound: 'No receipt code found',
+    notFoundDetails:
+      'Smooth out the receipt, go close to the QR code and find more light. The picture is already deleted.',
+    pictureAgain: 'Try again',
+    byHand: 'Type it in',
     lightOn: 'Turn on the light',
     lightOff: 'Turn off the light',
     permission: 'The camera is needed to read the QR code on the receipt. No picture is saved.',
